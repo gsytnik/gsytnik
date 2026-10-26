@@ -28,14 +28,9 @@ function PersonalStatus() {
         <h1>Gennady Sytnik</h1>
       </div>
       <div className="profile-info">
-        <p className="employment-status">
-          <span className="status-dot" />
-          Software Engineer @ TotalMed
-        </p>
-
-        <p className="opportunities">
-          Open to new opportunities
-        </p>
+        <span className="status-dot" aria-hidden="true" />
+        <p className="employment-status">Software Engineer @ TotalMed</p>
+        <p className="opportunities">Open to new opportunities</p>
       </div>
       
     </section>
@@ -45,7 +40,7 @@ function PersonalStatus() {
 function Home() {
   return (
     <>
-      <p className="welcome-message">Welcome to my personal site. Here you can find my resume, contact info, and more.</p>
+      <p>Welcome to my personal site. Here you can find my resume, contact info, and more.</p>
       <PersonalStatus />
       <Featured />
     </>
