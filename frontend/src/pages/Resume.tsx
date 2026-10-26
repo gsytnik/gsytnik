@@ -25,7 +25,7 @@ function Resume() {
             <strong>Languages:</strong> Python, TypeScript, JavaScript, C#, SQL
           </p>
           <p>
-            <strong>Frameworks:</strong> Django
+            <strong>Frameworks:</strong> Django, React
           </p>
           <p>
             <strong>Cloud &amp; Infrastructure:</strong> AWS, Pulumi
@@ -34,7 +34,7 @@ function Resume() {
             <strong>Databases:</strong> PostgreSQL
           </p>
           <p>
-            <strong>Tools &amp; CI/CD:</strong> Git, GitHub, GitHub Actions,
+            <strong>Tools &amp; CI/CD:</strong> Git, GitHub, GitHub Actions, AI,
             Cursor, VirtualBox
           </p>
         </div>
