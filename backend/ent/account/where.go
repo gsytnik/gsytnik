@@ -4,6 +4,7 @@ package account
 
 import (
 	"entgo.io/ent/dialect/sql"
+	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/gsytnik/gsytnik/backend/ent/predicate"
 )
 
@@ -260,6 +261,29 @@ func RecoveryCodeHashEqualFold(v string) predicate.Account {
 // RecoveryCodeHashContainsFold applies the ContainsFold predicate on the "recovery_code_hash" field.
 func RecoveryCodeHashContainsFold(v string) predicate.Account {
 	return predicate.Account(sql.FieldContainsFold(FieldRecoveryCodeHash, v))
+}
+
+// HasSessions applies the HasEdge predicate on the "sessions" edge.
+func HasSessions() predicate.Account {
+	return predicate.Account(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, SessionsTable, SessionsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasSessionsWith applies the HasEdge predicate on the "sessions" edge with a given conditions (other predicates).
+func HasSessionsWith(preds ...predicate.Session) predicate.Account {
+	return predicate.Account(func(s *sql.Selector) {
+		step := newSessionsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
 }
 
 // And groups predicates with the AND operator between them.

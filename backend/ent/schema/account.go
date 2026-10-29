@@ -3,6 +3,7 @@ package schema
 import (
 	"entgo.io/ent"
 	"entgo.io/ent/schema/field"
+	"entgo.io/ent/schema/edge"
 )
 
 // Account holds the schema definition for the Account entity.
@@ -21,5 +22,7 @@ func (Account) Fields() []ent.Field {
 
 // Edges of the Account.
 func (Account) Edges() []ent.Edge {
-	return nil
+	return []ent.Edge{
+		edge.To("sessions", Session.Type),
+	}
 }

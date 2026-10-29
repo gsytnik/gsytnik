@@ -8,7 +8,7 @@ import (
 
 const validPassword = "Abcdefgh1!"
 
-func TestRegisterAndAuthenticate(t *testing.T) {
+func TestRegisterAndLogin(t *testing.T) {
 	svc := NewService(NewMemoryStore())
 
 	code, err := svc.Register("Gsytnik", validPassword)
@@ -19,30 +19,30 @@ func TestRegisterAndAuthenticate(t *testing.T) {
 		t.Fatal("Register() returned empty recovery code")
 	}
 
-	if err := svc.Authenticate("gsytnik", validPassword); err != nil {
-		t.Fatalf("Authenticate() with matching password error = %v", err)
+	if err := svc.Login("gsytnik", validPassword); err != nil {
+		t.Fatalf("Login() with matching password error = %v", err)
 	}
-	if err := svc.Authenticate("GSYTNIK", validPassword); err != nil {
-		t.Fatalf("Authenticate() case-insensitive username error = %v", err)
+	if err := svc.Login("GSYTNIK", validPassword); err != nil {
+		t.Fatalf("Login() case-insensitive username error = %v", err)
 	}
 }
 
-func TestAuthenticateWrongPassword(t *testing.T) {
+func TestLoginWrongPassword(t *testing.T) {
 	svc := NewService(NewMemoryStore())
 	if _, err := svc.Register("testuser", validPassword); err != nil {
 		t.Fatalf("Register() error = %v", err)
 	}
-	err := svc.Authenticate("testuser", "Abcdefgh2!")
+	err := svc.Login("testuser", "Abcdefgh2!")
 	if !errors.Is(err, ErrInvalidCredentials) {
-		t.Fatalf("Authenticate() error = %v, want ErrInvalidCredentials", err)
+		t.Fatalf("Login() error = %v, want ErrInvalidCredentials", err)
 	}
 }
 
-func TestAuthenticateUnknownUser(t *testing.T) {
+func TestLoginUnknownUser(t *testing.T) {
 	svc := NewService(NewMemoryStore())
-	err := svc.Authenticate("nobody1", validPassword)
+	err := svc.Login("nobody1", validPassword)
 	if !errors.Is(err, ErrInvalidCredentials) {
-		t.Fatalf("Authenticate() error = %v, want ErrInvalidCredentials", err)
+		t.Fatalf("Login() error = %v, want ErrInvalidCredentials", err)
 	}
 }
 
@@ -89,8 +89,8 @@ func TestRegisterAllowsInternalSpace(t *testing.T) {
 	if _, err := svc.Register("spacey1", password); err != nil {
 		t.Fatalf("Register() error = %v", err)
 	}
-	if err := svc.Authenticate("spacey1", password); err != nil {
-		t.Fatalf("Authenticate() error = %v", err)
+	if err := svc.Login("spacey1", password); err != nil {
+		t.Fatalf("Login() error = %v", err)
 	}
 }
 
@@ -141,14 +141,14 @@ func TestRegisterRejectsInvalidUsernames(t *testing.T) {
 	}
 }
 
-func TestAuthenticateDoesNotTrimPassword(t *testing.T) {
+func TestLoginDoesNotTrimPassword(t *testing.T) {
 	svc := NewService(NewMemoryStore())
 	password := "Abcdefgh1!"
 	if _, err := svc.Register("testuser", password); err != nil {
 		t.Fatalf("Register() error = %v", err)
 	}
-	err := svc.Authenticate("testuser", password+" ")
+	err := svc.Login("testuser", password+" ")
 	if !errors.Is(err, ErrInvalidCredentials) {
-		t.Fatalf("Authenticate() error = %v, want ErrInvalidCredentials", err)
+		t.Fatalf("Login() error = %v, want ErrInvalidCredentials", err)
 	}
 }

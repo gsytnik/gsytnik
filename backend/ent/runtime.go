@@ -3,8 +3,11 @@
 package ent
 
 import (
+	"time"
+
 	"github.com/gsytnik/gsytnik/backend/ent/account"
 	"github.com/gsytnik/gsytnik/backend/ent/schema"
+	"github.com/gsytnik/gsytnik/backend/ent/session"
 )
 
 // The init function reads all schema descriptors with runtime code
@@ -39,4 +42,14 @@ func init() {
 	accountDescRecoveryCodeHash := accountFields[2].Descriptor()
 	// account.RecoveryCodeHashValidator is a validator for the "recovery_code_hash" field. It is called by the builders before save.
 	account.RecoveryCodeHashValidator = accountDescRecoveryCodeHash.Validators[0].(func(string) error)
+	sessionFields := schema.Session{}.Fields()
+	_ = sessionFields
+	// sessionDescTokenHash is the schema descriptor for token_hash field.
+	sessionDescTokenHash := sessionFields[0].Descriptor()
+	// session.TokenHashValidator is a validator for the "token_hash" field. It is called by the builders before save.
+	session.TokenHashValidator = sessionDescTokenHash.Validators[0].(func(string) error)
+	// sessionDescCreatedAt is the schema descriptor for created_at field.
+	sessionDescCreatedAt := sessionFields[2].Descriptor()
+	// session.DefaultCreatedAt holds the default value on creation for the created_at field.
+	session.DefaultCreatedAt = sessionDescCreatedAt.Default.(func() time.Time)
 }

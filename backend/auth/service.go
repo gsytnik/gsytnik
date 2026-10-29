@@ -67,9 +67,9 @@ func (s *Service) Register(username, password string) (recoveryCode string, err 
 	return code, nil
 }
 
-// Authenticate verifies username and password. Unknown user and wrong password
+// Login verifies username and password. Unknown user and wrong password
 // both return ErrInvalidCredentials.
-func (s *Service) Authenticate(username, password string) error {
+func (s *Service) Login(username, password string) error {
 	canonical, err := normalizeUsername(username)
 	if err != nil {
 		return ErrInvalidCredentials
