@@ -10,10 +10,6 @@ import (
 	"github.com/gsytnik/gsytnik/backend/internal/assert"
 )
 
-// ErrInvalidCredentials is returned for unknown users and wrong passwords.
-// Callers should treat both the same to avoid user enumeration.
-var ErrInvalidCredentials = errors.New("invalid credentials")
-
 const recoveryCodeBytes = 20
 
 // Service provides account registration and authentication.

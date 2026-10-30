@@ -1,16 +1,8 @@
 package auth
 
 import (
-	"errors"
 	"strings"
 	"unicode"
-)
-
-var (
-	// ErrInvalidUsername is returned when a username fails validation.
-	ErrInvalidUsername = errors.New("invalid username")
-	// ErrInvalidPassword is returned when a password fails the registration policy.
-	ErrInvalidPassword = errors.New("invalid password")
 )
 
 const (

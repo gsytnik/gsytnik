@@ -1,14 +1,10 @@
 package auth
 
-import (
-	"errors"
-	"time"
-)
+import "time"
 
 // how long session stays valid
 const DefaultSessionTTL = 30 * 24 * time.Hour
-
-var ErrSessionNotFound = errors.New("session not found")
+const MaxSessionsPerUser  = 5
 
 type SessionStore interface {
 	// Create returns a plaintext token for the cookie (only the hash is stored).

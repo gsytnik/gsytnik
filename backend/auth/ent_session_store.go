@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"time"
 
+	"entgo.io/ent/dialect/sql"
 	"github.com/gsytnik/gsytnik/backend/ent"
 	"github.com/gsytnik/gsytnik/backend/ent/account"
 	"github.com/gsytnik/gsytnik/backend/ent/session"
@@ -58,6 +59,25 @@ func (store *EntSessionStore) Create(username string, ttl time.Duration) (token 
 	if err != nil {
 		return "", err
 	}
+
+	extra, err := store.client.Session.Query().
+	Where(session.HasAccountWith(account.IDEQ(acc.ID))).
+	Order(session.ByCreatedAt(sql.OrderDesc())). // newest first
+	Offset(MaxSessionsPerUser).                   // skip the N we keep
+	All(ctx)
+	if err != nil {
+		return "", err
+	}
+	if len(extra) > 0 {
+		ids := make([]int, len(extra))
+		for i, s := range extra {
+			ids[i] = s.ID
+		}
+		_, err = store.client.Session.Delete().Where(session.IDIn(ids...)).Exec(ctx)
+		if err != nil {
+			return "", err
+		}
+	}	
 
 	return token, nil
 }
