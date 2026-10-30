@@ -35,7 +35,7 @@ func setSessionCookie(w http.ResponseWriter, token string, maxAge int, cookieSet
 	})
 }
 
-func clearSessionCookie(w http.ResponseWriter, r *http.Request, sessions auth.SessionStore, cookieSettings cookieSettings) {
+func clearSessionCookie(w http.ResponseWriter, r *http.Request, sessions auth.SessionStore, cookieSettings cookieSettings) error {
 	cookie, err := r.Cookie(cookieSettings.name)
 	if err != nil {
 		return nil
