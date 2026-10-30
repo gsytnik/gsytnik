@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/gsytnik/gsytnik/backend/auth"
+	"github.com/gsytnik/gsytnik/backend/internal/assert"
 )
 
 const (
@@ -24,6 +25,7 @@ type cookieSettings struct {
 }
 
 func setSessionCookie(w http.ResponseWriter, token string, maxAge int, cookieSettings cookieSettings) {
+	assert.That(cookieSettings.name != "", "SetSessionCookie: name is empty")
 	http.SetCookie(w, &http.Cookie{
 		Name:     cookieSettings.name,
 		Value:    token,

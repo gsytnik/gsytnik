@@ -79,6 +79,7 @@ func (s *Service) Login(username, password string) error {
 		return err
 	}
 
+	assert.That(account.PasswordHash != "", "Login: password hash is empty")
 	if err := verifySecret(password, account.PasswordHash); err != nil {
 		return ErrInvalidCredentials
 	}

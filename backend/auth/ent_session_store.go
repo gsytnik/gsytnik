@@ -25,7 +25,9 @@ func NewEntSessionStore(client *ent.Client) *EntSessionStore {
 
 func hashSessionToken(token string) string {
 	sum := sha256.Sum256([]byte(token))
-	return hex.EncodeToString(sum[:])
+	hash := hex.EncodeToString(sum[:])
+	assert.That(hash != token, "hashSessionToken: hash equals token")
+	return hash
 }
 
 func (store *EntSessionStore) Create(username string, ttl time.Duration) (token string, err error) {
@@ -50,6 +52,7 @@ func (store *EntSessionStore) Create(username string, ttl time.Duration) (token 
 		return "", fmt.Errorf("generate random token: %w", err)
 	}
 	token = hex.EncodeToString(raw)
+	assert.That(token != "", "Create: token is empty")
 
 	_, err = store.client.Session.Create().
 		SetTokenHash(hashSessionToken(token)).
