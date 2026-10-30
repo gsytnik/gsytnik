@@ -1,16 +1,6 @@
 package main
 
-import (
-	"net/http"
-)
-
-const (
-	cookieName     = "session"
-	cookiePath     = "/"
-	cookieHttpOnly = true
-)
-
-var cookieSameSite = http.SameSiteLaxMode
+import ()
 
 type RegisterRequest struct {
 	Username string `json:"username"`

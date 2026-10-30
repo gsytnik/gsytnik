@@ -18,6 +18,9 @@ import (
 func main() {
 	_ = godotenv.Load()
 
+	cookieSettings := loadCookieSettings()
+	allowedOrigins := loadAllowedOrigins()
+
 	databaseURL := os.Getenv("DATABASE_URL")
 	if databaseURL == "" {
 		log.Fatal("DATABASE_URL is not set")
@@ -87,7 +90,10 @@ func main() {
 			return
 		}
 
-		clearSessionCookie(w, r, sessions)
+		if err := clearSessionCookie(w, r, sessions, cookieSettings); err != nil {
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
 
 		token, err := sessions.Create(username, auth.DefaultSessionTTL)
 		if err != nil {
@@ -96,11 +102,11 @@ func main() {
 			return
 		}
 
-		setSessionCookie(w, token, int(auth.DefaultSessionTTL.Seconds()))
+		setSessionCookie(w, token, int(auth.DefaultSessionTTL.Seconds()), cookieSettings)
 		w.WriteHeader(http.StatusOK)
 	})
 	mux.HandleFunc("GET /me", func(w http.ResponseWriter, r *http.Request) {
-		cookie, err := r.Cookie(cookieName)
+		cookie, err := r.Cookie(cookieSettings.name)
 		if err != nil {
 			w.WriteHeader(http.StatusUnauthorized)
 			_, _ = w.Write([]byte("Unauthorized"))
@@ -128,8 +134,11 @@ func main() {
 		})
 	})
 	mux.HandleFunc("POST /logout", func(w http.ResponseWriter, r *http.Request) {
-		clearSessionCookie(w, r, sessions)
-		setSessionCookie(w, "", -1)
+		if err := clearSessionCookie(w, r, sessions, cookieSettings); err != nil {
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+		setSessionCookie(w, "", -1, cookieSettings)
 
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write([]byte("Logged out"))
@@ -141,29 +150,8 @@ func main() {
 	}
 	addr := ":" + port
 	log.Printf("listening on %s", addr)
-	if err := http.ListenAndServe(addr, mux); err != nil {
+	if err := http.ListenAndServe(addr, corsMiddleware(allowedOrigins, mux)); err != nil {
 		log.Fatalf("listen: %v", err)
 	}
 
-}
-
-func setSessionCookie(w http.ResponseWriter, token string, maxAge int) {
-	http.SetCookie(w, &http.Cookie{
-		Name:     cookieName,
-		Value:    token,
-		Path:     cookiePath,
-		HttpOnly: cookieHttpOnly,
-		SameSite: cookieSameSite,
-		MaxAge:   maxAge,
-	})
-}
-
-func clearSessionCookie(w http.ResponseWriter, r *http.Request, sessions auth.SessionStore) {
-	cookie, err := r.Cookie(cookieName)
-	if err == nil {
-		if err := sessions.Delete(cookie.Value); err != nil {
-			w.WriteHeader(http.StatusInternalServerError)
-			return
-		}
-	}
 }
