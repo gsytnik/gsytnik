@@ -1,2 +1,4 @@
 private/
 .cursor/
+.env
+*cookies.txt
