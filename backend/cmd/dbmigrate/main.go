@@ -22,13 +22,13 @@ func main() {
 
 	client, err := ent.Open("postgres", dbURL)
 	if err != nil {
-		log.Fatal("open db: %v", err)
+		log.Fatalf("open db: %v", err)
 	}
 	defer client.Close()
 
 	ctx := context.Background()
 	if err := client.Schema.Create(ctx); err != nil {
-		log.Fatal("migrate schema: %v", err)
+		log.Fatalf("migrate schema: %v", err)
 	}
 
 	fmt.Println("schema migrated successfully")
