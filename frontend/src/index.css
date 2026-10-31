@@ -5,6 +5,8 @@
   --surface: #ebe4d6;
   --line: #d4cbbd;
   --accent: #274c43;
+  --warning: #9a3412;
+  --danger: #b42318;
   --switch-track: var(--surface);
   --switch-thumb: #fbf8f2;
   color-scheme: light;
@@ -21,6 +23,8 @@
   --surface: #2a2a2a;
   --line: #3d3d3d;
   --accent: #7fffd4;
+  --warning: #fdba74;
+  --danger: #f97066;
   --switch-track: var(--surface);
   --switch-thumb: #3a3a3a;
   color-scheme: dark;
@@ -321,14 +325,16 @@ p {
   flex-shrink: 0;
 }
 
-.contact-form {
+.contact-form,
+.auth-form {
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
   margin-top: 2rem;
 }
 
-.contact-form label {
+.contact-form label,
+.auth-form label {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
@@ -337,7 +343,8 @@ p {
 }
 
 .contact-form input,
-.contact-form textarea {
+.contact-form textarea,
+.auth-form input {
   font: inherit;
   color: var(--text);
   background: var(--bg);
@@ -351,7 +358,9 @@ p {
   resize: vertical;
 }
 
-.contact-form button {
+.contact-form button,
+.auth-form > button,
+.register-submit {
   align-self: start;
   font: inherit;
   color: var(--text);
@@ -363,21 +372,251 @@ p {
   transition: transform 80ms ease;
 }
 
-.contact-form button:active {
+.contact-form button:active,
+.auth-form > button:active,
+.register-submit:active {
   transform: translateY(1px) scale(0.97);
 }
 
-.contact-form button:focus-visible {
+.auth-form > button:disabled,
+.register-submit:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.register-submit {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.register-submit:disabled:not([data-ready]) {
+  opacity: 1;
+  border-color: var(--warning);
+  color: var(--accent);
+}
+
+.register-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-top: 1rem;
+}
+
+.register-hint {
+  margin: 0;
+  flex: 1 1 12rem;
+}
+
+.contact-form button:focus-visible,
+.auth-form > button:focus-visible,
+.register-submit:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
+.auth-switch:focus-visible,
+.password-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.password-field {
+  position: relative;
+}
+
+.password-field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 2.6rem;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.35rem;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.password-toggle svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.auth-switch-line {
+  margin: -0.5rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.auth-switch {
+  font: inherit;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+}
+
+.field-help {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.form-error {
+  margin: 0;
+  color: var(--danger);
+}
+
+.password-checks {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+  font-size: 0.9rem;
+}
+
+.password-checks .ok {
+  color: var(--accent);
+}
+
+.password-checks .bad {
+  color: var(--warning);
+}
+
+.recovery-code-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.65rem;
+}
+
+.recovery-code {
+  margin: 0;
+  font-family: ui-monospace, Consolas, monospace;
+  word-break: break-all;
+  color: var(--accent);
+}
+
+.recovery-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 80ms ease;
+}
+
+.recovery-copy:active {
+  transform: translateY(1px) scale(0.97);
+}
+
+.recovery-copy svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.recovery-copy:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.spinner {
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 2px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.username-field {
+  position: relative;
+}
+
+.username-field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 2.6rem;
+}
+
+.username-status {
+  position: absolute;
+  top: 50%;
+  right: 0.5rem;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  pointer-events: none;
+}
+
+.username-status[data-status='pending'] {
+  color: var(--text-muted);
+}
+
+.username-status[data-status='checking'] {
+  color: var(--accent);
+}
+
+.username-status[data-status='valid'] {
+  color: var(--accent);
+}
+
+.username-status[data-status='invalid'] {
+  color: var(--warning);
+}
+
+.username-status[data-status='error'] {
+  color: var(--danger);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .contact-form button {
+  .contact-form button,
+  .auth-form > button,
+  .register-submit,
+  .recovery-copy {
     transition: none;
   }
 
-  .contact-form button:active {
+  .contact-form button:active,
+  .auth-form > button:active,
+  .register-submit:active,
+  .recovery-copy:active {
     transform: none;
   }
+
+  .spinner {
+    animation: none;
+    border-top-color: var(--line);
+    opacity: 0.7;
+  }
 }
+

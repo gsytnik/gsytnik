@@ -52,3 +52,57 @@ export function MoonIcon() {
     </svg>
   )
 }
+
+export function EyeIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" />
+      <circle cx="12" cy="12" r="2.75" />
+    </svg>
+  )
+}
+
+export function EyeOffIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <g transform="scale(1 -1) translate(0 -24)">
+        <path d="M3.5 13.5c2.8-3.8 6-5.5 8.5-5.5s5.7 1.7 8.5 5.5" />
+        <path d="M6 14.75c1.9-1.2 3.9-1.85 6-1.85s4.1.65 6 1.85" />
+        <path d="M8.2 9.4 7.2 7.4M12 8.2V6M15.8 9.4l1-2" />
+      </g>
+    </svg>
+  )
+}
+
+export function CopyIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="8" y="8" width="12" height="12" rx="2" />
+      <path d="M4 16V6a2 2 0 0 1 2-2h10" />
+    </svg>
+  )
+}
