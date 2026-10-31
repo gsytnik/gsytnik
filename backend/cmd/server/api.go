@@ -131,7 +131,7 @@ func (a *API) usernameAvailable(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	available, err := a.Auth.IsUsernameAvailable(usernameRequest.Username)
+	available, err := a.Auth.IsUsernameAvailable(username)
 	if err != nil {
 		if errors.Is(err, auth.ErrInvalidUsername) {
 			w.WriteHeader(http.StatusBadRequest)
