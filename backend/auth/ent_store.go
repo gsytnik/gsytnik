@@ -35,6 +35,14 @@ func (s *EntAccountStore) Create(accountRow Account) error {
 	return nil
 }
 
+func (s *EntAccountStore) IsUsernameAvailable(username string) (bool, error) {
+	canonical, err := normalizeUsername(username)
+	assert.That(err == nil && canonical == username, "IsUsernameAvailable: username must be canonical")
+
+	ctx := context.Background()
+	count, err := s.client.Account.Query().Where(account.UsernameEQ(username)).Count(ctx)
+	return count == 0, err
+}
 
 func (s *EntAccountStore) GetByUsername(username string) (Account, error) {
 

@@ -32,6 +32,16 @@ func (store *MemoryStore) Create(account Account) error {
 	return nil
 }
 
+func (store *MemoryStore) IsUsernameAvailable(username string) (bool, error) {
+	canonical, err := normalizeUsername(username)
+	assert.That(err == nil && canonical == username, "IsUsernameAvailable: username must be canonical")
+
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	_, exists := store.byUser[username]
+	return !exists, nil
+}
+
 // GetByUsername returns the account for a canonical username.
 func (store *MemoryStore) GetByUsername(username string) (Account, error) {
 	canonical, err := normalizeUsername(username)

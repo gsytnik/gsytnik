@@ -19,10 +19,10 @@ func TestRegisterAndLogin(t *testing.T) {
 		t.Fatal("Register() returned empty recovery code")
 	}
 
-	if err := svc.Login("gsytnik", validPassword); err != nil {
+	if _, err := svc.Login("gsytnik", validPassword); err != nil {
 		t.Fatalf("Login() with matching password error = %v", err)
 	}
-	if err := svc.Login("GSYTNIK", validPassword); err != nil {
+	if _, err := svc.Login("GSYTNIK", validPassword); err != nil {
 		t.Fatalf("Login() case-insensitive username error = %v", err)
 	}
 }
@@ -32,7 +32,7 @@ func TestLoginWrongPassword(t *testing.T) {
 	if _, err := svc.Register("testuser", validPassword); err != nil {
 		t.Fatalf("Register() error = %v", err)
 	}
-	err := svc.Login("testuser", "Abcdefgh2!")
+	_, err := svc.Login("testuser", "Abcdefgh2!")
 	if !errors.Is(err, ErrInvalidCredentials) {
 		t.Fatalf("Login() error = %v, want ErrInvalidCredentials", err)
 	}
@@ -40,7 +40,7 @@ func TestLoginWrongPassword(t *testing.T) {
 
 func TestLoginUnknownUser(t *testing.T) {
 	svc := NewService(NewMemoryStore())
-	err := svc.Login("nobody1", validPassword)
+	_, err := svc.Login("nobody1", validPassword)
 	if !errors.Is(err, ErrInvalidCredentials) {
 		t.Fatalf("Login() error = %v, want ErrInvalidCredentials", err)
 	}
@@ -89,7 +89,7 @@ func TestRegisterAllowsInternalSpace(t *testing.T) {
 	if _, err := svc.Register("spacey1", password); err != nil {
 		t.Fatalf("Register() error = %v", err)
 	}
-	if err := svc.Login("spacey1", password); err != nil {
+	if _, err := svc.Login("spacey1", password); err != nil {
 		t.Fatalf("Login() error = %v", err)
 	}
 }
@@ -147,7 +147,7 @@ func TestLoginDoesNotTrimPassword(t *testing.T) {
 	if _, err := svc.Register("testuser", password); err != nil {
 		t.Fatalf("Register() error = %v", err)
 	}
-	err := svc.Login("testuser", password+" ")
+	_, err := svc.Login("testuser", password+" ")
 	if !errors.Is(err, ErrInvalidCredentials) {
 		t.Fatalf("Login() error = %v, want ErrInvalidCredentials", err)
 	}

@@ -65,25 +65,33 @@ func (s *Service) Register(username, password string) (recoveryCode string, err 
 
 // Login verifies username and password. Unknown user and wrong password
 // both return ErrInvalidCredentials.
-func (s *Service) Login(username, password string) error {
+func (s *Service) Login(username, password string) (string, error) {
 	canonical, err := normalizeUsername(username)
 	if err != nil {
-		return ErrInvalidCredentials
+		return "", ErrInvalidCredentials
 	}
 
 	account, err := s.store.GetByUsername(canonical)
 	if err != nil {
 		if errors.Is(err, ErrNotFound) {
-			return ErrInvalidCredentials
+			return "", ErrInvalidCredentials
 		}
-		return err
+		return "", err
 	}
 
 	assert.That(account.PasswordHash != "", "Login: password hash is empty")
 	if err := verifySecret(password, account.PasswordHash); err != nil {
-		return ErrInvalidCredentials
+		return "", ErrInvalidCredentials
 	}
-	return nil
+	return canonical, nil
+}
+
+func (s *Service) IsUsernameAvailable(username string) (bool, error) {
+	canonical, err := normalizeUsername(username)
+	if err != nil {
+		return false, err
+	}
+	return s.store.IsUsernameAvailable(canonical)
 }
 
 func generateRecoveryCode() (string, error) {

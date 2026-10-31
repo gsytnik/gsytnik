@@ -11,4 +11,5 @@ type Account struct {
 type AccountStore interface {
 	Create(account Account) error
 	GetByUsername(username string) (Account, error)
+	IsUsernameAvailable(username string) (bool, error)
 }
