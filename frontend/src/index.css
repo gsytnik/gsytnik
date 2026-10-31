@@ -5,6 +5,8 @@
   --surface: #ebe4d6;
   --line: #d4cbbd;
   --accent: #274c43;
+  --warning: #9a3412;
+  --danger: #b42318;
   --switch-track: var(--surface);
   --switch-thumb: #fbf8f2;
   color-scheme: light;
@@ -21,6 +23,8 @@
   --surface: #2a2a2a;
   --line: #3d3d3d;
   --accent: #7fffd4;
+  --warning: #fdba74;
+  --danger: #f97066;
   --switch-track: var(--surface);
   --switch-thumb: #3a3a3a;
   color-scheme: dark;
@@ -37,12 +41,21 @@ body {
   box-sizing: border-box;
 }
 
+.nav-shell {
+  position: relative;
+  z-index: 20;
+  margin-bottom: 3rem;
+}
+
+.nav-backdrop {
+  display: none;
+}
+
 nav {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
   column-gap: 1.25rem;
-  margin-bottom: 3rem;
   padding-bottom: 1rem;
   border-bottom: 1px solid var(--line);
 }
@@ -55,7 +68,31 @@ nav {
   gap: 0.75rem 1.25rem;
 }
 
-nav button {
+.nav-menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.nav-menu-toggle svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.nav-drawer {
+  display: none;
+}
+
+nav button,
+.nav-drawer button {
   font: inherit;
   color: var(--text-muted);
   background: none;
@@ -64,7 +101,8 @@ nav button {
   cursor: pointer;
 }
 
-nav button[aria-current='page'] {
+nav button[aria-current='page'],
+.nav-drawer button[aria-current='page'] {
   color: var(--text);
   text-decoration: underline;
   text-decoration-color: var(--accent);
@@ -72,9 +110,75 @@ nav button[aria-current='page'] {
   text-underline-offset: 0.3rem;
 }
 
-nav button:focus-visible {
+nav button:focus-visible,
+.nav-menu-toggle:focus-visible,
+.nav-drawer button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
+}
+
+@media (max-width: 40rem) {
+  .nav-shell {
+    margin-bottom: 1.25rem;
+  }
+
+  nav {
+    grid-template-columns: auto 1fr;
+  }
+
+  .nav-menu-toggle {
+    display: inline-flex;
+  }
+
+  .nav-links-desktop,
+  .nav-login-desktop {
+    display: none;
+  }
+
+  .nav-end {
+    justify-content: flex-end;
+  }
+
+  .nav-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 15;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: color-mix(in srgb, var(--text) 28%, transparent);
+    cursor: pointer;
+  }
+
+  .nav-drawer {
+    display: none;
+    position: absolute;
+    top: calc(100% - 1px);
+    left: 0;
+    right: 0;
+    z-index: 25;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0.75rem 1rem 1rem;
+    border: 1px solid var(--line);
+    border-top: 0;
+    border-radius: 0 0 12px 12px;
+    background: var(--bg);
+    box-shadow: 0 16px 36px color-mix(in srgb, var(--text) 18%, transparent);
+  }
+
+  .nav-drawer.is-open {
+    display: flex;
+  }
+
+  .nav-drawer button {
+    text-align: left;
+    padding: 0.75rem 0.15rem;
+    font-size: 1.05rem;
+  }
 }
 
 nav button.theme-switch {
@@ -321,14 +425,16 @@ p {
   flex-shrink: 0;
 }
 
-.contact-form {
+.contact-form,
+.auth-form {
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
   margin-top: 2rem;
 }
 
-.contact-form label {
+.contact-form label,
+.auth-form label {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
@@ -337,7 +443,8 @@ p {
 }
 
 .contact-form input,
-.contact-form textarea {
+.contact-form textarea,
+.auth-form input {
   font: inherit;
   color: var(--text);
   background: var(--bg);
@@ -351,7 +458,9 @@ p {
   resize: vertical;
 }
 
-.contact-form button {
+.contact-form button,
+.auth-form > button,
+.register-submit {
   align-self: start;
   font: inherit;
   color: var(--text);
@@ -363,21 +472,251 @@ p {
   transition: transform 80ms ease;
 }
 
-.contact-form button:active {
+.contact-form button:active,
+.auth-form > button:active,
+.register-submit:active {
   transform: translateY(1px) scale(0.97);
 }
 
-.contact-form button:focus-visible {
+.auth-form > button:disabled,
+.register-submit:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.register-submit {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.register-submit:disabled:not([data-ready]) {
+  opacity: 1;
+  border-color: var(--warning);
+  color: var(--accent);
+}
+
+.register-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-top: 1rem;
+}
+
+.register-hint {
+  margin: 0;
+  flex: 1 1 12rem;
+}
+
+.contact-form button:focus-visible,
+.auth-form > button:focus-visible,
+.register-submit:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
+.auth-switch:focus-visible,
+.password-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.password-field {
+  position: relative;
+}
+
+.password-field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 2.6rem;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.35rem;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.password-toggle svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.auth-switch-line {
+  margin: -0.5rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.auth-switch {
+  font: inherit;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+}
+
+.field-help {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.form-error {
+  margin: 0;
+  color: var(--danger);
+}
+
+.password-checks {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+  font-size: 0.9rem;
+}
+
+.password-checks .ok {
+  color: var(--accent);
+}
+
+.password-checks .bad {
+  color: var(--warning);
+}
+
+.recovery-code-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.65rem;
+}
+
+.recovery-code {
+  margin: 0;
+  font-family: ui-monospace, Consolas, monospace;
+  word-break: break-all;
+  color: var(--accent);
+}
+
+.recovery-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 80ms ease;
+}
+
+.recovery-copy:active {
+  transform: translateY(1px) scale(0.97);
+}
+
+.recovery-copy svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.recovery-copy:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.spinner {
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 2px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.username-field {
+  position: relative;
+}
+
+.username-field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 2.6rem;
+}
+
+.username-status {
+  position: absolute;
+  top: 50%;
+  right: 0.5rem;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  pointer-events: none;
+}
+
+.username-status[data-status='pending'] {
+  color: var(--text-muted);
+}
+
+.username-status[data-status='checking'] {
+  color: var(--accent);
+}
+
+.username-status[data-status='valid'] {
+  color: var(--accent);
+}
+
+.username-status[data-status='invalid'] {
+  color: var(--warning);
+}
+
+.username-status[data-status='error'] {
+  color: var(--danger);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .contact-form button {
+  .contact-form button,
+  .auth-form > button,
+  .register-submit,
+  .recovery-copy {
     transition: none;
   }
 
-  .contact-form button:active {
+  .contact-form button:active,
+  .auth-form > button:active,
+  .register-submit:active,
+  .recovery-copy:active {
     transform: none;
   }
+
+  .spinner {
+    animation: none;
+    border-top-color: var(--line);
+    opacity: 0.7;
+  }
 }
+

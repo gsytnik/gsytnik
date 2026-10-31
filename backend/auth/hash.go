@@ -22,8 +22,8 @@ const (
 )
 
 var (
-	errInvalidHash   = errors.New("invalid password hash encoding")
-	errHashMismatch  = errors.New("password does not match hash")
+	errInvalidHash  = errors.New("invalid password hash encoding")
+	errHashMismatch = errors.New("password does not match hash")
 )
 
 // hashSecret returns a PHC-style Argon2id encoding of secret.
