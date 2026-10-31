@@ -45,7 +45,8 @@ func main() {
 	}
 	addr := ":" + port
 	log.Printf("listening on %s", addr)
-	if err := http.ListenAndServe(addr, corsMiddleware(allowedOrigins, api.routes())); err != nil {
+	rateLimitedRoutes := rateLimitMiddleware(api.routes())
+	if err := http.ListenAndServe(addr, corsMiddleware(allowedOrigins, rateLimitedRoutes)); err != nil {
 		log.Fatalf("listen: %v", err)
 	}
 
