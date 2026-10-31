@@ -2,8 +2,8 @@ package auth
 
 import (
 	"context"
-	"crypto/sha256"
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
 	"time"
@@ -34,7 +34,7 @@ func (store *EntSessionStore) Create(username string, ttl time.Duration) (token 
 	canonical, err := normalizeUsername(username)
 	assert.That(err == nil && canonical == username, "Create: username must be canonical")
 	assert.That(ttl > 0, "Create: ttl must be positive")
-	
+
 	ctx := context.Background()
 
 	acc, err := store.client.Account.Query().
@@ -64,10 +64,10 @@ func (store *EntSessionStore) Create(username string, ttl time.Duration) (token 
 	}
 
 	extra, err := store.client.Session.Query().
-	Where(session.HasAccountWith(account.IDEQ(acc.ID))).
-	Order(session.ByCreatedAt(sql.OrderDesc())). // newest first
-	Offset(MaxSessionsPerUser).                   // skip the N we keep
-	All(ctx)
+		Where(session.HasAccountWith(account.IDEQ(acc.ID))).
+		Order(session.ByCreatedAt(sql.OrderDesc())). // newest first
+		Offset(MaxSessionsPerUser).                  // skip the N we keep
+		All(ctx)
 	if err != nil {
 		return "", err
 	}
@@ -80,7 +80,7 @@ func (store *EntSessionStore) Create(username string, ttl time.Duration) (token 
 		if err != nil {
 			return "", err
 		}
-	}	
+	}
 
 	return token, nil
 }

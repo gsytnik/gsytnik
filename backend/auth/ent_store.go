@@ -54,7 +54,7 @@ func (s *EntAccountStore) GetByUsername(username string) (Account, error) {
 		Query().
 		Where(account.UsernameEQ(canonical)).
 		Only(ctx)
-	
+
 	if err != nil {
 		if ent.IsNotFound(err) {
 			return Account{}, ErrNotFound
@@ -63,8 +63,8 @@ func (s *EntAccountStore) GetByUsername(username string) (Account, error) {
 	}
 
 	return Account{
-		Username: row.Username,
-		PasswordHash: row.PasswordHash,
+		Username:         row.Username,
+		PasswordHash:     row.PasswordHash,
 		RecoveryCodeHash: row.RecoveryCodeHash,
 	}, nil
 }

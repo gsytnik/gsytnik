@@ -123,7 +123,7 @@ func TestRegisterRejectsInvalidUsernames(t *testing.T) {
 	cases := []string{
 		"",
 		" ",
-		"short1",  // 6 chars
+		"short1", // 6 chars
 		"gen nady",
 		"gen-nady",
 		"gen_nady",

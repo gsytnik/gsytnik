@@ -34,8 +34,8 @@ func main() {
 	svc := auth.NewService(accounts)
 
 	api := &API{
-		Auth: svc,
-		Sessions: sessions,
+		Auth:           svc,
+		Sessions:       sessions,
 		CookieSettings: cookieSettings,
 	}
 

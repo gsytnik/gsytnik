@@ -4,7 +4,7 @@ import "time"
 
 // how long session stays valid
 const DefaultSessionTTL = 30 * 24 * time.Hour
-const MaxSessionsPerUser  = 5
+const MaxSessionsPerUser = 5
 
 type SessionStore interface {
 	// Create returns a plaintext token for the cookie (only the hash is stored).
@@ -12,4 +12,3 @@ type SessionStore interface {
 	Restore(token string) (username string, err error)
 	Delete(token string) error
 }
-

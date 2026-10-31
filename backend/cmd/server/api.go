@@ -9,8 +9,8 @@ import (
 )
 
 type API struct {
-	Auth *auth.Service
-	Sessions auth.SessionStore
+	Auth           *auth.Service
+	Sessions       auth.SessionStore
 	CookieSettings cookieSettings
 }
 
@@ -124,11 +124,10 @@ func (a *API) me(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *API) usernameAvailable(w http.ResponseWriter, r *http.Request) {
-	var usernameRequest UsernameRequest
-	err := json.NewDecoder(r.Body).Decode(&usernameRequest)
-	if err != nil {
+	username := r.URL.Query().Get("username")
+	if username == "" {
 		w.WriteHeader(http.StatusBadRequest)
-		_, _ = w.Write([]byte("Invalid request body"))
+		_, _ = w.Write([]byte("Username is required"))
 		return
 	}
 
