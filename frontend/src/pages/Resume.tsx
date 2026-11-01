@@ -36,6 +36,7 @@ function Resume() {
       <h1>Gennady Sytnik</h1>
       <p className="resume-role">Software Engineer</p>
       <p className="resume-contact">
+        <span className="resume-phone" data-resume-phone />
         <a href="mailto:gsytnik25@gmail.com">gsytnik25@gmail.com</a>
         <a href="https://gsytnik.com">gsytnik.com</a>
         <a href="https://www.linkedin.com/in/gsytnik">linkedin.com/in/gsytnik</a>

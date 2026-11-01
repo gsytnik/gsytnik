@@ -384,6 +384,11 @@ p {
   color: var(--text-muted);
 }
 
+/* Phone only appears when Chromium injects text for PDF print. */
+.resume-phone {
+  display: none;
+}
+
 .resume a {
   color: inherit;
 }
@@ -867,3 +872,116 @@ p {
   }
 }
 
+@media print {
+  .nav-shell,
+  .nav-backdrop,
+  .resume-download,
+  .resume-error {
+    display: none !important;
+  }
+
+  /* Letter PDF: ignore site theme (dark mode prints as pale text on white). */
+  :root,
+  :root[data-theme='dark'] {
+    --text: #111111;
+    --text-muted: #333333;
+    --bg: #ffffff;
+    --line: #999999;
+    color-scheme: light;
+  }
+
+  html,
+  body {
+    background: #fff;
+    color: #111;
+  }
+
+  #root {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .resume {
+    max-width: 7.2in;
+    margin: 0 auto;
+    color: #111;
+    font-size: 12pt;
+    line-height: 1.3;
+  }
+
+  .resume h1 {
+    margin: 0 0 0.3rem;
+    font-size: 21pt;
+    line-height: 1.15;
+    text-align: center;
+  }
+
+  .resume-role {
+    margin: 0 0 0.55rem;
+    font-size: 12pt;
+    text-align: center;
+  }
+
+  .resume-contact {
+    justify-content: center;
+    gap: 0.3rem 0.8rem;
+    margin: 0 0 0.85rem;
+    padding-bottom: 0.5rem;
+    font-size: 11pt;
+    text-align: center;
+  }
+
+  .resume-phone:not(:empty) {
+    display: inline;
+  }
+
+  .resume h2 {
+    margin: 0.95rem 0 0.35rem;
+    font-size: 13.5pt;
+    padding-bottom: 0.18rem;
+  }
+
+  .resume .summary {
+    margin: 0 0 0.75rem;
+    text-align: justify;
+  }
+
+  .resume li {
+    text-align: justify;
+  }
+
+  .resume .skills {
+    margin: 0.3rem 0 0.65rem;
+  }
+
+  .resume .skills p + p,
+  .resume section > p {
+    margin-top: 0.3rem;
+  }
+
+  .resume ul {
+    margin: 0.25rem 0 0.65rem;
+    padding-left: 1.1rem;
+  }
+
+  .resume li + li {
+    margin-top: 0.32rem;
+  }
+
+  .resume h1,
+  .resume h2,
+  .resume h2 + p {
+    break-after: avoid;
+  }
+
+  .resume a {
+    color: #111;
+    text-decoration: none;
+  }
+
+  @page {
+    size: letter;
+    margin: 0.5in 0.6in;
+  }
+}
