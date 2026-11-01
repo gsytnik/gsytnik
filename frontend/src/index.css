@@ -304,9 +304,9 @@ nav button.theme-switch {
   display: inline-flex;
 }
 
-/* Signed in, not on Account: accent glyph, muted ring (mobile feedback). */
+/* Signed in, not on Account: full-contrast glyph, muted ring. */
 .nav-account:not([aria-current='page']) .nav-auth-icon {
-  color: var(--accent);
+  color: var(--text);
 }
 
 .nav-account[aria-current='page'] {
