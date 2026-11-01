@@ -17,6 +17,12 @@ function Featured() {
 }
 
 function PersonalStatus() {
+  // Flip this when your job-search status changes.
+  const openToOpportunities = true
+  const opportunitiesLabel = openToOpportunities
+    ? 'Open to new opportunities'
+    : 'Not currently seeking a new role'
+
   return (
     <section className="personal-status">
       <div className="profile-header">
@@ -25,14 +31,19 @@ function PersonalStatus() {
           src={profilePicture}
           alt="Portrait of Gennady Sytnik"
         />
-        <h1>Gennady Sytnik</h1>
+        <div className="profile-identity">
+          <h1>Gennady Sytnik</h1>
+          <p className="employment-status">Software Engineer @ TotalMed</p>
+        </div>
       </div>
       <div className="profile-info">
-        <span className="status-dot" aria-hidden="true" />
-        <p className="employment-status">Software Engineer @ TotalMed</p>
-        <p className="opportunities">Open to new opportunities</p>
+        <span
+          className="status-dot"
+          data-status={openToOpportunities ? 'open' : 'closed'}
+          aria-hidden="true"
+        />
+        <p className="opportunities">{opportunitiesLabel}</p>
       </div>
-      
     </section>
   )
 }

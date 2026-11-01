@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CloseIcon, MenuIcon, MoonIcon, SunIcon } from './icons.tsx'
+import { AccountIcon, CloseIcon, MenuIcon, MoonIcon, SunIcon } from './icons.tsx'
 import About from './pages/About.tsx'
 import Contact from './pages/Contact.tsx'
 import Home from './pages/Home.tsx'
@@ -7,6 +7,7 @@ import Login from './pages/Login.tsx'
 import Resume from './pages/Resume.tsx'
 import RuLearn from './pages/RuLearn.tsx'
 import { applyTheme, readTheme, type Theme } from './theme.ts'
+import { useAuth } from './auth.tsx'
 
 const pages = {
   Home,
@@ -22,10 +23,13 @@ const sitePages = ['Home', 'Resume', 'Contact', 'RuLearn'] as const
 type Page = keyof typeof pages
 
 function App() {
+  const { username, sessionReady } = useAuth()
   const [page, setPage] = useState<Page>('Home')
   const [theme, setTheme] = useState<Theme>(() => readTheme())
   const [menuOpen, setMenuOpen] = useState(false)
   const PageView = pages[page]
+  const authLabel = username ? 'Account' : 'Login'
+  const mobileTitle = page === 'Login' ? authLabel : page
 
   function toggleTheme() {
     const next = theme === 'dark' ? 'light' : 'dark'
@@ -60,6 +64,7 @@ function App() {
           >
             {menuOpen ? <CloseIcon /> : <MenuIcon />}
           </button>
+          <p className="nav-mobile-title">{mobileTitle}</p>
           <div className="nav-links nav-links-desktop">
             {sitePages.map((name) => (
               <button
@@ -73,14 +78,20 @@ function App() {
             ))}
           </div>
           <div className="nav-end">
-            <button
-              type="button"
-              className="nav-login-desktop"
-              aria-current={page === 'Login' ? 'page' : undefined}
-              onClick={() => goTo('Login')}
-            >
-              Login
-            </button>
+            {sessionReady ? (
+              <button
+                type="button"
+                className={username ? 'nav-auth nav-account' : 'nav-auth'}
+                aria-current={page === 'Login' ? 'page' : undefined}
+                aria-label={authLabel}
+                onClick={() => goTo('Login')}
+              >
+                <span className="nav-auth-label">{authLabel}</span>
+                <span className="nav-auth-icon">
+                  <AccountIcon />
+                </span>
+              </button>
+            ) : null}
             <button
               type="button"
               className="theme-switch"
@@ -114,13 +125,15 @@ function App() {
               {name}
             </button>
           ))}
-          <button
-            type="button"
-            aria-current={page === 'Login' ? 'page' : undefined}
-            onClick={() => goTo('Login')}
-          >
-            Login
-          </button>
+          {sessionReady ? (
+            <button
+              type="button"
+              aria-current={page === 'Login' ? 'page' : undefined}
+              onClick={() => goTo('Login')}
+            >
+              {authLabel}
+            </button>
+          ) : null}
         </div>
       </div>
       <main>

@@ -1,12 +1,13 @@
 import { useState, type SubmitEvent } from 'react'
 import { apiFetch } from '../api.ts'
+import { useAuth } from '../auth.tsx'
 import PasswordField from './PasswordField.tsx'
 import CreateAccount from './CreateAccount.tsx'
 
 function LoginForm({ onCreateAccount }: { onCreateAccount: () => void }) {
   const [error, setError] = useState('')
   const [locked, setLocked] = useState(false)
-  const [signedIn, setSignedIn] = useState(false)
+  const { setUsername } = useAuth()
 
   async function login(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -29,21 +30,13 @@ function LoginForm({ onCreateAccount }: { onCreateAccount: () => void }) {
         return
       }
 
-      setSignedIn(true)
+      // Server stores usernames lowercase; match /me after reload.
+      setUsername(username.toLowerCase())
     } catch {
       setError('Could not reach the server')
     } finally {
       setLocked(false)
     }
-  }
-
-  if (signedIn) {
-    return (
-      <>
-        <h1>Login</h1>
-        <p>Signed in.</p>
-      </>
-    )
   }
 
   return (
@@ -75,8 +68,62 @@ function LoginForm({ onCreateAccount }: { onCreateAccount: () => void }) {
   )
 }
 
+function SignedInAccount({ username }: { username: string }) {
+  const [error, setError] = useState('')
+  const [locked, setLocked] = useState(false)
+  const { setUsername } = useAuth()
+
+  async function logout() {
+    setError('')
+    setLocked(true)
+    try {
+      const response = await apiFetch('/logout', { method: 'POST' })
+      if (!response.ok) {
+        setError('Could not log out')
+        return
+      }
+      setUsername(null)
+    } catch {
+      setError('Could not reach the server')
+    } finally {
+      setLocked(false)
+    }
+  }
+
+  return (
+    <>
+      <h1>Account</h1>
+      <p className="auth-signed-in-line">
+        Signed in as <strong>{username}</strong>
+      </p>
+      <section className="auth-preferences" aria-labelledby="preferences-heading">
+        <h2 id="preferences-heading">Preferences</h2>
+        <p className="auth-preferences-stub">
+          Profile preferences will live here later (email, recovery options, and
+          similar account settings).
+        </p>
+      </section>
+      <div className="auth-form">
+        <button type="button" onClick={() => void logout()} disabled={locked}>
+          {locked ? 'Logging Out...' : 'Log out'}
+        </button>
+        {error ? <p className="form-error">{error}</p> : null}
+      </div>
+    </>
+  )
+}
+
 function Login() {
+  const { username, sessionReady } = useAuth()
   const [mode, setMode] = useState<'login' | 'register'>('login')
+
+  if (!sessionReady) {
+    return null
+  }
+
+  if (username) {
+    return <SignedInAccount username={username} />
+  }
 
   return mode === 'login' ? (
     <LoginForm onCreateAccount={() => setMode('register')} />
