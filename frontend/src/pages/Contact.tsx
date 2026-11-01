@@ -1,5 +1,5 @@
 import { type SubmitEvent } from 'react'
-import { LinkedInIcon, MailIcon } from '../icons.tsx'
+import { GitHubIcon, LinkedInIcon, MailIcon } from '../icons.tsx'
 
 const inbox = 'gsytnik25@gmail.com'
 
@@ -29,6 +29,12 @@ function Contact() {
           <a href={`mailto:${inbox}`}>
             <MailIcon />
             {inbox}
+          </a>
+        </li>
+        <li>
+          <a href="https://github.com/gsytnik">
+            <GitHubIcon />
+            github.com/gsytnik
           </a>
         </li>
       </ul>

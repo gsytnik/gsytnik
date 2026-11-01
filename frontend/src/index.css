@@ -350,16 +350,38 @@ p {
   color: var(--text-muted);
 }
 
+.resume {
+  max-width: 42rem;
+  margin: 0 auto;
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+.resume h1 {
+  margin: 0 0 0.35rem;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  letter-spacing: -0.02em;
+}
+
 .resume-role {
-  margin: -0.25rem 0 0.75rem;
+  margin: 0 0 0.75rem;
+  text-align: center;
+  color: var(--text-muted);
 }
 
 .resume-contact {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-  margin-bottom: 1.5rem;
-  font-size: 0.95rem;
+  justify-content: center;
+  gap: 0.35rem 0.9rem;
+  margin: 0 0 1.1rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9rem;
+  color: var(--text-muted);
 }
 
 .resume a {
@@ -367,11 +389,11 @@ p {
 }
 
 .resume h2 {
-  margin: 2rem 0 0.6rem;
-  font-size: 1.15rem;
+  margin: 1.15rem 0 0.4rem;
+  font-size: 1.05rem;
   font-weight: 600;
   letter-spacing: -0.02em;
-  padding-bottom: 0.25rem;
+  padding-bottom: 0.2rem;
   border-bottom: 1px solid var(--line);
 }
 
@@ -382,21 +404,29 @@ p {
 }
 
 .resume .summary {
-  margin-bottom: 0.25rem;
+  margin: 0 0 0.85rem;
+}
+
+.resume .skills {
+  margin: 0.35rem 0 0.75rem;
 }
 
 .resume .skills p + p,
 .resume section > p {
-  margin-top: 0.35rem;
+  margin-top: 0.3rem;
 }
 
 .resume ul {
-  margin: 0.6rem 0 0;
+  margin: 0.25rem 0 0.75rem;
   padding-left: 1.15rem;
 }
 
 .resume li + li {
-  margin-top: 0.45rem;
+  margin-top: 0.35rem;
+}
+
+.resume-download {
+  margin-bottom: 1.25rem;
 }
 
 
@@ -574,6 +604,7 @@ p {
 }
 
 .contact-form button,
+.resume-download,
 .auth-form > button,
 .register-submit {
   align-self: start;
@@ -588,6 +619,7 @@ p {
 }
 
 .contact-form button:active,
+.resume-download:active,
 .auth-form > button:active,
 .register-submit:active {
   transform: translateY(1px) scale(0.97);

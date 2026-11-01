@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"os"
 
 	"github.com/gsytnik/gsytnik/backend/auth"
 )
@@ -26,6 +27,7 @@ func (a *API) routes() http.Handler {
 	mux.HandleFunc("GET /me", a.me)
 	mux.HandleFunc("GET /username/available", a.usernameAvailable)
 	mux.HandleFunc("POST /logout", a.logout)
+	mux.HandleFunc("GET /resume", a.downloadResume)
 
 	return mux
 }
@@ -159,4 +161,16 @@ func (a *API) logout(w http.ResponseWriter, r *http.Request) {
 
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write([]byte("Logged out"))
+}
+
+func (a *API) downloadResume(w http.ResponseWriter, r *http.Request) {
+	phone := os.Getenv("RESUME_PHONE")
+	if phone == "" {
+		w.WriteHeader(http.StatusInternalServerError)
+		_, _ = w.Write([]byte("Internal server error"))
+		return
+	}
+
+	w.WriteHeader(http.StatusNotImplemented)
+	_, _ = w.Write([]byte("Resume PDF not implemented"))
 }
