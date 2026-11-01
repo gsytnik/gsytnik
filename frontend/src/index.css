@@ -304,6 +304,11 @@ nav button.theme-switch {
   display: inline-flex;
 }
 
+/* Signed in, not on Account: accent glyph, muted ring (mobile feedback). */
+.nav-account:not([aria-current='page']) .nav-auth-icon {
+  color: var(--accent);
+}
+
 .nav-account[aria-current='page'] {
   text-decoration: none;
   border-color: var(--accent);
