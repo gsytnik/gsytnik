@@ -39,7 +39,7 @@ var (
 				Symbol:     "sessions_accounts_sessions",
 				Columns:    []*schema.Column{SessionsColumns[4]},
 				RefColumns: []*schema.Column{AccountsColumns[0]},
-				OnDelete:   schema.NoAction,
+				OnDelete:   schema.Cascade,
 			},
 		},
 	}
