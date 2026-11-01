@@ -8,7 +8,6 @@ function Resume() {
   const [locked, setLocked] = useState(false)
 
   async function downloadResume() {
-    setError('')
     setLocked(true)
     try {
       const response = await apiFetch('/resume', { method: 'GET' })
@@ -16,7 +15,15 @@ function Resume() {
         setError('Could not download resume')
         return
       }
-  
+
+      const blob = await response.blob()
+      const objectUrl = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = objectUrl
+      link.download = 'Gennady_Sytnik_Resume.pdf'
+      link.click()
+      URL.revokeObjectURL(objectUrl)
+      setError('')
     } catch {
       setError('Could not reach the server')
     } finally {
@@ -28,7 +35,8 @@ function Resume() {
     <div>
       <div>
         <button type="button" className="resume-download" onClick={() => void downloadResume()} disabled={locked}>
-            {locked ? 'Downloading...' : 'Download as PDF'}
+          {locked ? 'Downloading...' : 'Download as PDF'}
+          {locked ? <span className="spinner" aria-hidden="true" /> : null}
         </button>
         {error ? <p className="resume-error">{error}</p> : null}
       </div>
