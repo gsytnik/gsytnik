@@ -174,6 +174,7 @@ nav button:focus-visible,
   .nav-auth[aria-current='page'] {
     text-decoration: none;
     border-color: var(--accent);
+    border-width: 2px;
   }
 
   .nav-end {
@@ -306,6 +307,7 @@ nav button.theme-switch {
 .nav-account[aria-current='page'] {
   text-decoration: none;
   border-color: var(--accent);
+  border-width: 2px;
 }
 
 .auth-signed-in-line {
