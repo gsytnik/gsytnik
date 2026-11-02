@@ -177,6 +177,8 @@ func (a *API) downloadResume(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	assert.That(len(pdf) > 0, "renderResumePDF: returned empty PDF")
+
 	w.Header().Set("Content-Type", "application/pdf")
 	w.Header().Set("Content-Disposition", `attachment; filename="Gennady_Sytnik_Resume.pdf"`)
 	w.WriteHeader(http.StatusOK)

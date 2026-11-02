@@ -6,9 +6,13 @@ import (
 	"time"
 
 	"github.com/chromedp/chromedp"
+	"github.com/gsytnik/gsytnik/backend/internal/assert"
 )
 
 func renderResumePDF(ctx context.Context, pageURL, phone string) ([]byte, error) {
+	assert.That(pageURL != "", "renderResumePDF: pageURL is required")
+	assert.That(phone != "", "renderResumePDF: phone is required")
+
 	allocCtx, stopAlloc := chromedp.NewExecAllocator(ctx,
 		append(chromedp.DefaultExecAllocatorOptions[:],
 			chromedp.Flag("headless", true),

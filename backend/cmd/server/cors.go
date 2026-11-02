@@ -5,6 +5,8 @@ import (
 	"net/url"
 	"os"
 	"strings"
+
+	"github.com/gsytnik/gsytnik/backend/internal/assert"
 )
 
 type corsAllowlist struct {
@@ -95,5 +97,7 @@ func parseHTTPSWildcardOrigin(pattern string) (string, bool) {
 	if base == "" || strings.Contains(base, "*") {
 		return "", false
 	}
+	assert.That(base != "", "parseHTTPSWildcardOrigin: base is empty")
+	assert.That(!strings.Contains(base, "*"), "parseHTTPSWildcardOrigin: base contains wildcard")
 	return base, true
 }

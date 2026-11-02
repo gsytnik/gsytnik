@@ -15,6 +15,14 @@ jobs:
         working-directory: backend
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.mod
+      - run: go generate ./ent
+      - run: go run ./cmd/dbmigrate
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL_PROD }}
       - uses: superfly/flyctl-actions/setup-flyctl@master
       - run: flyctl deploy --remote-only
         env:
