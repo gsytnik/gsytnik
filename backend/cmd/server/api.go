@@ -1,11 +1,15 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
+	"log"
 	"net/http"
+	"os"
 
 	"github.com/gsytnik/gsytnik/backend/auth"
+	"github.com/gsytnik/gsytnik/backend/internal/assert"
 )
 
 type API struct {
@@ -26,6 +30,7 @@ func (a *API) routes() http.Handler {
 	mux.HandleFunc("GET /me", a.me)
 	mux.HandleFunc("GET /username/available", a.usernameAvailable)
 	mux.HandleFunc("POST /logout", a.logout)
+	mux.HandleFunc("GET /resume", a.downloadResume)
 
 	return mux
 }
@@ -34,8 +39,7 @@ func (a *API) register(w http.ResponseWriter, r *http.Request) {
 	var registerRequest RegisterRequest
 	err := json.NewDecoder(r.Body).Decode(&registerRequest)
 	if err != nil {
-		w.WriteHeader(http.StatusBadRequest)
-		_, _ = w.Write([]byte("Invalid request body"))
+		http.Error(w, "Invalid request body", http.StatusBadRequest)
 		return
 	}
 
@@ -43,11 +47,11 @@ func (a *API) register(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		switch {
 		case errors.Is(err, auth.ErrInvalidUsername), errors.Is(err, auth.ErrInvalidPassword):
-			w.WriteHeader(http.StatusBadRequest)
+			http.Error(w, "Bad request", http.StatusBadRequest)
 		case errors.Is(err, auth.ErrDuplicateUsername):
-			w.WriteHeader(http.StatusConflict)
+			http.Error(w, "Conflict", http.StatusConflict)
 		default:
-			w.WriteHeader(http.StatusInternalServerError)
+			http.Error(w, "Internal server error", http.StatusInternalServerError)
 		}
 		return
 	}
@@ -62,8 +66,7 @@ func (a *API) login(w http.ResponseWriter, r *http.Request) {
 	var loginRequest LoginRequest
 	err := json.NewDecoder(r.Body).Decode(&loginRequest)
 	if err != nil {
-		w.WriteHeader(http.StatusBadRequest)
-		_, _ = w.Write([]byte("Invalid request body"))
+		http.Error(w, "Invalid request body", http.StatusBadRequest)
 		return
 	}
 
@@ -71,22 +74,21 @@ func (a *API) login(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		switch {
 		case errors.Is(err, auth.ErrInvalidCredentials):
-			w.WriteHeader(http.StatusUnauthorized)
+			http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		default:
-			w.WriteHeader(http.StatusInternalServerError)
+			http.Error(w, "Internal server error", http.StatusInternalServerError)
 		}
 		return
 	}
 
 	if err := clearSessionCookie(w, r, a.Sessions, a.CookieSettings); err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
+		http.Error(w, "Internal server error", http.StatusInternalServerError)
 		return
 	}
 
 	token, err := a.Sessions.Create(username, auth.DefaultSessionTTL)
 	if err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
-		_, _ = w.Write([]byte("Failed to create session"))
+		http.Error(w, "Failed to create session", http.StatusInternalServerError)
 		return
 	}
 
@@ -97,8 +99,7 @@ func (a *API) login(w http.ResponseWriter, r *http.Request) {
 func (a *API) me(w http.ResponseWriter, r *http.Request) {
 	cookie, err := r.Cookie(a.CookieSettings.name)
 	if err != nil {
-		w.WriteHeader(http.StatusUnauthorized)
-		_, _ = w.Write([]byte("Unauthorized"))
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	}
 
@@ -107,11 +108,9 @@ func (a *API) me(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		switch {
 		case errors.Is(err, auth.ErrSessionNotFound):
-			w.WriteHeader(http.StatusUnauthorized)
-			_, _ = w.Write([]byte("Unauthorized"))
+			http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		default:
-			w.WriteHeader(http.StatusInternalServerError)
-			_, _ = w.Write([]byte("Internal server error"))
+			http.Error(w, "Internal server error", http.StatusInternalServerError)
 		}
 		return
 	}
@@ -126,20 +125,17 @@ func (a *API) me(w http.ResponseWriter, r *http.Request) {
 func (a *API) usernameAvailable(w http.ResponseWriter, r *http.Request) {
 	username := r.URL.Query().Get("username")
 	if username == "" {
-		w.WriteHeader(http.StatusBadRequest)
-		_, _ = w.Write([]byte("Username is required"))
+		http.Error(w, "Username is required", http.StatusBadRequest)
 		return
 	}
 
 	available, err := a.Auth.IsUsernameAvailable(username)
 	if err != nil {
 		if errors.Is(err, auth.ErrInvalidUsername) {
-			w.WriteHeader(http.StatusBadRequest)
-			_, _ = w.Write([]byte("Invalid username"))
+			http.Error(w, "Invalid username", http.StatusBadRequest)
 			return
 		}
-		w.WriteHeader(http.StatusInternalServerError)
-		_, _ = w.Write([]byte("Internal server error"))
+		http.Error(w, "Internal server error", http.StatusInternalServerError)
 		return
 	}
 
@@ -152,11 +148,40 @@ func (a *API) usernameAvailable(w http.ResponseWriter, r *http.Request) {
 
 func (a *API) logout(w http.ResponseWriter, r *http.Request) {
 	if err := clearSessionCookie(w, r, a.Sessions, a.CookieSettings); err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
+		http.Error(w, "Internal server error", http.StatusInternalServerError)
 		return
 	}
 	setSessionCookie(w, "", -1, a.CookieSettings)
 
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write([]byte("Logged out"))
+}
+
+func (a *API) downloadResume(w http.ResponseWriter, r *http.Request) {
+	phone := os.Getenv("RESUME_PHONE")
+	if phone == "" {
+		http.Error(w, "Internal server error", http.StatusInternalServerError)
+		return
+	}
+
+	pageURL := os.Getenv("RESUME_PAGE_URL")
+	if pageURL == "" {
+		http.Error(w, "Internal server error", http.StatusInternalServerError)
+		return
+	}
+
+	// Don't cancel Chromium if the browser aborts the fetch mid-render.
+	pdf, err := renderResumePDF(context.WithoutCancel(r.Context()), pageURL, phone)
+	if err != nil {
+		log.Printf("resume pdf: %v", err)
+		http.Error(w, "Internal server error", http.StatusInternalServerError)
+		return
+	}
+
+	assert.That(len(pdf) > 0, "renderResumePDF: returned empty PDF")
+
+	w.Header().Set("Content-Type", "application/pdf")
+	w.Header().Set("Content-Disposition", `attachment; filename="Gennady_Sytnik_Resume.pdf"`)
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write(pdf)
 }

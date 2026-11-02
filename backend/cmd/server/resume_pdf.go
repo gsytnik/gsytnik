@@ -1,0 +1,51 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"time"
+
+	"github.com/chromedp/chromedp"
+	"github.com/gsytnik/gsytnik/backend/internal/assert"
+)
+
+func renderResumePDF(ctx context.Context, pageURL, phone string) ([]byte, error) {
+	assert.That(pageURL != "", "renderResumePDF: pageURL is required")
+	assert.That(phone != "", "renderResumePDF: phone is required")
+
+	allocCtx, stopAlloc := chromedp.NewExecAllocator(ctx,
+		append(chromedp.DefaultExecAllocatorOptions[:],
+			chromedp.Flag("headless", true),
+			chromedp.Flag("disable-gpu", true),
+		)...,
+	)
+	defer stopAlloc()
+
+	// First chromedp call on this context starts the browser; keep it without a short timeout.
+	browserCtx, stopBrowser := chromedp.NewContext(allocCtx)
+	defer stopBrowser()
+
+	if err := chromedp.Do(browserCtx, chromedp.Navigate(pageURL)); err != nil {
+		return nil, err
+	}
+
+	runCtx, cancel := context.WithTimeout(browserCtx, 60*time.Second)
+	defer cancel()
+
+	// Wait for the resume article, not [data-resume-phone]: that span is display:none
+	// on screen, so WaitVisible would hang forever.
+	if err := chromedp.Do(runCtx,
+		chromedp.WaitVisible(chromedp.CSS(`.resume`)),
+		chromedp.Evaluate[chromedp.Void](fmt.Sprintf(
+			`document.querySelector('[data-resume-phone]').textContent = %q`,
+			phone,
+		)),
+	); err != nil {
+		return nil, err
+	}
+
+	return chromedp.Run(runCtx, chromedp.PrintToPDF(
+		chromedp.PDFPrintBackground(),
+		chromedp.PDFPreferCSSPageSize(),
+	))
+}

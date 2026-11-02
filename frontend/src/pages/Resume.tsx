@@ -1,34 +1,74 @@
+import { useState } from 'react'
+import { apiFetch } from '../api.ts'
+
+
 function Resume() {
+
+  const [error, setError] = useState('')
+  const [locked, setLocked] = useState(false)
+
+  async function downloadResume() {
+    setLocked(true)
+    try {
+      const response = await apiFetch('/resume', { method: 'GET' })
+      if (!response.ok) {
+        setError('Could not download resume')
+        return
+      }
+
+      const blob = await response.blob()
+      const objectUrl = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = objectUrl
+      link.download = 'Gennady_Sytnik_Resume.pdf'
+      link.click()
+      URL.revokeObjectURL(objectUrl)
+      setError('')
+    } catch {
+      setError('Could not reach the server')
+    } finally {
+      setLocked(false)
+    }
+  }
+  
   return (
+    <div>
+      <div>
+        <button type="button" className="resume-download" onClick={() => void downloadResume()} disabled={locked}>
+          {locked ? 'Downloading...' : 'Download as PDF'}
+          {locked ? <span className="spinner" aria-hidden="true" /> : null}
+        </button>
+        {error ? <p className="resume-error">{error}</p> : null}
+      </div>
     <article className="resume">
       <h1>Gennady Sytnik</h1>
       <p className="resume-role">Software Engineer</p>
       <p className="resume-contact">
+        <span className="resume-phone" data-resume-phone />
         <a href="mailto:gsytnik25@gmail.com">gsytnik25@gmail.com</a>
+        <a href="https://gsytnik.com">gsytnik.com</a>
         <a href="https://www.linkedin.com/in/gsytnik">linkedin.com/in/gsytnik</a>
-        <a href="https://github.com/gsytnik">github.com/gsytnik</a>
       </p>
       <p className="summary">
         Software Engineer with 4+ years of experience building and maintaining
         production software, infrastructure, test automation, and developer
-        tooling. Professional experience with Python, TypeScript, and C#, as
-        well as AWS, infrastructure-as-code, and PostgreSQL. Takes ownership of
-        complex engineering problems and translates business requirements into
-        reliable, maintainable technical solutions while considering edge cases,
-        tradeoffs, and future extensibility.
+        tooling. Professional experience with Python, TypeScript, C#, and full-stack 
+        architecture. Takes ownership of complex engineering problems and translates 
+        business requirements into reliable, maintainable technical solutions while 
+        considering edge cases, tradeoffs, and future extensibility.
       </p>
 
       <section>
         <h2>Technical Skills</h2>
         <div className="skills">
           <p>
-            <strong>Languages:</strong> Python, TypeScript, JavaScript, C#, SQL
+            <strong>Languages:</strong> Python, Go, TypeScript, JavaScript, C#, SQL
           </p>
           <p>
             <strong>Frameworks:</strong> Django, React
           </p>
           <p>
-            <strong>Cloud &amp; Infrastructure:</strong> AWS, Pulumi
+            <strong>Cloud &amp; Infrastructure:</strong> AWS, Pulumi, Neon, Fly
           </p>
           <p>
             <strong>Databases:</strong> PostgreSQL
@@ -163,6 +203,7 @@ function Resume() {
         <p>English (native), Russian (native), Spanish (fluent)</p>
       </section>
     </article>
+    </div>
   )
 }
 

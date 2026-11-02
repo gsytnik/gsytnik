@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { AccountIcon, CloseIcon, MenuIcon, MoonIcon, SunIcon } from './icons.tsx'
 import About from './pages/About.tsx'
 import Contact from './pages/Contact.tsx'
@@ -19,17 +19,48 @@ const pages = {
 }
 
 const sitePages = ['Home', 'Resume', 'Contact', 'RuLearn'] as const
+const pagePaths: Record<Page, string> = {
+  Home: '/',
+  About: '/about',
+  Resume: '/resume',
+  Contact: '/contact',
+  RuLearn: '/rulearn',
+  Login: '/login',
+}
 
 type Page = keyof typeof pages
 
+function pageFromPath(pathname: string): Page {
+  const normalized = pathname.replace(/\/+$/, '') || '/'
+  const entry = (Object.entries(pagePaths) as [Page, string][]).find(
+    ([, path]) => path === normalized,
+  )
+  return entry?.[0] ?? 'Home'
+}
+
+function pathForPage(name: Page): string {
+  return pagePaths[name]
+}
+
 function App() {
   const { username, sessionReady } = useAuth()
-  const [page, setPage] = useState<Page>('Home')
+  const [page, setPage] = useState<Page>(() => pageFromPath(window.location.pathname))
   const [theme, setTheme] = useState<Theme>(() => readTheme())
   const [menuOpen, setMenuOpen] = useState(false)
   const PageView = pages[page]
   const authLabel = username ? 'Account' : 'Login'
   const mobileTitle = page === 'Login' ? authLabel : page
+
+
+  useEffect(() => {
+    function onPopState() {
+      setPage(pageFromPath(window.location.pathname))
+      setMenuOpen(false)
+    }
+
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
 
   function toggleTheme() {
     const next = theme === 'dark' ? 'light' : 'dark'
@@ -38,8 +69,10 @@ function App() {
   }
 
   function goTo(name: Page) {
-    setPage(name)
     setMenuOpen(false)
+    if (page === name) return
+    setPage(name)
+    window.history.pushState(null, '', pathForPage(name))
   }
 
   return (
