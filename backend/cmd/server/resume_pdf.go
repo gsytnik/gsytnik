@@ -15,8 +15,10 @@ func renderResumePDF(ctx context.Context, pageURL, phone string) ([]byte, error)
 
 	allocCtx, stopAlloc := chromedp.NewExecAllocator(ctx,
 		append(chromedp.DefaultExecAllocatorOptions[:],
+			chromedp.ExecPath("/usr/bin/chromium-browser"),
 			chromedp.Flag("headless", true),
 			chromedp.Flag("disable-gpu", true),
+			chromedp.Flag("no-sandbox", true),
 		)...,
 	)
 	defer stopAlloc()
