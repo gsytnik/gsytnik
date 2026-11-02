@@ -9,6 +9,7 @@ import (
 	"os"
 
 	"github.com/gsytnik/gsytnik/backend/auth"
+	"github.com/gsytnik/gsytnik/backend/internal/assert"
 )
 
 type API struct {
