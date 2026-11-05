@@ -9,16 +9,16 @@ func TestCORSAllowlistWildcard(t *testing.T) {
 	}
 
 	cases := map[string]bool{
-		"http://localhost:5173":                   true,
-		"https://gsytnik.pages.dev":               true,
-		"https://abc123.gsytnik.pages.dev":        true,
-		"https://feat-branch.gsytnik.pages.dev":   true,
-		"https://evil.com":                        false,
-		"https://gsytnik.pages.dev.evil.com":      false,
-		"http://gsytnik.pages.dev":                false,
-		"https://gsytnik.pages.dev/path":          false,
-		"https://notgsytnik.pages.dev":            false,
-		"":                                        false,
+		"http://localhost:5173":                 true,
+		"https://gsytnik.pages.dev":             true,
+		"https://abc123.gsytnik.pages.dev":      true,
+		"https://feat-branch.gsytnik.pages.dev": true,
+		"https://evil.com":                      false,
+		"https://gsytnik.pages.dev.evil.com":    false,
+		"http://gsytnik.pages.dev":              false,
+		"https://gsytnik.pages.dev/path":        false,
+		"https://notgsytnik.pages.dev":          false,
+		"":                                      false,
 	}
 
 	for origin, want := range cases {

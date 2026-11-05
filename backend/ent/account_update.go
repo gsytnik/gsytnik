@@ -11,8 +11,12 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/gsytnik/gsytnik/backend/ent/account"
+	"github.com/gsytnik/gsytnik/backend/ent/cardflag"
+	"github.com/gsytnik/gsytnik/backend/ent/ignoredreporter"
 	"github.com/gsytnik/gsytnik/backend/ent/predicate"
 	"github.com/gsytnik/gsytnik/backend/ent/session"
+	"github.com/gsytnik/gsytnik/backend/ent/userprogress"
+	"github.com/gsytnik/gsytnik/backend/ent/usersettings"
 )
 
 // AccountUpdate is the builder for updating Account entities.
@@ -85,6 +89,78 @@ func (_u *AccountUpdate) AddSessions(v ...*Session) *AccountUpdate {
 	return _u.AddSessionIDs(ids...)
 }
 
+// SetSettingsID sets the "settings" edge to the UserSettings entity by ID.
+func (_u *AccountUpdate) SetSettingsID(id int) *AccountUpdate {
+	_u.mutation.SetSettingsID(id)
+	return _u
+}
+
+// SetNillableSettingsID sets the "settings" edge to the UserSettings entity by ID if the given value is not nil.
+func (_u *AccountUpdate) SetNillableSettingsID(id *int) *AccountUpdate {
+	if id != nil {
+		_u = _u.SetSettingsID(*id)
+	}
+	return _u
+}
+
+// SetSettings sets the "settings" edge to the UserSettings entity.
+func (_u *AccountUpdate) SetSettings(v *UserSettings) *AccountUpdate {
+	return _u.SetSettingsID(v.ID)
+}
+
+// SetProgressID sets the "progress" edge to the UserProgress entity by ID.
+func (_u *AccountUpdate) SetProgressID(id int) *AccountUpdate {
+	_u.mutation.SetProgressID(id)
+	return _u
+}
+
+// SetNillableProgressID sets the "progress" edge to the UserProgress entity by ID if the given value is not nil.
+func (_u *AccountUpdate) SetNillableProgressID(id *int) *AccountUpdate {
+	if id != nil {
+		_u = _u.SetProgressID(*id)
+	}
+	return _u
+}
+
+// SetProgress sets the "progress" edge to the UserProgress entity.
+func (_u *AccountUpdate) SetProgress(v *UserProgress) *AccountUpdate {
+	return _u.SetProgressID(v.ID)
+}
+
+// AddFlagIDs adds the "flags" edge to the CardFlag entity by IDs.
+func (_u *AccountUpdate) AddFlagIDs(ids ...int) *AccountUpdate {
+	_u.mutation.AddFlagIDs(ids...)
+	return _u
+}
+
+// AddFlags adds the "flags" edges to the CardFlag entity.
+func (_u *AccountUpdate) AddFlags(v ...*CardFlag) *AccountUpdate {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddFlagIDs(ids...)
+}
+
+// SetIgnoredReporterID sets the "ignored_reporter" edge to the IgnoredReporter entity by ID.
+func (_u *AccountUpdate) SetIgnoredReporterID(id int) *AccountUpdate {
+	_u.mutation.SetIgnoredReporterID(id)
+	return _u
+}
+
+// SetNillableIgnoredReporterID sets the "ignored_reporter" edge to the IgnoredReporter entity by ID if the given value is not nil.
+func (_u *AccountUpdate) SetNillableIgnoredReporterID(id *int) *AccountUpdate {
+	if id != nil {
+		_u = _u.SetIgnoredReporterID(*id)
+	}
+	return _u
+}
+
+// SetIgnoredReporter sets the "ignored_reporter" edge to the IgnoredReporter entity.
+func (_u *AccountUpdate) SetIgnoredReporter(v *IgnoredReporter) *AccountUpdate {
+	return _u.SetIgnoredReporterID(v.ID)
+}
+
 // Mutation returns the AccountMutation object of the builder.
 func (_u *AccountUpdate) Mutation() *AccountMutation {
 	return _u.mutation
@@ -109,6 +185,45 @@ func (_u *AccountUpdate) RemoveSessions(v ...*Session) *AccountUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveSessionIDs(ids...)
+}
+
+// ClearSettings clears the "settings" edge to the UserSettings entity.
+func (_u *AccountUpdate) ClearSettings() *AccountUpdate {
+	_u.mutation.ClearSettings()
+	return _u
+}
+
+// ClearProgress clears the "progress" edge to the UserProgress entity.
+func (_u *AccountUpdate) ClearProgress() *AccountUpdate {
+	_u.mutation.ClearProgress()
+	return _u
+}
+
+// ClearFlags clears all "flags" edges to the CardFlag entity.
+func (_u *AccountUpdate) ClearFlags() *AccountUpdate {
+	_u.mutation.ClearFlags()
+	return _u
+}
+
+// RemoveFlagIDs removes the "flags" edge to CardFlag entities by IDs.
+func (_u *AccountUpdate) RemoveFlagIDs(ids ...int) *AccountUpdate {
+	_u.mutation.RemoveFlagIDs(ids...)
+	return _u
+}
+
+// RemoveFlags removes "flags" edges to CardFlag entities.
+func (_u *AccountUpdate) RemoveFlags(v ...*CardFlag) *AccountUpdate {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveFlagIDs(ids...)
+}
+
+// ClearIgnoredReporter clears the "ignored_reporter" edge to the IgnoredReporter entity.
+func (_u *AccountUpdate) ClearIgnoredReporter() *AccountUpdate {
+	_u.mutation.ClearIgnoredReporter()
+	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -224,6 +339,138 @@ func (_u *AccountUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.SettingsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   account.SettingsTable,
+			Columns: []string{account.SettingsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(usersettings.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.SettingsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   account.SettingsTable,
+			Columns: []string{account.SettingsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(usersettings.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ProgressCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   account.ProgressTable,
+			Columns: []string{account.ProgressColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(userprogress.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ProgressIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   account.ProgressTable,
+			Columns: []string{account.ProgressColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(userprogress.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.FlagsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.FlagsTable,
+			Columns: []string{account.FlagsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(cardflag.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedFlagsIDs(); len(nodes) > 0 && !_u.mutation.FlagsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.FlagsTable,
+			Columns: []string{account.FlagsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(cardflag.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.FlagsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.FlagsTable,
+			Columns: []string{account.FlagsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(cardflag.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.IgnoredReporterCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   account.IgnoredReporterTable,
+			Columns: []string{account.IgnoredReporterColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(ignoredreporter.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.IgnoredReporterIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   account.IgnoredReporterTable,
+			Columns: []string{account.IgnoredReporterColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(ignoredreporter.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
 			err = &NotFoundError{account.Label}
@@ -301,6 +548,78 @@ func (_u *AccountUpdateOne) AddSessions(v ...*Session) *AccountUpdateOne {
 	return _u.AddSessionIDs(ids...)
 }
 
+// SetSettingsID sets the "settings" edge to the UserSettings entity by ID.
+func (_u *AccountUpdateOne) SetSettingsID(id int) *AccountUpdateOne {
+	_u.mutation.SetSettingsID(id)
+	return _u
+}
+
+// SetNillableSettingsID sets the "settings" edge to the UserSettings entity by ID if the given value is not nil.
+func (_u *AccountUpdateOne) SetNillableSettingsID(id *int) *AccountUpdateOne {
+	if id != nil {
+		_u = _u.SetSettingsID(*id)
+	}
+	return _u
+}
+
+// SetSettings sets the "settings" edge to the UserSettings entity.
+func (_u *AccountUpdateOne) SetSettings(v *UserSettings) *AccountUpdateOne {
+	return _u.SetSettingsID(v.ID)
+}
+
+// SetProgressID sets the "progress" edge to the UserProgress entity by ID.
+func (_u *AccountUpdateOne) SetProgressID(id int) *AccountUpdateOne {
+	_u.mutation.SetProgressID(id)
+	return _u
+}
+
+// SetNillableProgressID sets the "progress" edge to the UserProgress entity by ID if the given value is not nil.
+func (_u *AccountUpdateOne) SetNillableProgressID(id *int) *AccountUpdateOne {
+	if id != nil {
+		_u = _u.SetProgressID(*id)
+	}
+	return _u
+}
+
+// SetProgress sets the "progress" edge to the UserProgress entity.
+func (_u *AccountUpdateOne) SetProgress(v *UserProgress) *AccountUpdateOne {
+	return _u.SetProgressID(v.ID)
+}
+
+// AddFlagIDs adds the "flags" edge to the CardFlag entity by IDs.
+func (_u *AccountUpdateOne) AddFlagIDs(ids ...int) *AccountUpdateOne {
+	_u.mutation.AddFlagIDs(ids...)
+	return _u
+}
+
+// AddFlags adds the "flags" edges to the CardFlag entity.
+func (_u *AccountUpdateOne) AddFlags(v ...*CardFlag) *AccountUpdateOne {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddFlagIDs(ids...)
+}
+
+// SetIgnoredReporterID sets the "ignored_reporter" edge to the IgnoredReporter entity by ID.
+func (_u *AccountUpdateOne) SetIgnoredReporterID(id int) *AccountUpdateOne {
+	_u.mutation.SetIgnoredReporterID(id)
+	return _u
+}
+
+// SetNillableIgnoredReporterID sets the "ignored_reporter" edge to the IgnoredReporter entity by ID if the given value is not nil.
+func (_u *AccountUpdateOne) SetNillableIgnoredReporterID(id *int) *AccountUpdateOne {
+	if id != nil {
+		_u = _u.SetIgnoredReporterID(*id)
+	}
+	return _u
+}
+
+// SetIgnoredReporter sets the "ignored_reporter" edge to the IgnoredReporter entity.
+func (_u *AccountUpdateOne) SetIgnoredReporter(v *IgnoredReporter) *AccountUpdateOne {
+	return _u.SetIgnoredReporterID(v.ID)
+}
+
 // Mutation returns the AccountMutation object of the builder.
 func (_u *AccountUpdateOne) Mutation() *AccountMutation {
 	return _u.mutation
@@ -325,6 +644,45 @@ func (_u *AccountUpdateOne) RemoveSessions(v ...*Session) *AccountUpdateOne {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveSessionIDs(ids...)
+}
+
+// ClearSettings clears the "settings" edge to the UserSettings entity.
+func (_u *AccountUpdateOne) ClearSettings() *AccountUpdateOne {
+	_u.mutation.ClearSettings()
+	return _u
+}
+
+// ClearProgress clears the "progress" edge to the UserProgress entity.
+func (_u *AccountUpdateOne) ClearProgress() *AccountUpdateOne {
+	_u.mutation.ClearProgress()
+	return _u
+}
+
+// ClearFlags clears all "flags" edges to the CardFlag entity.
+func (_u *AccountUpdateOne) ClearFlags() *AccountUpdateOne {
+	_u.mutation.ClearFlags()
+	return _u
+}
+
+// RemoveFlagIDs removes the "flags" edge to CardFlag entities by IDs.
+func (_u *AccountUpdateOne) RemoveFlagIDs(ids ...int) *AccountUpdateOne {
+	_u.mutation.RemoveFlagIDs(ids...)
+	return _u
+}
+
+// RemoveFlags removes "flags" edges to CardFlag entities.
+func (_u *AccountUpdateOne) RemoveFlags(v ...*CardFlag) *AccountUpdateOne {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveFlagIDs(ids...)
+}
+
+// ClearIgnoredReporter clears the "ignored_reporter" edge to the IgnoredReporter entity.
+func (_u *AccountUpdateOne) ClearIgnoredReporter() *AccountUpdateOne {
+	_u.mutation.ClearIgnoredReporter()
+	return _u
 }
 
 // Where appends a list predicates to the AccountUpdate builder.
@@ -463,6 +821,138 @@ func (_u *AccountUpdateOne) sqlSave(ctx context.Context) (_node *Account, err er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(session.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.SettingsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   account.SettingsTable,
+			Columns: []string{account.SettingsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(usersettings.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.SettingsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   account.SettingsTable,
+			Columns: []string{account.SettingsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(usersettings.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ProgressCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   account.ProgressTable,
+			Columns: []string{account.ProgressColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(userprogress.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ProgressIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   account.ProgressTable,
+			Columns: []string{account.ProgressColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(userprogress.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.FlagsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.FlagsTable,
+			Columns: []string{account.FlagsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(cardflag.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedFlagsIDs(); len(nodes) > 0 && !_u.mutation.FlagsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.FlagsTable,
+			Columns: []string{account.FlagsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(cardflag.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.FlagsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.FlagsTable,
+			Columns: []string{account.FlagsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(cardflag.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.IgnoredReporterCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   account.IgnoredReporterTable,
+			Columns: []string{account.IgnoredReporterColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(ignoredreporter.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.IgnoredReporterIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   account.IgnoredReporterTable,
+			Columns: []string{account.IgnoredReporterColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(ignoredreporter.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {

@@ -21,6 +21,66 @@ func (f AccountFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, err
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AccountMutation", m)
 }
 
+// The AudioAssetFunc type is an adapter to allow the use of ordinary
+// function as AudioAsset mutator.
+type AudioAssetFunc func(context.Context, *ent.AudioAssetMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AudioAssetFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.AudioAssetMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AudioAssetMutation", m)
+}
+
+// The CardFlagFunc type is an adapter to allow the use of ordinary
+// function as CardFlag mutator.
+type CardFlagFunc func(context.Context, *ent.CardFlagMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f CardFlagFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.CardFlagMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.CardFlagMutation", m)
+}
+
+// The CatalogueItemFunc type is an adapter to allow the use of ordinary
+// function as CatalogueItem mutator.
+type CatalogueItemFunc func(context.Context, *ent.CatalogueItemMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f CatalogueItemFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.CatalogueItemMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.CatalogueItemMutation", m)
+}
+
+// The IgnoredReporterFunc type is an adapter to allow the use of ordinary
+// function as IgnoredReporter mutator.
+type IgnoredReporterFunc func(context.Context, *ent.IgnoredReporterMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f IgnoredReporterFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.IgnoredReporterMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.IgnoredReporterMutation", m)
+}
+
+// The SectionFunc type is an adapter to allow the use of ordinary
+// function as Section mutator.
+type SectionFunc func(context.Context, *ent.SectionMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f SectionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.SectionMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SectionMutation", m)
+}
+
 // The SessionFunc type is an adapter to allow the use of ordinary
 // function as Session mutator.
 type SessionFunc func(context.Context, *ent.SessionMutation) (ent.Value, error)
@@ -31,6 +91,54 @@ func (f SessionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, err
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SessionMutation", m)
+}
+
+// The StudyCardFunc type is an adapter to allow the use of ordinary
+// function as StudyCard mutator.
+type StudyCardFunc func(context.Context, *ent.StudyCardMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f StudyCardFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.StudyCardMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.StudyCardMutation", m)
+}
+
+// The UserProgressFunc type is an adapter to allow the use of ordinary
+// function as UserProgress mutator.
+type UserProgressFunc func(context.Context, *ent.UserProgressMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f UserProgressFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.UserProgressMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.UserProgressMutation", m)
+}
+
+// The UserSettingsFunc type is an adapter to allow the use of ordinary
+// function as UserSettings mutator.
+type UserSettingsFunc func(context.Context, *ent.UserSettingsMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f UserSettingsFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.UserSettingsMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.UserSettingsMutation", m)
+}
+
+// The VerifiedCardFunc type is an adapter to allow the use of ordinary
+// function as VerifiedCard mutator.
+type VerifiedCardFunc func(context.Context, *ent.VerifiedCardMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f VerifiedCardFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.VerifiedCardMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.VerifiedCardMutation", m)
 }
 
 // Condition is a hook condition function.

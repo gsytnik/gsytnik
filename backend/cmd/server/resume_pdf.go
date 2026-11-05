@@ -2,12 +2,29 @@ package main
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
+	"sync"
 	"time"
 
 	"github.com/chromedp/chromedp"
 	"github.com/gsytnik/gsytnik/backend/internal/assert"
 )
+
+const resumePDFVersion = "2026-11-04"
+
+var (
+	resumePDFmutex sync.Mutex
+	resumePDFcache []byte
+	resumePDFkey   string
+)
+
+func resumeCacheKey(pageURL, phone string) string {
+	sum := sha256.Sum256([]byte(pageURL + "\x00" + phone + "\x00" + resumePDFVersion))
+	hash := hex.EncodeToString(sum[:])
+	return hash
+}
 
 func renderResumePDF(ctx context.Context, pageURL, phone string) ([]byte, error) {
 	assert.That(pageURL != "", "renderResumePDF: pageURL is required")

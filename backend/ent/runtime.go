@@ -6,8 +6,17 @@ import (
 	"time"
 
 	"github.com/gsytnik/gsytnik/backend/ent/account"
+	"github.com/gsytnik/gsytnik/backend/ent/audioasset"
+	"github.com/gsytnik/gsytnik/backend/ent/cardflag"
+	"github.com/gsytnik/gsytnik/backend/ent/catalogueitem"
+	"github.com/gsytnik/gsytnik/backend/ent/ignoredreporter"
 	"github.com/gsytnik/gsytnik/backend/ent/schema"
+	"github.com/gsytnik/gsytnik/backend/ent/section"
 	"github.com/gsytnik/gsytnik/backend/ent/session"
+	"github.com/gsytnik/gsytnik/backend/ent/studycard"
+	"github.com/gsytnik/gsytnik/backend/ent/userprogress"
+	"github.com/gsytnik/gsytnik/backend/ent/usersettings"
+	"github.com/gsytnik/gsytnik/backend/ent/verifiedcard"
 )
 
 // The init function reads all schema descriptors with runtime code
@@ -42,6 +51,60 @@ func init() {
 	accountDescRecoveryCodeHash := accountFields[2].Descriptor()
 	// account.RecoveryCodeHashValidator is a validator for the "recovery_code_hash" field. It is called by the builders before save.
 	account.RecoveryCodeHashValidator = accountDescRecoveryCodeHash.Validators[0].(func(string) error)
+	audioassetFields := schema.AudioAsset{}.Fields()
+	_ = audioassetFields
+	// audioassetDescObjectKey is the schema descriptor for object_key field.
+	audioassetDescObjectKey := audioassetFields[0].Descriptor()
+	// audioasset.ObjectKeyValidator is a validator for the "object_key" field. It is called by the builders before save.
+	audioasset.ObjectKeyValidator = audioassetDescObjectKey.Validators[0].(func(string) error)
+	// audioassetDescVoice is the schema descriptor for voice field.
+	audioassetDescVoice := audioassetFields[1].Descriptor()
+	// audioasset.VoiceValidator is a validator for the "voice" field. It is called by the builders before save.
+	audioasset.VoiceValidator = audioassetDescVoice.Validators[0].(func(string) error)
+	// audioassetDescSourceText is the schema descriptor for source_text field.
+	audioassetDescSourceText := audioassetFields[2].Descriptor()
+	// audioasset.SourceTextValidator is a validator for the "source_text" field. It is called by the builders before save.
+	audioasset.SourceTextValidator = audioassetDescSourceText.Validators[0].(func(string) error)
+	// audioassetDescTextHash is the schema descriptor for text_hash field.
+	audioassetDescTextHash := audioassetFields[3].Descriptor()
+	// audioasset.TextHashValidator is a validator for the "text_hash" field. It is called by the builders before save.
+	audioasset.TextHashValidator = audioassetDescTextHash.Validators[0].(func(string) error)
+	// audioassetDescLocale is the schema descriptor for locale field.
+	audioassetDescLocale := audioassetFields[4].Descriptor()
+	// audioasset.LocaleValidator is a validator for the "locale" field. It is called by the builders before save.
+	audioasset.LocaleValidator = audioassetDescLocale.Validators[0].(func(string) error)
+	cardflagFields := schema.CardFlag{}.Fields()
+	_ = cardflagFields
+	// cardflagDescCreatedAt is the schema descriptor for created_at field.
+	cardflagDescCreatedAt := cardflagFields[0].Descriptor()
+	// cardflag.DefaultCreatedAt holds the default value on creation for the created_at field.
+	cardflag.DefaultCreatedAt = cardflagDescCreatedAt.Default.(func() time.Time)
+	catalogueitemFields := schema.CatalogueItem{}.Fields()
+	_ = catalogueitemFields
+	// catalogueitemDescKind is the schema descriptor for kind field.
+	catalogueitemDescKind := catalogueitemFields[0].Descriptor()
+	// catalogueitem.KindValidator is a validator for the "kind" field. It is called by the builders before save.
+	catalogueitem.KindValidator = catalogueitemDescKind.Validators[0].(func(string) error)
+	// catalogueitemDescSlug is the schema descriptor for slug field.
+	catalogueitemDescSlug := catalogueitemFields[1].Descriptor()
+	// catalogueitem.SlugValidator is a validator for the "slug" field. It is called by the builders before save.
+	catalogueitem.SlugValidator = catalogueitemDescSlug.Validators[0].(func(string) error)
+	ignoredreporterFields := schema.IgnoredReporter{}.Fields()
+	_ = ignoredreporterFields
+	// ignoredreporterDescCreatedAt is the schema descriptor for created_at field.
+	ignoredreporterDescCreatedAt := ignoredreporterFields[0].Descriptor()
+	// ignoredreporter.DefaultCreatedAt holds the default value on creation for the created_at field.
+	ignoredreporter.DefaultCreatedAt = ignoredreporterDescCreatedAt.Default.(func() time.Time)
+	sectionFields := schema.Section{}.Fields()
+	_ = sectionFields
+	// sectionDescSlug is the schema descriptor for slug field.
+	sectionDescSlug := sectionFields[0].Descriptor()
+	// section.SlugValidator is a validator for the "slug" field. It is called by the builders before save.
+	section.SlugValidator = sectionDescSlug.Validators[0].(func(string) error)
+	// sectionDescTitle is the schema descriptor for title field.
+	sectionDescTitle := sectionFields[1].Descriptor()
+	// section.TitleValidator is a validator for the "title" field. It is called by the builders before save.
+	section.TitleValidator = sectionDescTitle.Validators[0].(func(string) error)
 	sessionFields := schema.Session{}.Fields()
 	_ = sessionFields
 	// sessionDescTokenHash is the schema descriptor for token_hash field.
@@ -52,4 +115,68 @@ func init() {
 	sessionDescCreatedAt := sessionFields[2].Descriptor()
 	// session.DefaultCreatedAt holds the default value on creation for the created_at field.
 	session.DefaultCreatedAt = sessionDescCreatedAt.Default.(func() time.Time)
+	studycardFields := schema.StudyCard{}.Fields()
+	_ = studycardFields
+	// studycardDescDirection is the schema descriptor for direction field.
+	studycardDescDirection := studycardFields[0].Descriptor()
+	// studycard.DirectionValidator is a validator for the "direction" field. It is called by the builders before save.
+	studycard.DirectionValidator = studycardDescDirection.Validators[0].(func(string) error)
+	// studycardDescFront is the schema descriptor for front field.
+	studycardDescFront := studycardFields[1].Descriptor()
+	// studycard.FrontValidator is a validator for the "front" field. It is called by the builders before save.
+	studycard.FrontValidator = studycardDescFront.Validators[0].(func(string) error)
+	// studycardDescBack is the schema descriptor for back field.
+	studycardDescBack := studycardFields[2].Descriptor()
+	// studycard.BackValidator is a validator for the "back" field. It is called by the builders before save.
+	studycard.BackValidator = studycardDescBack.Validators[0].(func(string) error)
+	userprogressFields := schema.UserProgress{}.Fields()
+	_ = userprogressFields
+	// userprogressDescBlob is the schema descriptor for blob field.
+	userprogressDescBlob := userprogressFields[0].Descriptor()
+	// userprogress.DefaultBlob holds the default value on creation for the blob field.
+	userprogress.DefaultBlob = userprogressDescBlob.Default.([]byte)
+	// userprogressDescCodecVersion is the schema descriptor for codec_version field.
+	userprogressDescCodecVersion := userprogressFields[1].Descriptor()
+	// userprogress.DefaultCodecVersion holds the default value on creation for the codec_version field.
+	userprogress.DefaultCodecVersion = userprogressDescCodecVersion.Default.(int)
+	// userprogress.CodecVersionValidator is a validator for the "codec_version" field. It is called by the builders before save.
+	userprogress.CodecVersionValidator = userprogressDescCodecVersion.Validators[0].(func(int) error)
+	// userprogressDescRowVersion is the schema descriptor for row_version field.
+	userprogressDescRowVersion := userprogressFields[2].Descriptor()
+	// userprogress.DefaultRowVersion holds the default value on creation for the row_version field.
+	userprogress.DefaultRowVersion = userprogressDescRowVersion.Default.(int)
+	// userprogress.RowVersionValidator is a validator for the "row_version" field. It is called by the builders before save.
+	userprogress.RowVersionValidator = userprogressDescRowVersion.Validators[0].(func(int) error)
+	// userprogressDescUpdatedAt is the schema descriptor for updated_at field.
+	userprogressDescUpdatedAt := userprogressFields[3].Descriptor()
+	// userprogress.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	userprogress.DefaultUpdatedAt = userprogressDescUpdatedAt.Default.(func() time.Time)
+	// userprogress.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	userprogress.UpdateDefaultUpdatedAt = userprogressDescUpdatedAt.UpdateDefault.(func() time.Time)
+	usersettingsFields := schema.UserSettings{}.Fields()
+	_ = usersettingsFields
+	// usersettingsDescWordCardsDaily is the schema descriptor for word_cards_daily field.
+	usersettingsDescWordCardsDaily := usersettingsFields[0].Descriptor()
+	// usersettings.DefaultWordCardsDaily holds the default value on creation for the word_cards_daily field.
+	usersettings.DefaultWordCardsDaily = usersettingsDescWordCardsDaily.Default.(int)
+	// usersettings.WordCardsDailyValidator is a validator for the "word_cards_daily" field. It is called by the builders before save.
+	usersettings.WordCardsDailyValidator = usersettingsDescWordCardsDaily.Validators[0].(func(int) error)
+	// usersettingsDescCompositionCardsDaily is the schema descriptor for composition_cards_daily field.
+	usersettingsDescCompositionCardsDaily := usersettingsFields[1].Descriptor()
+	// usersettings.DefaultCompositionCardsDaily holds the default value on creation for the composition_cards_daily field.
+	usersettings.DefaultCompositionCardsDaily = usersettingsDescCompositionCardsDaily.Default.(int)
+	// usersettings.CompositionCardsDailyValidator is a validator for the "composition_cards_daily" field. It is called by the builders before save.
+	usersettings.CompositionCardsDailyValidator = usersettingsDescCompositionCardsDaily.Validators[0].(func(int) error)
+	// usersettingsDescInflectionCardsDaily is the schema descriptor for inflection_cards_daily field.
+	usersettingsDescInflectionCardsDaily := usersettingsFields[2].Descriptor()
+	// usersettings.DefaultInflectionCardsDaily holds the default value on creation for the inflection_cards_daily field.
+	usersettings.DefaultInflectionCardsDaily = usersettingsDescInflectionCardsDaily.Default.(int)
+	// usersettings.InflectionCardsDailyValidator is a validator for the "inflection_cards_daily" field. It is called by the builders before save.
+	usersettings.InflectionCardsDailyValidator = usersettingsDescInflectionCardsDaily.Validators[0].(func(int) error)
+	verifiedcardFields := schema.VerifiedCard{}.Fields()
+	_ = verifiedcardFields
+	// verifiedcardDescCreatedAt is the schema descriptor for created_at field.
+	verifiedcardDescCreatedAt := verifiedcardFields[0].Descriptor()
+	// verifiedcard.DefaultCreatedAt holds the default value on creation for the created_at field.
+	verifiedcard.DefaultCreatedAt = verifiedcardDescCreatedAt.Default.(func() time.Time)
 }

@@ -21,6 +21,134 @@ var (
 		Columns:    AccountsColumns,
 		PrimaryKey: []*schema.Column{AccountsColumns[0]},
 	}
+	// AudioAssetsColumns holds the columns for the "audio_assets" table.
+	AudioAssetsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "object_key", Type: field.TypeString},
+		{Name: "voice", Type: field.TypeString},
+		{Name: "source_text", Type: field.TypeString},
+		{Name: "text_hash", Type: field.TypeString},
+		{Name: "locale", Type: field.TypeString},
+	}
+	// AudioAssetsTable holds the schema information for the "audio_assets" table.
+	AudioAssetsTable = &schema.Table{
+		Name:       "audio_assets",
+		Columns:    AudioAssetsColumns,
+		PrimaryKey: []*schema.Column{AudioAssetsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "audioasset_voice_text_hash",
+				Unique:  true,
+				Columns: []*schema.Column{AudioAssetsColumns[2], AudioAssetsColumns[4]},
+			},
+		},
+	}
+	// CardFlagsColumns holds the columns for the "card_flags" table.
+	CardFlagsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "account_id", Type: field.TypeInt},
+		{Name: "card_id", Type: field.TypeInt},
+	}
+	// CardFlagsTable holds the schema information for the "card_flags" table.
+	CardFlagsTable = &schema.Table{
+		Name:       "card_flags",
+		Columns:    CardFlagsColumns,
+		PrimaryKey: []*schema.Column{CardFlagsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "card_flags_accounts_flags",
+				Columns:    []*schema.Column{CardFlagsColumns[2]},
+				RefColumns: []*schema.Column{AccountsColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+			{
+				Symbol:     "card_flags_study_cards_flags",
+				Columns:    []*schema.Column{CardFlagsColumns[3]},
+				RefColumns: []*schema.Column{StudyCardsColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "cardflag_card_id_account_id",
+				Unique:  true,
+				Columns: []*schema.Column{CardFlagsColumns[3], CardFlagsColumns[2]},
+			},
+		},
+	}
+	// CatalogueItemsColumns holds the columns for the "catalogue_items" table.
+	CatalogueItemsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "kind", Type: field.TypeString},
+		{Name: "slug", Type: field.TypeString},
+		{Name: "item_order", Type: field.TypeInt},
+		{Name: "payload", Type: field.TypeJSON, Nullable: true},
+		{Name: "section_items", Type: field.TypeInt},
+	}
+	// CatalogueItemsTable holds the schema information for the "catalogue_items" table.
+	CatalogueItemsTable = &schema.Table{
+		Name:       "catalogue_items",
+		Columns:    CatalogueItemsColumns,
+		PrimaryKey: []*schema.Column{CatalogueItemsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "catalogue_items_sections_items",
+				Columns:    []*schema.Column{CatalogueItemsColumns[5]},
+				RefColumns: []*schema.Column{SectionsColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "catalogueitem_slug_section_items",
+				Unique:  true,
+				Columns: []*schema.Column{CatalogueItemsColumns[2], CatalogueItemsColumns[5]},
+			},
+		},
+	}
+	// IgnoredReportersColumns holds the columns for the "ignored_reporters" table.
+	IgnoredReportersColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "account_ignored_reporter", Type: field.TypeInt, Unique: true},
+	}
+	// IgnoredReportersTable holds the schema information for the "ignored_reporters" table.
+	IgnoredReportersTable = &schema.Table{
+		Name:       "ignored_reporters",
+		Columns:    IgnoredReportersColumns,
+		PrimaryKey: []*schema.Column{IgnoredReportersColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "ignored_reporters_accounts_ignored_reporter",
+				Columns:    []*schema.Column{IgnoredReportersColumns[2]},
+				RefColumns: []*schema.Column{AccountsColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+	}
+	// SectionsColumns holds the columns for the "sections" table.
+	SectionsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "slug", Type: field.TypeString, Unique: true},
+		{Name: "title", Type: field.TypeString},
+		{Name: "section_order", Type: field.TypeInt},
+		{Name: "section_children", Type: field.TypeInt, Nullable: true},
+	}
+	// SectionsTable holds the schema information for the "sections" table.
+	SectionsTable = &schema.Table{
+		Name:       "sections",
+		Columns:    SectionsColumns,
+		PrimaryKey: []*schema.Column{SectionsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "sections_sections_children",
+				Columns:    []*schema.Column{SectionsColumns[4]},
+				RefColumns: []*schema.Column{SectionsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+		},
+	}
 	// SessionsColumns holds the columns for the "sessions" table.
 	SessionsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -43,13 +171,129 @@ var (
 			},
 		},
 	}
+	// StudyCardsColumns holds the columns for the "study_cards" table.
+	StudyCardsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "direction", Type: field.TypeString},
+		{Name: "front", Type: field.TypeString},
+		{Name: "back", Type: field.TypeString},
+		{Name: "sentence", Type: field.TypeString, Nullable: true},
+		{Name: "gloss", Type: field.TypeString, Nullable: true},
+		{Name: "assist_en", Type: field.TypeString, Nullable: true},
+		{Name: "catalogue_item_cards", Type: field.TypeInt},
+	}
+	// StudyCardsTable holds the schema information for the "study_cards" table.
+	StudyCardsTable = &schema.Table{
+		Name:       "study_cards",
+		Columns:    StudyCardsColumns,
+		PrimaryKey: []*schema.Column{StudyCardsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "study_cards_catalogue_items_cards",
+				Columns:    []*schema.Column{StudyCardsColumns[7]},
+				RefColumns: []*schema.Column{CatalogueItemsColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "studycard_direction_catalogue_item_cards",
+				Unique:  true,
+				Columns: []*schema.Column{StudyCardsColumns[1], StudyCardsColumns[7]},
+			},
+		},
+	}
+	// UserProgressesColumns holds the columns for the "user_progresses" table.
+	UserProgressesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "blob", Type: field.TypeBytes},
+		{Name: "codec_version", Type: field.TypeInt, Default: 1},
+		{Name: "row_version", Type: field.TypeInt, Default: 0},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "account_progress", Type: field.TypeInt, Unique: true},
+	}
+	// UserProgressesTable holds the schema information for the "user_progresses" table.
+	UserProgressesTable = &schema.Table{
+		Name:       "user_progresses",
+		Columns:    UserProgressesColumns,
+		PrimaryKey: []*schema.Column{UserProgressesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "user_progresses_accounts_progress",
+				Columns:    []*schema.Column{UserProgressesColumns[5]},
+				RefColumns: []*schema.Column{AccountsColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+	}
+	// UserSettingsColumns holds the columns for the "user_settings" table.
+	UserSettingsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "word_cards_daily", Type: field.TypeInt, Default: 10},
+		{Name: "composition_cards_daily", Type: field.TypeInt, Default: 10},
+		{Name: "inflection_cards_daily", Type: field.TypeInt, Default: 10},
+		{Name: "voice", Type: field.TypeEnum, Enums: []string{"male", "female"}, Default: "male"},
+		{Name: "account_settings", Type: field.TypeInt, Unique: true},
+	}
+	// UserSettingsTable holds the schema information for the "user_settings" table.
+	UserSettingsTable = &schema.Table{
+		Name:       "user_settings",
+		Columns:    UserSettingsColumns,
+		PrimaryKey: []*schema.Column{UserSettingsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "user_settings_accounts_settings",
+				Columns:    []*schema.Column{UserSettingsColumns[5]},
+				RefColumns: []*schema.Column{AccountsColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+	}
+	// VerifiedCardsColumns holds the columns for the "verified_cards" table.
+	VerifiedCardsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "study_card_verified_card", Type: field.TypeInt, Unique: true},
+	}
+	// VerifiedCardsTable holds the schema information for the "verified_cards" table.
+	VerifiedCardsTable = &schema.Table{
+		Name:       "verified_cards",
+		Columns:    VerifiedCardsColumns,
+		PrimaryKey: []*schema.Column{VerifiedCardsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "verified_cards_study_cards_verified_card",
+				Columns:    []*schema.Column{VerifiedCardsColumns[2]},
+				RefColumns: []*schema.Column{StudyCardsColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+	}
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
 		AccountsTable,
+		AudioAssetsTable,
+		CardFlagsTable,
+		CatalogueItemsTable,
+		IgnoredReportersTable,
+		SectionsTable,
 		SessionsTable,
+		StudyCardsTable,
+		UserProgressesTable,
+		UserSettingsTable,
+		VerifiedCardsTable,
 	}
 )
 
 func init() {
+	CardFlagsTable.ForeignKeys[0].RefTable = AccountsTable
+	CardFlagsTable.ForeignKeys[1].RefTable = StudyCardsTable
+	CatalogueItemsTable.ForeignKeys[0].RefTable = SectionsTable
+	IgnoredReportersTable.ForeignKeys[0].RefTable = AccountsTable
+	SectionsTable.ForeignKeys[0].RefTable = SectionsTable
 	SessionsTable.ForeignKeys[0].RefTable = AccountsTable
+	StudyCardsTable.ForeignKeys[0].RefTable = CatalogueItemsTable
+	UserProgressesTable.ForeignKeys[0].RefTable = AccountsTable
+	UserSettingsTable.ForeignKeys[0].RefTable = AccountsTable
+	VerifiedCardsTable.ForeignKeys[0].RefTable = StudyCardsTable
 }

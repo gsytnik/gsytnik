@@ -13,7 +13,16 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/gsytnik/gsytnik/backend/ent/account"
+	"github.com/gsytnik/gsytnik/backend/ent/audioasset"
+	"github.com/gsytnik/gsytnik/backend/ent/cardflag"
+	"github.com/gsytnik/gsytnik/backend/ent/catalogueitem"
+	"github.com/gsytnik/gsytnik/backend/ent/ignoredreporter"
+	"github.com/gsytnik/gsytnik/backend/ent/section"
 	"github.com/gsytnik/gsytnik/backend/ent/session"
+	"github.com/gsytnik/gsytnik/backend/ent/studycard"
+	"github.com/gsytnik/gsytnik/backend/ent/userprogress"
+	"github.com/gsytnik/gsytnik/backend/ent/usersettings"
+	"github.com/gsytnik/gsytnik/backend/ent/verifiedcard"
 )
 
 // ent aliases to avoid import conflicts in user's code.
@@ -74,8 +83,17 @@ var (
 func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
-			account.Table: account.ValidColumn,
-			session.Table: session.ValidColumn,
+			account.Table:         account.ValidColumn,
+			audioasset.Table:      audioasset.ValidColumn,
+			cardflag.Table:        cardflag.ValidColumn,
+			catalogueitem.Table:   catalogueitem.ValidColumn,
+			ignoredreporter.Table: ignoredreporter.ValidColumn,
+			section.Table:         section.ValidColumn,
+			session.Table:         session.ValidColumn,
+			studycard.Table:       studycard.ValidColumn,
+			userprogress.Table:    userprogress.ValidColumn,
+			usersettings.Table:    usersettings.ValidColumn,
+			verifiedcard.Table:    verifiedcard.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)
