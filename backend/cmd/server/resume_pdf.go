@@ -9,8 +9,18 @@ import (
 	"time"
 
 	"github.com/chromedp/chromedp"
+	"github.com/gsytnik/gsytnik/backend/ent"
+	"github.com/gsytnik/gsytnik/backend/ent/resume"
 	"github.com/gsytnik/gsytnik/backend/internal/assert"
 )
+
+type ResumePDFStore struct {
+	client *ent.Client
+}
+
+func NewResumePDFStore(client *ent.Client) *ResumePDFStore {
+	return &ResumePDFStore{client: client}
+}
 
 const resumePDFVersion = "2026-11-04"
 

@@ -15,6 +15,7 @@ import (
 	"github.com/gsytnik/gsytnik/backend/ent/cardflag"
 	"github.com/gsytnik/gsytnik/backend/ent/catalogueitem"
 	"github.com/gsytnik/gsytnik/backend/ent/ignoredreporter"
+	"github.com/gsytnik/gsytnik/backend/ent/resume"
 	"github.com/gsytnik/gsytnik/backend/ent/section"
 	"github.com/gsytnik/gsytnik/backend/ent/session"
 	"github.com/gsytnik/gsytnik/backend/ent/studycard"
@@ -37,6 +38,7 @@ const (
 	TypeCardFlag        = "CardFlag"
 	TypeCatalogueItem   = "CatalogueItem"
 	TypeIgnoredReporter = "IgnoredReporter"
+	TypeResume          = "Resume"
 	TypeSection         = "Section"
 	TypeSession         = "Session"
 	TypeStudyCard       = "StudyCard"
@@ -917,6 +919,177 @@ func (m *IgnoredReporterMutation) OldField(ctx context.Context, name string) (en
 		return m.OldCreatedAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown IgnoredReporter field %s", name)
+}
+
+// ResumeMutation represents an operation that mutates the Resume nodes in the graph.
+type ResumeMutation struct {
+	resume.Mutation
+	config
+	id       *int
+	done     bool
+	oldValue func(context.Context) (*Resume, error)
+}
+
+var _ ent.Mutation = (*ResumeMutation)(nil)
+
+// resumeOption allows management of the mutation configuration using functional options.
+type resumeOption func(*ResumeMutation)
+
+// newResumeMutation creates new mutation for the Resume entity.
+func newResumeMutation(c config, op Op, opts ...resumeOption) *ResumeMutation {
+	m := &ResumeMutation{
+		Mutation: *resume.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *ResumeMutation) ID() (id int, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withResumeID sets the ID field of the mutation.
+func withResumeID(id int) resumeOption {
+	return func(m *ResumeMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *Resume
+		)
+		m.oldValue = func(ctx context.Context) (*Resume, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().Resume.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withResume sets the old Resume of the mutation.
+func withResume(node *Resume) resumeOption {
+	return func(m *ResumeMutation) {
+		m.oldValue = func(context.Context) (*Resume, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m ResumeMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m ResumeMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *ResumeMutation) IDs(ctx context.Context) ([]int, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().Resume.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the Resume entity.
+// If the Resume object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ResumeMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldPdfData returns the old "pdf_data" field's value of the Resume entity.
+// If the Resume object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ResumeMutation) OldPdfData(ctx context.Context) (v []byte, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldPdfData is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldPdfData requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPdfData: %w", err)
+	}
+	return oldValue.PdfData, nil
+}
+
+// OldCacheKey returns the old "cache_key" field's value of the Resume entity.
+// If the Resume object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ResumeMutation) OldCacheKey(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCacheKey is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCacheKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCacheKey: %w", err)
+	}
+	return oldValue.CacheKey, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *ResumeMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case resume.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case resume.FieldPdfData:
+		return m.OldPdfData(ctx)
+	case resume.FieldCacheKey:
+		return m.OldCacheKey(ctx)
+	}
+	return nil, fmt.Errorf("unknown Resume field %s", name)
 }
 
 // SectionMutation represents an operation that mutates the Section nodes in the graph.

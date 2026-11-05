@@ -10,6 +10,7 @@ import (
 	"github.com/gsytnik/gsytnik/backend/ent/cardflag"
 	"github.com/gsytnik/gsytnik/backend/ent/catalogueitem"
 	"github.com/gsytnik/gsytnik/backend/ent/ignoredreporter"
+	"github.com/gsytnik/gsytnik/backend/ent/resume"
 	"github.com/gsytnik/gsytnik/backend/ent/schema"
 	"github.com/gsytnik/gsytnik/backend/ent/section"
 	"github.com/gsytnik/gsytnik/backend/ent/session"
@@ -95,6 +96,22 @@ func init() {
 	ignoredreporterDescCreatedAt := ignoredreporterFields[0].Descriptor()
 	// ignoredreporter.DefaultCreatedAt holds the default value on creation for the created_at field.
 	ignoredreporter.DefaultCreatedAt = ignoredreporterDescCreatedAt.Default.(func() time.Time)
+	resumeFields := schema.Resume{}.Fields()
+	_ = resumeFields
+	// resumeDescUpdatedAt is the schema descriptor for updated_at field.
+	resumeDescUpdatedAt := resumeFields[0].Descriptor()
+	// resume.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	resume.DefaultUpdatedAt = resumeDescUpdatedAt.Default.(func() time.Time)
+	// resume.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	resume.UpdateDefaultUpdatedAt = resumeDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// resumeDescPdfData is the schema descriptor for pdf_data field.
+	resumeDescPdfData := resumeFields[1].Descriptor()
+	// resume.DefaultPdfData holds the default value on creation for the pdf_data field.
+	resume.DefaultPdfData = resumeDescPdfData.Default.([]byte)
+	// resumeDescCacheKey is the schema descriptor for cache_key field.
+	resumeDescCacheKey := resumeFields[2].Descriptor()
+	// resume.CacheKeyValidator is a validator for the "cache_key" field. It is called by the builders before save.
+	resume.CacheKeyValidator = resumeDescCacheKey.Validators[0].(func(string) error)
 	sectionFields := schema.Section{}.Fields()
 	_ = sectionFields
 	// sectionDescSlug is the schema descriptor for slug field.

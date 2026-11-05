@@ -9,6 +9,7 @@ import (
 	"os"
 
 	"github.com/gsytnik/gsytnik/backend/auth"
+	"github.com/gsytnik/gsytnik/backend/ent"
 	"github.com/gsytnik/gsytnik/backend/internal/assert"
 )
 
@@ -16,6 +17,7 @@ type API struct {
 	Auth           *auth.Service
 	Sessions       auth.SessionStore
 	CookieSettings cookieSettings
+	ResumePDF      *ResumePDFStore
 }
 
 func (a *API) routes() http.Handler {
@@ -168,6 +170,28 @@ func (a *API) downloadResume(w http.ResponseWriter, r *http.Request) {
 	key := resumeCacheKey(pageURL, phone)
 
 	resumePDFmutex.Lock()
+	if resumePDFcache != nil && resumePDFkey == key {
+		writeResumePDF(w)
+		return
+	}
+	resumePDFmutex.Unlock()
+
+	ctx := r.Context()
+	dbPDF, err := a.ResumePDF.client.Resume.Query().Where(resume.CacheKeyEQ(key)).Only(ctx)
+	if err != nil && !ent.IsNotFound(err) {
+		log.Printf("resume pdf: %v", err)
+	}
+
+	if nil != dbPDF {
+		assert.That(len(dbPDF.PdfData) > 0, "downloadResume: dbPDF.PdfData is empty")
+		resumePDFmutex.Lock()
+		resumePDFcache = dbPDF.PdfData
+		resumePDFkey = dbPDF.CacheKey
+		writeResumePDF(w)
+		return
+	}
+
+	resumePDFmutex.Lock()
 	if resumePDFcache == nil || resumePDFkey != key {
 		resumePDFmutex.Unlock()
 		// Don't cancel Chromium if the browser aborts the fetch mid-render.
@@ -182,8 +206,17 @@ func (a *API) downloadResume(w http.ResponseWriter, r *http.Request) {
 		resumePDFmutex.Lock()
 		resumePDFcache = pdf
 		resumePDFkey = key
+		_, err := a.ResumePDF.client.Resume.Create().SetCacheKey(key).SetPdfData(pdf).Save(ctx)
+		if err != nil {
+			log.Printf("resume pdf: %v", err)
+		}
 	}
 
+	writeResumePDF(w)
+}
+
+func writeResumePDF(w http.ResponseWriter) {
+	assert.That(resumePDFcache != nil, "writeResumePDF: resumePDFcache is nil")
 	out := make([]byte, len(resumePDFcache))
 	copy(out, resumePDFcache)
 	resumePDFmutex.Unlock()

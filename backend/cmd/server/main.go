@@ -31,12 +31,14 @@ func main() {
 
 	accounts := auth.NewEntAccountStore(client)
 	sessions := auth.NewEntSessionStore(client)
+	resumePDF := NewResumePDFStore(client)
 	svc := auth.NewService(accounts)
 
 	api := &API{
 		Auth:           svc,
 		Sessions:       sessions,
 		CookieSettings: cookieSettings,
+		ResumePDF:      resumePDF,
 	}
 
 	port := os.Getenv("PORT")

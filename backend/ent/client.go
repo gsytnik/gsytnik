@@ -20,6 +20,7 @@ import (
 	"github.com/gsytnik/gsytnik/backend/ent/cardflag"
 	"github.com/gsytnik/gsytnik/backend/ent/catalogueitem"
 	"github.com/gsytnik/gsytnik/backend/ent/ignoredreporter"
+	"github.com/gsytnik/gsytnik/backend/ent/resume"
 	"github.com/gsytnik/gsytnik/backend/ent/section"
 	"github.com/gsytnik/gsytnik/backend/ent/session"
 	"github.com/gsytnik/gsytnik/backend/ent/studycard"
@@ -43,6 +44,8 @@ type Client struct {
 	CatalogueItem *CatalogueItemClient
 	// IgnoredReporter is the client for interacting with the IgnoredReporter builders.
 	IgnoredReporter *IgnoredReporterClient
+	// Resume is the client for interacting with the Resume builders.
+	Resume *ResumeClient
 	// Section is the client for interacting with the Section builders.
 	Section *SectionClient
 	// Session is the client for interacting with the Session builders.
@@ -71,6 +74,7 @@ func (c *Client) init() {
 	c.CardFlag = NewCardFlagClient(c.config)
 	c.CatalogueItem = NewCatalogueItemClient(c.config)
 	c.IgnoredReporter = NewIgnoredReporterClient(c.config)
+	c.Resume = NewResumeClient(c.config)
 	c.Section = NewSectionClient(c.config)
 	c.Session = NewSessionClient(c.config)
 	c.StudyCard = NewStudyCardClient(c.config)
@@ -174,6 +178,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		CardFlag:        NewCardFlagClient(cfg),
 		CatalogueItem:   NewCatalogueItemClient(cfg),
 		IgnoredReporter: NewIgnoredReporterClient(cfg),
+		Resume:          NewResumeClient(cfg),
 		Section:         NewSectionClient(cfg),
 		Session:         NewSessionClient(cfg),
 		StudyCard:       NewStudyCardClient(cfg),
@@ -204,6 +209,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		CardFlag:        NewCardFlagClient(cfg),
 		CatalogueItem:   NewCatalogueItemClient(cfg),
 		IgnoredReporter: NewIgnoredReporterClient(cfg),
+		Resume:          NewResumeClient(cfg),
 		Section:         NewSectionClient(cfg),
 		Session:         NewSessionClient(cfg),
 		StudyCard:       NewStudyCardClient(cfg),
@@ -240,7 +246,7 @@ func (c *Client) Close() error {
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.Account, c.AudioAsset, c.CardFlag, c.CatalogueItem, c.IgnoredReporter,
-		c.Section, c.Session, c.StudyCard, c.UserProgress, c.UserSettings,
+		c.Resume, c.Section, c.Session, c.StudyCard, c.UserProgress, c.UserSettings,
 		c.VerifiedCard,
 	} {
 		n.Use(hooks...)
@@ -252,7 +258,7 @@ func (c *Client) Use(hooks ...Hook) {
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.Account, c.AudioAsset, c.CardFlag, c.CatalogueItem, c.IgnoredReporter,
-		c.Section, c.Session, c.StudyCard, c.UserProgress, c.UserSettings,
+		c.Resume, c.Section, c.Session, c.StudyCard, c.UserProgress, c.UserSettings,
 		c.VerifiedCard,
 	} {
 		n.Intercept(interceptors...)
@@ -272,6 +278,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.CatalogueItem.mutate(ctx, m)
 	case *IgnoredReporterMutation:
 		return c.IgnoredReporter.mutate(ctx, m)
+	case *ResumeMutation:
+		return c.Resume.mutate(ctx, m)
 	case *SectionMutation:
 		return c.Section.mutate(ctx, m)
 	case *SessionMutation:
@@ -1111,6 +1119,139 @@ func (c *IgnoredReporterClient) mutate(ctx context.Context, m *IgnoredReporterMu
 		return (&IgnoredReporterDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown IgnoredReporter mutation op: %q", m.Op())
+	}
+}
+
+// ResumeClient is a client for the Resume schema.
+type ResumeClient struct {
+	config
+}
+
+// NewResumeClient returns a client for the Resume from the given config.
+func NewResumeClient(c config) *ResumeClient {
+	return &ResumeClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `resume.Hooks(f(g(h())))`.
+func (c *ResumeClient) Use(hooks ...Hook) {
+	c.hooks.Resume = append(c.hooks.Resume, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `resume.Intercept(f(g(h())))`.
+func (c *ResumeClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Resume = append(c.inters.Resume, interceptors...)
+}
+
+// Create returns a builder for creating a Resume entity.
+func (c *ResumeClient) Create() *ResumeCreate {
+	mutation := newResumeMutation(c.config, OpCreate)
+	return &ResumeCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of Resume entities.
+func (c *ResumeClient) CreateBulk(builders ...*ResumeCreate) *ResumeCreateBulk {
+	return &ResumeCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ResumeClient) MapCreateBulk(slice any, setFunc func(*ResumeCreate, int)) *ResumeCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ResumeCreateBulk{err: fmt.Errorf("calling to ResumeClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ResumeCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ResumeCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for Resume.
+func (c *ResumeClient) Update() *ResumeUpdate {
+	mutation := newResumeMutation(c.config, OpUpdate)
+	return &ResumeUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ResumeClient) UpdateOne(_m *Resume) *ResumeUpdateOne {
+	mutation := newResumeMutation(c.config, OpUpdateOne, withResume(_m))
+	return &ResumeUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ResumeClient) UpdateOneID(id int) *ResumeUpdateOne {
+	mutation := newResumeMutation(c.config, OpUpdateOne, withResumeID(id))
+	return &ResumeUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for Resume.
+func (c *ResumeClient) Delete() *ResumeDelete {
+	mutation := newResumeMutation(c.config, OpDelete)
+	return &ResumeDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ResumeClient) DeleteOne(_m *Resume) *ResumeDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ResumeClient) DeleteOneID(id int) *ResumeDeleteOne {
+	builder := c.Delete().Where(resume.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &ResumeDeleteOne{builder}
+}
+
+// Query returns a query builder for Resume.
+func (c *ResumeClient) Query() *ResumeQuery {
+	return &ResumeQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeResume},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a Resume entity by its id.
+func (c *ResumeClient) Get(ctx context.Context, id int) (*Resume, error) {
+	return c.Query().Where(resume.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ResumeClient) GetX(ctx context.Context, id int) *Resume {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *ResumeClient) Hooks() []Hook {
+	return c.hooks.Resume
+}
+
+// Interceptors returns the client interceptors.
+func (c *ResumeClient) Interceptors() []Interceptor {
+	return c.inters.Resume
+}
+
+func (c *ResumeClient) mutate(ctx context.Context, m *ResumeMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ResumeCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ResumeUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ResumeUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ResumeDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown Resume mutation op: %q", m.Op())
 	}
 }
 
@@ -2075,11 +2216,11 @@ func (c *VerifiedCardClient) mutate(ctx context.Context, m *VerifiedCardMutation
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		Account, AudioAsset, CardFlag, CatalogueItem, IgnoredReporter, Section, Session,
-		StudyCard, UserProgress, UserSettings, VerifiedCard []ent.Hook
+		Account, AudioAsset, CardFlag, CatalogueItem, IgnoredReporter, Resume, Section,
+		Session, StudyCard, UserProgress, UserSettings, VerifiedCard []ent.Hook
 	}
 	inters struct {
-		Account, AudioAsset, CardFlag, CatalogueItem, IgnoredReporter, Section, Session,
-		StudyCard, UserProgress, UserSettings, VerifiedCard []ent.Interceptor
+		Account, AudioAsset, CardFlag, CatalogueItem, IgnoredReporter, Resume, Section,
+		Session, StudyCard, UserProgress, UserSettings, VerifiedCard []ent.Interceptor
 	}
 )

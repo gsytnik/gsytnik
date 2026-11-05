@@ -69,6 +69,18 @@ func (f IgnoredReporterFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Va
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.IgnoredReporterMutation", m)
 }
 
+// The ResumeFunc type is an adapter to allow the use of ordinary
+// function as Resume mutator.
+type ResumeFunc func(context.Context, *ent.ResumeMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ResumeFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ResumeMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ResumeMutation", m)
+}
+
 // The SectionFunc type is an adapter to allow the use of ordinary
 // function as Section mutator.
 type SectionFunc func(context.Context, *ent.SectionMutation) (ent.Value, error)

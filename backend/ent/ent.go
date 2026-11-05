@@ -17,6 +17,7 @@ import (
 	"github.com/gsytnik/gsytnik/backend/ent/cardflag"
 	"github.com/gsytnik/gsytnik/backend/ent/catalogueitem"
 	"github.com/gsytnik/gsytnik/backend/ent/ignoredreporter"
+	"github.com/gsytnik/gsytnik/backend/ent/resume"
 	"github.com/gsytnik/gsytnik/backend/ent/section"
 	"github.com/gsytnik/gsytnik/backend/ent/session"
 	"github.com/gsytnik/gsytnik/backend/ent/studycard"
@@ -88,6 +89,7 @@ func checkColumn(t, c string) error {
 			cardflag.Table:        cardflag.ValidColumn,
 			catalogueitem.Table:   catalogueitem.ValidColumn,
 			ignoredreporter.Table: ignoredreporter.ValidColumn,
+			resume.Table:          resume.ValidColumn,
 			section.Table:         section.ValidColumn,
 			session.Table:         session.ValidColumn,
 			studycard.Table:       studycard.ValidColumn,

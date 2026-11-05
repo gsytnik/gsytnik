@@ -22,6 +22,8 @@ type Tx struct {
 	CatalogueItem *CatalogueItemClient
 	// IgnoredReporter is the client for interacting with the IgnoredReporter builders.
 	IgnoredReporter *IgnoredReporterClient
+	// Resume is the client for interacting with the Resume builders.
+	Resume *ResumeClient
 	// Section is the client for interacting with the Section builders.
 	Section *SectionClient
 	// Session is the client for interacting with the Session builders.
@@ -170,6 +172,7 @@ func (tx *Tx) init() {
 	tx.CardFlag = NewCardFlagClient(tx.config)
 	tx.CatalogueItem = NewCatalogueItemClient(tx.config)
 	tx.IgnoredReporter = NewIgnoredReporterClient(tx.config)
+	tx.Resume = NewResumeClient(tx.config)
 	tx.Section = NewSectionClient(tx.config)
 	tx.Session = NewSessionClient(tx.config)
 	tx.StudyCard = NewStudyCardClient(tx.config)

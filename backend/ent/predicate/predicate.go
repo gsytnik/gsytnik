@@ -21,6 +21,9 @@ type CatalogueItem func(*sql.Selector)
 // IgnoredReporter is the predicate function for ignoredreporter builders.
 type IgnoredReporter func(*sql.Selector)
 
+// Resume is the predicate function for resume builders.
+type Resume func(*sql.Selector)
+
 // Section is the predicate function for section builders.
 type Section func(*sql.Selector)
 
