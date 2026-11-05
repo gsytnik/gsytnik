@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 
+	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/gsytnik/gsytnik/backend/ent/account"
@@ -18,6 +19,7 @@ type UserSettingsCreate struct {
 	config
 	mutation *UserSettingsMutation
 	hooks    []Hook
+	conflict []sql.ConflictOption
 }
 
 // SetWordCardsDaily sets the "word_cards_daily" field.
@@ -203,6 +205,7 @@ func (_c *UserSettingsCreate) createSpec() (*UserSettings, *sqlgraph.CreateSpec)
 		_node = &UserSettings{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(usersettings.Table, sqlgraph.NewFieldSpec(usersettings.FieldID, field.TypeInt))
 	)
+	_spec.OnConflict = _c.conflict
 	if value, ok := _c.mutation.WordCardsDaily(); ok {
 		_spec.SetField(usersettings.FieldWordCardsDaily, field.TypeInt, value)
 		_node.WordCardsDaily = value
@@ -239,11 +242,277 @@ func (_c *UserSettingsCreate) createSpec() (*UserSettings, *sqlgraph.CreateSpec)
 	return _node, _spec
 }
 
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.UserSettings.Create().
+//		SetWordCardsDaily(v).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.UserSettingsUpsert) {
+//			SetWordCardsDaily(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *UserSettingsCreate) OnConflict(opts ...sql.ConflictOption) *UserSettingsUpsertOne {
+	_c.conflict = opts
+	return &UserSettingsUpsertOne{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.UserSettings.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *UserSettingsCreate) OnConflictColumns(columns ...string) *UserSettingsUpsertOne {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &UserSettingsUpsertOne{
+		create: _c,
+	}
+}
+
+type (
+	// UserSettingsUpsertOne is the builder for "upsert"-ing
+	//  one UserSettings node.
+	UserSettingsUpsertOne struct {
+		create *UserSettingsCreate
+	}
+
+	// UserSettingsUpsert is the "OnConflict" setter.
+	UserSettingsUpsert struct {
+		*sql.UpdateSet
+	}
+)
+
+// SetWordCardsDaily sets the "word_cards_daily" field.
+func (u *UserSettingsUpsert) SetWordCardsDaily(v int) *UserSettingsUpsert {
+	u.Set(usersettings.FieldWordCardsDaily, v)
+	return u
+}
+
+// UpdateWordCardsDaily sets the "word_cards_daily" field to the value that was provided on create.
+func (u *UserSettingsUpsert) UpdateWordCardsDaily() *UserSettingsUpsert {
+	u.SetExcluded(usersettings.FieldWordCardsDaily)
+	return u
+}
+
+// AddWordCardsDaily adds v to the "word_cards_daily" field.
+func (u *UserSettingsUpsert) AddWordCardsDaily(v int) *UserSettingsUpsert {
+	u.Add(usersettings.FieldWordCardsDaily, v)
+	return u
+}
+
+// SetCompositionCardsDaily sets the "composition_cards_daily" field.
+func (u *UserSettingsUpsert) SetCompositionCardsDaily(v int) *UserSettingsUpsert {
+	u.Set(usersettings.FieldCompositionCardsDaily, v)
+	return u
+}
+
+// UpdateCompositionCardsDaily sets the "composition_cards_daily" field to the value that was provided on create.
+func (u *UserSettingsUpsert) UpdateCompositionCardsDaily() *UserSettingsUpsert {
+	u.SetExcluded(usersettings.FieldCompositionCardsDaily)
+	return u
+}
+
+// AddCompositionCardsDaily adds v to the "composition_cards_daily" field.
+func (u *UserSettingsUpsert) AddCompositionCardsDaily(v int) *UserSettingsUpsert {
+	u.Add(usersettings.FieldCompositionCardsDaily, v)
+	return u
+}
+
+// SetInflectionCardsDaily sets the "inflection_cards_daily" field.
+func (u *UserSettingsUpsert) SetInflectionCardsDaily(v int) *UserSettingsUpsert {
+	u.Set(usersettings.FieldInflectionCardsDaily, v)
+	return u
+}
+
+// UpdateInflectionCardsDaily sets the "inflection_cards_daily" field to the value that was provided on create.
+func (u *UserSettingsUpsert) UpdateInflectionCardsDaily() *UserSettingsUpsert {
+	u.SetExcluded(usersettings.FieldInflectionCardsDaily)
+	return u
+}
+
+// AddInflectionCardsDaily adds v to the "inflection_cards_daily" field.
+func (u *UserSettingsUpsert) AddInflectionCardsDaily(v int) *UserSettingsUpsert {
+	u.Add(usersettings.FieldInflectionCardsDaily, v)
+	return u
+}
+
+// SetVoice sets the "voice" field.
+func (u *UserSettingsUpsert) SetVoice(v usersettings.Voice) *UserSettingsUpsert {
+	u.Set(usersettings.FieldVoice, v)
+	return u
+}
+
+// UpdateVoice sets the "voice" field to the value that was provided on create.
+func (u *UserSettingsUpsert) UpdateVoice() *UserSettingsUpsert {
+	u.SetExcluded(usersettings.FieldVoice)
+	return u
+}
+
+// UpdateNewValues updates the mutable fields using the new values that were set on create.
+// Using this option is equivalent to using:
+//
+//	client.UserSettings.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//		).
+//		Exec(ctx)
+func (u *UserSettingsUpsertOne) UpdateNewValues() *UserSettingsUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.UserSettings.Create().
+//	    OnConflict(sql.ResolveWithIgnore()).
+//	    Exec(ctx)
+func (u *UserSettingsUpsertOne) Ignore() *UserSettingsUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *UserSettingsUpsertOne) DoNothing() *UserSettingsUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the UserSettingsCreate.OnConflict
+// documentation for more info.
+func (u *UserSettingsUpsertOne) Update(set func(*UserSettingsUpsert)) *UserSettingsUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&UserSettingsUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetWordCardsDaily sets the "word_cards_daily" field.
+func (u *UserSettingsUpsertOne) SetWordCardsDaily(v int) *UserSettingsUpsertOne {
+	return u.Update(func(s *UserSettingsUpsert) {
+		s.SetWordCardsDaily(v)
+	})
+}
+
+// AddWordCardsDaily adds v to the "word_cards_daily" field.
+func (u *UserSettingsUpsertOne) AddWordCardsDaily(v int) *UserSettingsUpsertOne {
+	return u.Update(func(s *UserSettingsUpsert) {
+		s.AddWordCardsDaily(v)
+	})
+}
+
+// UpdateWordCardsDaily sets the "word_cards_daily" field to the value that was provided on create.
+func (u *UserSettingsUpsertOne) UpdateWordCardsDaily() *UserSettingsUpsertOne {
+	return u.Update(func(s *UserSettingsUpsert) {
+		s.UpdateWordCardsDaily()
+	})
+}
+
+// SetCompositionCardsDaily sets the "composition_cards_daily" field.
+func (u *UserSettingsUpsertOne) SetCompositionCardsDaily(v int) *UserSettingsUpsertOne {
+	return u.Update(func(s *UserSettingsUpsert) {
+		s.SetCompositionCardsDaily(v)
+	})
+}
+
+// AddCompositionCardsDaily adds v to the "composition_cards_daily" field.
+func (u *UserSettingsUpsertOne) AddCompositionCardsDaily(v int) *UserSettingsUpsertOne {
+	return u.Update(func(s *UserSettingsUpsert) {
+		s.AddCompositionCardsDaily(v)
+	})
+}
+
+// UpdateCompositionCardsDaily sets the "composition_cards_daily" field to the value that was provided on create.
+func (u *UserSettingsUpsertOne) UpdateCompositionCardsDaily() *UserSettingsUpsertOne {
+	return u.Update(func(s *UserSettingsUpsert) {
+		s.UpdateCompositionCardsDaily()
+	})
+}
+
+// SetInflectionCardsDaily sets the "inflection_cards_daily" field.
+func (u *UserSettingsUpsertOne) SetInflectionCardsDaily(v int) *UserSettingsUpsertOne {
+	return u.Update(func(s *UserSettingsUpsert) {
+		s.SetInflectionCardsDaily(v)
+	})
+}
+
+// AddInflectionCardsDaily adds v to the "inflection_cards_daily" field.
+func (u *UserSettingsUpsertOne) AddInflectionCardsDaily(v int) *UserSettingsUpsertOne {
+	return u.Update(func(s *UserSettingsUpsert) {
+		s.AddInflectionCardsDaily(v)
+	})
+}
+
+// UpdateInflectionCardsDaily sets the "inflection_cards_daily" field to the value that was provided on create.
+func (u *UserSettingsUpsertOne) UpdateInflectionCardsDaily() *UserSettingsUpsertOne {
+	return u.Update(func(s *UserSettingsUpsert) {
+		s.UpdateInflectionCardsDaily()
+	})
+}
+
+// SetVoice sets the "voice" field.
+func (u *UserSettingsUpsertOne) SetVoice(v usersettings.Voice) *UserSettingsUpsertOne {
+	return u.Update(func(s *UserSettingsUpsert) {
+		s.SetVoice(v)
+	})
+}
+
+// UpdateVoice sets the "voice" field to the value that was provided on create.
+func (u *UserSettingsUpsertOne) UpdateVoice() *UserSettingsUpsertOne {
+	return u.Update(func(s *UserSettingsUpsert) {
+		s.UpdateVoice()
+	})
+}
+
+// Exec executes the query.
+func (u *UserSettingsUpsertOne) Exec(ctx context.Context) error {
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for UserSettingsCreate.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *UserSettingsUpsertOne) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// Exec executes the UPSERT query and returns the inserted/updated ID.
+func (u *UserSettingsUpsertOne) ID(ctx context.Context) (id int, err error) {
+	node, err := u.create.Save(ctx)
+	if err != nil {
+		return id, err
+	}
+	return node.ID, nil
+}
+
+// IDX is like ID, but panics if an error occurs.
+func (u *UserSettingsUpsertOne) IDX(ctx context.Context) int {
+	id, err := u.ID(ctx)
+	if err != nil {
+		panic(err)
+	}
+	return id
+}
+
 // UserSettingsCreateBulk is the builder for creating many UserSettings entities in bulk.
 type UserSettingsCreateBulk struct {
 	config
 	err      error
 	builders []*UserSettingsCreate
+	conflict []sql.ConflictOption
 }
 
 // Save creates the UserSettings entities in the database.
@@ -273,6 +542,7 @@ func (_c *UserSettingsCreateBulk) Save(ctx context.Context) ([]*UserSettings, er
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
+					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -323,6 +593,187 @@ func (_c *UserSettingsCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *UserSettingsCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.UserSettings.CreateBulk(builders...).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.UserSettingsUpsert) {
+//			SetWordCardsDaily(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *UserSettingsCreateBulk) OnConflict(opts ...sql.ConflictOption) *UserSettingsUpsertBulk {
+	_c.conflict = opts
+	return &UserSettingsUpsertBulk{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.UserSettings.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *UserSettingsCreateBulk) OnConflictColumns(columns ...string) *UserSettingsUpsertBulk {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &UserSettingsUpsertBulk{
+		create: _c,
+	}
+}
+
+// UserSettingsUpsertBulk is the builder for "upsert"-ing
+// a bulk of UserSettings nodes.
+type UserSettingsUpsertBulk struct {
+	create *UserSettingsCreateBulk
+}
+
+// UpdateNewValues updates the mutable fields using the new values that
+// were set on create. Using this option is equivalent to using:
+//
+//	client.UserSettings.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//		).
+//		Exec(ctx)
+func (u *UserSettingsUpsertBulk) UpdateNewValues() *UserSettingsUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.UserSettings.Create().
+//		OnConflict(sql.ResolveWithIgnore()).
+//		Exec(ctx)
+func (u *UserSettingsUpsertBulk) Ignore() *UserSettingsUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *UserSettingsUpsertBulk) DoNothing() *UserSettingsUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the UserSettingsCreateBulk.OnConflict
+// documentation for more info.
+func (u *UserSettingsUpsertBulk) Update(set func(*UserSettingsUpsert)) *UserSettingsUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&UserSettingsUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetWordCardsDaily sets the "word_cards_daily" field.
+func (u *UserSettingsUpsertBulk) SetWordCardsDaily(v int) *UserSettingsUpsertBulk {
+	return u.Update(func(s *UserSettingsUpsert) {
+		s.SetWordCardsDaily(v)
+	})
+}
+
+// AddWordCardsDaily adds v to the "word_cards_daily" field.
+func (u *UserSettingsUpsertBulk) AddWordCardsDaily(v int) *UserSettingsUpsertBulk {
+	return u.Update(func(s *UserSettingsUpsert) {
+		s.AddWordCardsDaily(v)
+	})
+}
+
+// UpdateWordCardsDaily sets the "word_cards_daily" field to the value that was provided on create.
+func (u *UserSettingsUpsertBulk) UpdateWordCardsDaily() *UserSettingsUpsertBulk {
+	return u.Update(func(s *UserSettingsUpsert) {
+		s.UpdateWordCardsDaily()
+	})
+}
+
+// SetCompositionCardsDaily sets the "composition_cards_daily" field.
+func (u *UserSettingsUpsertBulk) SetCompositionCardsDaily(v int) *UserSettingsUpsertBulk {
+	return u.Update(func(s *UserSettingsUpsert) {
+		s.SetCompositionCardsDaily(v)
+	})
+}
+
+// AddCompositionCardsDaily adds v to the "composition_cards_daily" field.
+func (u *UserSettingsUpsertBulk) AddCompositionCardsDaily(v int) *UserSettingsUpsertBulk {
+	return u.Update(func(s *UserSettingsUpsert) {
+		s.AddCompositionCardsDaily(v)
+	})
+}
+
+// UpdateCompositionCardsDaily sets the "composition_cards_daily" field to the value that was provided on create.
+func (u *UserSettingsUpsertBulk) UpdateCompositionCardsDaily() *UserSettingsUpsertBulk {
+	return u.Update(func(s *UserSettingsUpsert) {
+		s.UpdateCompositionCardsDaily()
+	})
+}
+
+// SetInflectionCardsDaily sets the "inflection_cards_daily" field.
+func (u *UserSettingsUpsertBulk) SetInflectionCardsDaily(v int) *UserSettingsUpsertBulk {
+	return u.Update(func(s *UserSettingsUpsert) {
+		s.SetInflectionCardsDaily(v)
+	})
+}
+
+// AddInflectionCardsDaily adds v to the "inflection_cards_daily" field.
+func (u *UserSettingsUpsertBulk) AddInflectionCardsDaily(v int) *UserSettingsUpsertBulk {
+	return u.Update(func(s *UserSettingsUpsert) {
+		s.AddInflectionCardsDaily(v)
+	})
+}
+
+// UpdateInflectionCardsDaily sets the "inflection_cards_daily" field to the value that was provided on create.
+func (u *UserSettingsUpsertBulk) UpdateInflectionCardsDaily() *UserSettingsUpsertBulk {
+	return u.Update(func(s *UserSettingsUpsert) {
+		s.UpdateInflectionCardsDaily()
+	})
+}
+
+// SetVoice sets the "voice" field.
+func (u *UserSettingsUpsertBulk) SetVoice(v usersettings.Voice) *UserSettingsUpsertBulk {
+	return u.Update(func(s *UserSettingsUpsert) {
+		s.SetVoice(v)
+	})
+}
+
+// UpdateVoice sets the "voice" field to the value that was provided on create.
+func (u *UserSettingsUpsertBulk) UpdateVoice() *UserSettingsUpsertBulk {
+	return u.Update(func(s *UserSettingsUpsert) {
+		s.UpdateVoice()
+	})
+}
+
+// Exec executes the query.
+func (u *UserSettingsUpsertBulk) Exec(ctx context.Context) error {
+	if u.create.err != nil {
+		return u.create.err
+	}
+	for i, b := range u.create.builders {
+		if len(b.conflict) != 0 {
+			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the UserSettingsCreateBulk instead", i)
+		}
+	}
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for UserSettingsCreateBulk.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *UserSettingsUpsertBulk) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }

@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"time"
 
+	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/gsytnik/gsytnik/backend/ent/account"
@@ -19,6 +20,7 @@ type UserProgressCreate struct {
 	config
 	mutation *UserProgressMutation
 	hooks    []Hook
+	conflict []sql.ConflictOption
 }
 
 // SetBlob sets the "blob" field.
@@ -186,6 +188,7 @@ func (_c *UserProgressCreate) createSpec() (*UserProgress, *sqlgraph.CreateSpec)
 		_node = &UserProgress{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(userprogress.Table, sqlgraph.NewFieldSpec(userprogress.FieldID, field.TypeInt))
 	)
+	_spec.OnConflict = _c.conflict
 	if value, ok := _c.mutation.Blob(); ok {
 		_spec.SetField(userprogress.FieldBlob, field.TypeBytes, value)
 		_node.Blob = value
@@ -222,11 +225,264 @@ func (_c *UserProgressCreate) createSpec() (*UserProgress, *sqlgraph.CreateSpec)
 	return _node, _spec
 }
 
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.UserProgress.Create().
+//		SetBlob(v).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.UserProgressUpsert) {
+//			SetBlob(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *UserProgressCreate) OnConflict(opts ...sql.ConflictOption) *UserProgressUpsertOne {
+	_c.conflict = opts
+	return &UserProgressUpsertOne{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.UserProgress.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *UserProgressCreate) OnConflictColumns(columns ...string) *UserProgressUpsertOne {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &UserProgressUpsertOne{
+		create: _c,
+	}
+}
+
+type (
+	// UserProgressUpsertOne is the builder for "upsert"-ing
+	//  one UserProgress node.
+	UserProgressUpsertOne struct {
+		create *UserProgressCreate
+	}
+
+	// UserProgressUpsert is the "OnConflict" setter.
+	UserProgressUpsert struct {
+		*sql.UpdateSet
+	}
+)
+
+// SetBlob sets the "blob" field.
+func (u *UserProgressUpsert) SetBlob(v []byte) *UserProgressUpsert {
+	u.Set(userprogress.FieldBlob, v)
+	return u
+}
+
+// UpdateBlob sets the "blob" field to the value that was provided on create.
+func (u *UserProgressUpsert) UpdateBlob() *UserProgressUpsert {
+	u.SetExcluded(userprogress.FieldBlob)
+	return u
+}
+
+// SetCodecVersion sets the "codec_version" field.
+func (u *UserProgressUpsert) SetCodecVersion(v int) *UserProgressUpsert {
+	u.Set(userprogress.FieldCodecVersion, v)
+	return u
+}
+
+// UpdateCodecVersion sets the "codec_version" field to the value that was provided on create.
+func (u *UserProgressUpsert) UpdateCodecVersion() *UserProgressUpsert {
+	u.SetExcluded(userprogress.FieldCodecVersion)
+	return u
+}
+
+// AddCodecVersion adds v to the "codec_version" field.
+func (u *UserProgressUpsert) AddCodecVersion(v int) *UserProgressUpsert {
+	u.Add(userprogress.FieldCodecVersion, v)
+	return u
+}
+
+// SetRowVersion sets the "row_version" field.
+func (u *UserProgressUpsert) SetRowVersion(v int) *UserProgressUpsert {
+	u.Set(userprogress.FieldRowVersion, v)
+	return u
+}
+
+// UpdateRowVersion sets the "row_version" field to the value that was provided on create.
+func (u *UserProgressUpsert) UpdateRowVersion() *UserProgressUpsert {
+	u.SetExcluded(userprogress.FieldRowVersion)
+	return u
+}
+
+// AddRowVersion adds v to the "row_version" field.
+func (u *UserProgressUpsert) AddRowVersion(v int) *UserProgressUpsert {
+	u.Add(userprogress.FieldRowVersion, v)
+	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *UserProgressUpsert) SetUpdatedAt(v time.Time) *UserProgressUpsert {
+	u.Set(userprogress.FieldUpdatedAt, v)
+	return u
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *UserProgressUpsert) UpdateUpdatedAt() *UserProgressUpsert {
+	u.SetExcluded(userprogress.FieldUpdatedAt)
+	return u
+}
+
+// UpdateNewValues updates the mutable fields using the new values that were set on create.
+// Using this option is equivalent to using:
+//
+//	client.UserProgress.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//		).
+//		Exec(ctx)
+func (u *UserProgressUpsertOne) UpdateNewValues() *UserProgressUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.UserProgress.Create().
+//	    OnConflict(sql.ResolveWithIgnore()).
+//	    Exec(ctx)
+func (u *UserProgressUpsertOne) Ignore() *UserProgressUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *UserProgressUpsertOne) DoNothing() *UserProgressUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the UserProgressCreate.OnConflict
+// documentation for more info.
+func (u *UserProgressUpsertOne) Update(set func(*UserProgressUpsert)) *UserProgressUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&UserProgressUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetBlob sets the "blob" field.
+func (u *UserProgressUpsertOne) SetBlob(v []byte) *UserProgressUpsertOne {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.SetBlob(v)
+	})
+}
+
+// UpdateBlob sets the "blob" field to the value that was provided on create.
+func (u *UserProgressUpsertOne) UpdateBlob() *UserProgressUpsertOne {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.UpdateBlob()
+	})
+}
+
+// SetCodecVersion sets the "codec_version" field.
+func (u *UserProgressUpsertOne) SetCodecVersion(v int) *UserProgressUpsertOne {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.SetCodecVersion(v)
+	})
+}
+
+// AddCodecVersion adds v to the "codec_version" field.
+func (u *UserProgressUpsertOne) AddCodecVersion(v int) *UserProgressUpsertOne {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.AddCodecVersion(v)
+	})
+}
+
+// UpdateCodecVersion sets the "codec_version" field to the value that was provided on create.
+func (u *UserProgressUpsertOne) UpdateCodecVersion() *UserProgressUpsertOne {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.UpdateCodecVersion()
+	})
+}
+
+// SetRowVersion sets the "row_version" field.
+func (u *UserProgressUpsertOne) SetRowVersion(v int) *UserProgressUpsertOne {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.SetRowVersion(v)
+	})
+}
+
+// AddRowVersion adds v to the "row_version" field.
+func (u *UserProgressUpsertOne) AddRowVersion(v int) *UserProgressUpsertOne {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.AddRowVersion(v)
+	})
+}
+
+// UpdateRowVersion sets the "row_version" field to the value that was provided on create.
+func (u *UserProgressUpsertOne) UpdateRowVersion() *UserProgressUpsertOne {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.UpdateRowVersion()
+	})
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *UserProgressUpsertOne) SetUpdatedAt(v time.Time) *UserProgressUpsertOne {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *UserProgressUpsertOne) UpdateUpdatedAt() *UserProgressUpsertOne {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// Exec executes the query.
+func (u *UserProgressUpsertOne) Exec(ctx context.Context) error {
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for UserProgressCreate.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *UserProgressUpsertOne) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// Exec executes the UPSERT query and returns the inserted/updated ID.
+func (u *UserProgressUpsertOne) ID(ctx context.Context) (id int, err error) {
+	node, err := u.create.Save(ctx)
+	if err != nil {
+		return id, err
+	}
+	return node.ID, nil
+}
+
+// IDX is like ID, but panics if an error occurs.
+func (u *UserProgressUpsertOne) IDX(ctx context.Context) int {
+	id, err := u.ID(ctx)
+	if err != nil {
+		panic(err)
+	}
+	return id
+}
+
 // UserProgressCreateBulk is the builder for creating many UserProgress entities in bulk.
 type UserProgressCreateBulk struct {
 	config
 	err      error
 	builders []*UserProgressCreate
+	conflict []sql.ConflictOption
 }
 
 // Save creates the UserProgress entities in the database.
@@ -256,6 +512,7 @@ func (_c *UserProgressCreateBulk) Save(ctx context.Context) ([]*UserProgress, er
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
+					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -306,6 +563,180 @@ func (_c *UserProgressCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *UserProgressCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.UserProgress.CreateBulk(builders...).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.UserProgressUpsert) {
+//			SetBlob(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *UserProgressCreateBulk) OnConflict(opts ...sql.ConflictOption) *UserProgressUpsertBulk {
+	_c.conflict = opts
+	return &UserProgressUpsertBulk{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.UserProgress.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *UserProgressCreateBulk) OnConflictColumns(columns ...string) *UserProgressUpsertBulk {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &UserProgressUpsertBulk{
+		create: _c,
+	}
+}
+
+// UserProgressUpsertBulk is the builder for "upsert"-ing
+// a bulk of UserProgress nodes.
+type UserProgressUpsertBulk struct {
+	create *UserProgressCreateBulk
+}
+
+// UpdateNewValues updates the mutable fields using the new values that
+// were set on create. Using this option is equivalent to using:
+//
+//	client.UserProgress.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//		).
+//		Exec(ctx)
+func (u *UserProgressUpsertBulk) UpdateNewValues() *UserProgressUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.UserProgress.Create().
+//		OnConflict(sql.ResolveWithIgnore()).
+//		Exec(ctx)
+func (u *UserProgressUpsertBulk) Ignore() *UserProgressUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *UserProgressUpsertBulk) DoNothing() *UserProgressUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the UserProgressCreateBulk.OnConflict
+// documentation for more info.
+func (u *UserProgressUpsertBulk) Update(set func(*UserProgressUpsert)) *UserProgressUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&UserProgressUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetBlob sets the "blob" field.
+func (u *UserProgressUpsertBulk) SetBlob(v []byte) *UserProgressUpsertBulk {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.SetBlob(v)
+	})
+}
+
+// UpdateBlob sets the "blob" field to the value that was provided on create.
+func (u *UserProgressUpsertBulk) UpdateBlob() *UserProgressUpsertBulk {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.UpdateBlob()
+	})
+}
+
+// SetCodecVersion sets the "codec_version" field.
+func (u *UserProgressUpsertBulk) SetCodecVersion(v int) *UserProgressUpsertBulk {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.SetCodecVersion(v)
+	})
+}
+
+// AddCodecVersion adds v to the "codec_version" field.
+func (u *UserProgressUpsertBulk) AddCodecVersion(v int) *UserProgressUpsertBulk {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.AddCodecVersion(v)
+	})
+}
+
+// UpdateCodecVersion sets the "codec_version" field to the value that was provided on create.
+func (u *UserProgressUpsertBulk) UpdateCodecVersion() *UserProgressUpsertBulk {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.UpdateCodecVersion()
+	})
+}
+
+// SetRowVersion sets the "row_version" field.
+func (u *UserProgressUpsertBulk) SetRowVersion(v int) *UserProgressUpsertBulk {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.SetRowVersion(v)
+	})
+}
+
+// AddRowVersion adds v to the "row_version" field.
+func (u *UserProgressUpsertBulk) AddRowVersion(v int) *UserProgressUpsertBulk {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.AddRowVersion(v)
+	})
+}
+
+// UpdateRowVersion sets the "row_version" field to the value that was provided on create.
+func (u *UserProgressUpsertBulk) UpdateRowVersion() *UserProgressUpsertBulk {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.UpdateRowVersion()
+	})
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *UserProgressUpsertBulk) SetUpdatedAt(v time.Time) *UserProgressUpsertBulk {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *UserProgressUpsertBulk) UpdateUpdatedAt() *UserProgressUpsertBulk {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// Exec executes the query.
+func (u *UserProgressUpsertBulk) Exec(ctx context.Context) error {
+	if u.create.err != nil {
+		return u.create.err
+	}
+	for i, b := range u.create.builders {
+		if len(b.conflict) != 0 {
+			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the UserProgressCreateBulk instead", i)
+		}
+	}
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for UserProgressCreateBulk.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *UserProgressUpsertBulk) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }

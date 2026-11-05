@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 
+	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/gsytnik/gsytnik/backend/ent/audioasset"
@@ -17,6 +18,7 @@ type AudioAssetCreate struct {
 	config
 	mutation *AudioAssetMutation
 	hooks    []Hook
+	conflict []sql.ConflictOption
 }
 
 // SetObjectKey sets the "object_key" field.
@@ -149,6 +151,7 @@ func (_c *AudioAssetCreate) createSpec() (*AudioAsset, *sqlgraph.CreateSpec) {
 		_node = &AudioAsset{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(audioasset.Table, sqlgraph.NewFieldSpec(audioasset.FieldID, field.TypeInt))
 	)
+	_spec.OnConflict = _c.conflict
 	if value, ok := _c.mutation.ObjectKey(); ok {
 		_spec.SetField(audioasset.FieldObjectKey, field.TypeString, value)
 		_node.ObjectKey = value
@@ -172,11 +175,264 @@ func (_c *AudioAssetCreate) createSpec() (*AudioAsset, *sqlgraph.CreateSpec) {
 	return _node, _spec
 }
 
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.AudioAsset.Create().
+//		SetObjectKey(v).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.AudioAssetUpsert) {
+//			SetObjectKey(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *AudioAssetCreate) OnConflict(opts ...sql.ConflictOption) *AudioAssetUpsertOne {
+	_c.conflict = opts
+	return &AudioAssetUpsertOne{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.AudioAsset.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *AudioAssetCreate) OnConflictColumns(columns ...string) *AudioAssetUpsertOne {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &AudioAssetUpsertOne{
+		create: _c,
+	}
+}
+
+type (
+	// AudioAssetUpsertOne is the builder for "upsert"-ing
+	//  one AudioAsset node.
+	AudioAssetUpsertOne struct {
+		create *AudioAssetCreate
+	}
+
+	// AudioAssetUpsert is the "OnConflict" setter.
+	AudioAssetUpsert struct {
+		*sql.UpdateSet
+	}
+)
+
+// SetObjectKey sets the "object_key" field.
+func (u *AudioAssetUpsert) SetObjectKey(v string) *AudioAssetUpsert {
+	u.Set(audioasset.FieldObjectKey, v)
+	return u
+}
+
+// UpdateObjectKey sets the "object_key" field to the value that was provided on create.
+func (u *AudioAssetUpsert) UpdateObjectKey() *AudioAssetUpsert {
+	u.SetExcluded(audioasset.FieldObjectKey)
+	return u
+}
+
+// SetVoice sets the "voice" field.
+func (u *AudioAssetUpsert) SetVoice(v string) *AudioAssetUpsert {
+	u.Set(audioasset.FieldVoice, v)
+	return u
+}
+
+// UpdateVoice sets the "voice" field to the value that was provided on create.
+func (u *AudioAssetUpsert) UpdateVoice() *AudioAssetUpsert {
+	u.SetExcluded(audioasset.FieldVoice)
+	return u
+}
+
+// SetSourceText sets the "source_text" field.
+func (u *AudioAssetUpsert) SetSourceText(v string) *AudioAssetUpsert {
+	u.Set(audioasset.FieldSourceText, v)
+	return u
+}
+
+// UpdateSourceText sets the "source_text" field to the value that was provided on create.
+func (u *AudioAssetUpsert) UpdateSourceText() *AudioAssetUpsert {
+	u.SetExcluded(audioasset.FieldSourceText)
+	return u
+}
+
+// SetTextHash sets the "text_hash" field.
+func (u *AudioAssetUpsert) SetTextHash(v string) *AudioAssetUpsert {
+	u.Set(audioasset.FieldTextHash, v)
+	return u
+}
+
+// UpdateTextHash sets the "text_hash" field to the value that was provided on create.
+func (u *AudioAssetUpsert) UpdateTextHash() *AudioAssetUpsert {
+	u.SetExcluded(audioasset.FieldTextHash)
+	return u
+}
+
+// SetLocale sets the "locale" field.
+func (u *AudioAssetUpsert) SetLocale(v string) *AudioAssetUpsert {
+	u.Set(audioasset.FieldLocale, v)
+	return u
+}
+
+// UpdateLocale sets the "locale" field to the value that was provided on create.
+func (u *AudioAssetUpsert) UpdateLocale() *AudioAssetUpsert {
+	u.SetExcluded(audioasset.FieldLocale)
+	return u
+}
+
+// UpdateNewValues updates the mutable fields using the new values that were set on create.
+// Using this option is equivalent to using:
+//
+//	client.AudioAsset.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//		).
+//		Exec(ctx)
+func (u *AudioAssetUpsertOne) UpdateNewValues() *AudioAssetUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.AudioAsset.Create().
+//	    OnConflict(sql.ResolveWithIgnore()).
+//	    Exec(ctx)
+func (u *AudioAssetUpsertOne) Ignore() *AudioAssetUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *AudioAssetUpsertOne) DoNothing() *AudioAssetUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the AudioAssetCreate.OnConflict
+// documentation for more info.
+func (u *AudioAssetUpsertOne) Update(set func(*AudioAssetUpsert)) *AudioAssetUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&AudioAssetUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetObjectKey sets the "object_key" field.
+func (u *AudioAssetUpsertOne) SetObjectKey(v string) *AudioAssetUpsertOne {
+	return u.Update(func(s *AudioAssetUpsert) {
+		s.SetObjectKey(v)
+	})
+}
+
+// UpdateObjectKey sets the "object_key" field to the value that was provided on create.
+func (u *AudioAssetUpsertOne) UpdateObjectKey() *AudioAssetUpsertOne {
+	return u.Update(func(s *AudioAssetUpsert) {
+		s.UpdateObjectKey()
+	})
+}
+
+// SetVoice sets the "voice" field.
+func (u *AudioAssetUpsertOne) SetVoice(v string) *AudioAssetUpsertOne {
+	return u.Update(func(s *AudioAssetUpsert) {
+		s.SetVoice(v)
+	})
+}
+
+// UpdateVoice sets the "voice" field to the value that was provided on create.
+func (u *AudioAssetUpsertOne) UpdateVoice() *AudioAssetUpsertOne {
+	return u.Update(func(s *AudioAssetUpsert) {
+		s.UpdateVoice()
+	})
+}
+
+// SetSourceText sets the "source_text" field.
+func (u *AudioAssetUpsertOne) SetSourceText(v string) *AudioAssetUpsertOne {
+	return u.Update(func(s *AudioAssetUpsert) {
+		s.SetSourceText(v)
+	})
+}
+
+// UpdateSourceText sets the "source_text" field to the value that was provided on create.
+func (u *AudioAssetUpsertOne) UpdateSourceText() *AudioAssetUpsertOne {
+	return u.Update(func(s *AudioAssetUpsert) {
+		s.UpdateSourceText()
+	})
+}
+
+// SetTextHash sets the "text_hash" field.
+func (u *AudioAssetUpsertOne) SetTextHash(v string) *AudioAssetUpsertOne {
+	return u.Update(func(s *AudioAssetUpsert) {
+		s.SetTextHash(v)
+	})
+}
+
+// UpdateTextHash sets the "text_hash" field to the value that was provided on create.
+func (u *AudioAssetUpsertOne) UpdateTextHash() *AudioAssetUpsertOne {
+	return u.Update(func(s *AudioAssetUpsert) {
+		s.UpdateTextHash()
+	})
+}
+
+// SetLocale sets the "locale" field.
+func (u *AudioAssetUpsertOne) SetLocale(v string) *AudioAssetUpsertOne {
+	return u.Update(func(s *AudioAssetUpsert) {
+		s.SetLocale(v)
+	})
+}
+
+// UpdateLocale sets the "locale" field to the value that was provided on create.
+func (u *AudioAssetUpsertOne) UpdateLocale() *AudioAssetUpsertOne {
+	return u.Update(func(s *AudioAssetUpsert) {
+		s.UpdateLocale()
+	})
+}
+
+// Exec executes the query.
+func (u *AudioAssetUpsertOne) Exec(ctx context.Context) error {
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for AudioAssetCreate.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *AudioAssetUpsertOne) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// Exec executes the UPSERT query and returns the inserted/updated ID.
+func (u *AudioAssetUpsertOne) ID(ctx context.Context) (id int, err error) {
+	node, err := u.create.Save(ctx)
+	if err != nil {
+		return id, err
+	}
+	return node.ID, nil
+}
+
+// IDX is like ID, but panics if an error occurs.
+func (u *AudioAssetUpsertOne) IDX(ctx context.Context) int {
+	id, err := u.ID(ctx)
+	if err != nil {
+		panic(err)
+	}
+	return id
+}
+
 // AudioAssetCreateBulk is the builder for creating many AudioAsset entities in bulk.
 type AudioAssetCreateBulk struct {
 	config
 	err      error
 	builders []*AudioAssetCreate
+	conflict []sql.ConflictOption
 }
 
 // Save creates the AudioAsset entities in the database.
@@ -205,6 +461,7 @@ func (_c *AudioAssetCreateBulk) Save(ctx context.Context) ([]*AudioAsset, error)
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
+					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -255,6 +512,180 @@ func (_c *AudioAssetCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *AudioAssetCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.AudioAsset.CreateBulk(builders...).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.AudioAssetUpsert) {
+//			SetObjectKey(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *AudioAssetCreateBulk) OnConflict(opts ...sql.ConflictOption) *AudioAssetUpsertBulk {
+	_c.conflict = opts
+	return &AudioAssetUpsertBulk{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.AudioAsset.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *AudioAssetCreateBulk) OnConflictColumns(columns ...string) *AudioAssetUpsertBulk {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &AudioAssetUpsertBulk{
+		create: _c,
+	}
+}
+
+// AudioAssetUpsertBulk is the builder for "upsert"-ing
+// a bulk of AudioAsset nodes.
+type AudioAssetUpsertBulk struct {
+	create *AudioAssetCreateBulk
+}
+
+// UpdateNewValues updates the mutable fields using the new values that
+// were set on create. Using this option is equivalent to using:
+//
+//	client.AudioAsset.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//		).
+//		Exec(ctx)
+func (u *AudioAssetUpsertBulk) UpdateNewValues() *AudioAssetUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.AudioAsset.Create().
+//		OnConflict(sql.ResolveWithIgnore()).
+//		Exec(ctx)
+func (u *AudioAssetUpsertBulk) Ignore() *AudioAssetUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *AudioAssetUpsertBulk) DoNothing() *AudioAssetUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the AudioAssetCreateBulk.OnConflict
+// documentation for more info.
+func (u *AudioAssetUpsertBulk) Update(set func(*AudioAssetUpsert)) *AudioAssetUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&AudioAssetUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetObjectKey sets the "object_key" field.
+func (u *AudioAssetUpsertBulk) SetObjectKey(v string) *AudioAssetUpsertBulk {
+	return u.Update(func(s *AudioAssetUpsert) {
+		s.SetObjectKey(v)
+	})
+}
+
+// UpdateObjectKey sets the "object_key" field to the value that was provided on create.
+func (u *AudioAssetUpsertBulk) UpdateObjectKey() *AudioAssetUpsertBulk {
+	return u.Update(func(s *AudioAssetUpsert) {
+		s.UpdateObjectKey()
+	})
+}
+
+// SetVoice sets the "voice" field.
+func (u *AudioAssetUpsertBulk) SetVoice(v string) *AudioAssetUpsertBulk {
+	return u.Update(func(s *AudioAssetUpsert) {
+		s.SetVoice(v)
+	})
+}
+
+// UpdateVoice sets the "voice" field to the value that was provided on create.
+func (u *AudioAssetUpsertBulk) UpdateVoice() *AudioAssetUpsertBulk {
+	return u.Update(func(s *AudioAssetUpsert) {
+		s.UpdateVoice()
+	})
+}
+
+// SetSourceText sets the "source_text" field.
+func (u *AudioAssetUpsertBulk) SetSourceText(v string) *AudioAssetUpsertBulk {
+	return u.Update(func(s *AudioAssetUpsert) {
+		s.SetSourceText(v)
+	})
+}
+
+// UpdateSourceText sets the "source_text" field to the value that was provided on create.
+func (u *AudioAssetUpsertBulk) UpdateSourceText() *AudioAssetUpsertBulk {
+	return u.Update(func(s *AudioAssetUpsert) {
+		s.UpdateSourceText()
+	})
+}
+
+// SetTextHash sets the "text_hash" field.
+func (u *AudioAssetUpsertBulk) SetTextHash(v string) *AudioAssetUpsertBulk {
+	return u.Update(func(s *AudioAssetUpsert) {
+		s.SetTextHash(v)
+	})
+}
+
+// UpdateTextHash sets the "text_hash" field to the value that was provided on create.
+func (u *AudioAssetUpsertBulk) UpdateTextHash() *AudioAssetUpsertBulk {
+	return u.Update(func(s *AudioAssetUpsert) {
+		s.UpdateTextHash()
+	})
+}
+
+// SetLocale sets the "locale" field.
+func (u *AudioAssetUpsertBulk) SetLocale(v string) *AudioAssetUpsertBulk {
+	return u.Update(func(s *AudioAssetUpsert) {
+		s.SetLocale(v)
+	})
+}
+
+// UpdateLocale sets the "locale" field to the value that was provided on create.
+func (u *AudioAssetUpsertBulk) UpdateLocale() *AudioAssetUpsertBulk {
+	return u.Update(func(s *AudioAssetUpsert) {
+		s.UpdateLocale()
+	})
+}
+
+// Exec executes the query.
+func (u *AudioAssetUpsertBulk) Exec(ctx context.Context) error {
+	if u.create.err != nil {
+		return u.create.err
+	}
+	for i, b := range u.create.builders {
+		if len(b.conflict) != 0 {
+			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the AudioAssetCreateBulk instead", i)
+		}
+	}
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for AudioAssetCreateBulk.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *AudioAssetUpsertBulk) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }

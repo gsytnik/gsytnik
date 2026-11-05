@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 
+	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/gsytnik/gsytnik/backend/ent/catalogueitem"
@@ -19,6 +20,7 @@ type CatalogueItemCreate struct {
 	config
 	mutation *CatalogueItemMutation
 	hooks    []Hook
+	conflict []sql.ConflictOption
 }
 
 // SetKind sets the "kind" field.
@@ -153,6 +155,7 @@ func (_c *CatalogueItemCreate) createSpec() (*CatalogueItem, *sqlgraph.CreateSpe
 		_node = &CatalogueItem{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(catalogueitem.Table, sqlgraph.NewFieldSpec(catalogueitem.FieldID, field.TypeInt))
 	)
+	_spec.OnConflict = _c.conflict
 	if value, ok := _c.mutation.Kind(); ok {
 		_spec.SetField(catalogueitem.FieldKind, field.TypeString, value)
 		_node.Kind = value
@@ -205,11 +208,264 @@ func (_c *CatalogueItemCreate) createSpec() (*CatalogueItem, *sqlgraph.CreateSpe
 	return _node, _spec
 }
 
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.CatalogueItem.Create().
+//		SetKind(v).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.CatalogueItemUpsert) {
+//			SetKind(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *CatalogueItemCreate) OnConflict(opts ...sql.ConflictOption) *CatalogueItemUpsertOne {
+	_c.conflict = opts
+	return &CatalogueItemUpsertOne{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.CatalogueItem.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *CatalogueItemCreate) OnConflictColumns(columns ...string) *CatalogueItemUpsertOne {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &CatalogueItemUpsertOne{
+		create: _c,
+	}
+}
+
+type (
+	// CatalogueItemUpsertOne is the builder for "upsert"-ing
+	//  one CatalogueItem node.
+	CatalogueItemUpsertOne struct {
+		create *CatalogueItemCreate
+	}
+
+	// CatalogueItemUpsert is the "OnConflict" setter.
+	CatalogueItemUpsert struct {
+		*sql.UpdateSet
+	}
+)
+
+// SetKind sets the "kind" field.
+func (u *CatalogueItemUpsert) SetKind(v string) *CatalogueItemUpsert {
+	u.Set(catalogueitem.FieldKind, v)
+	return u
+}
+
+// UpdateKind sets the "kind" field to the value that was provided on create.
+func (u *CatalogueItemUpsert) UpdateKind() *CatalogueItemUpsert {
+	u.SetExcluded(catalogueitem.FieldKind)
+	return u
+}
+
+// SetSlug sets the "slug" field.
+func (u *CatalogueItemUpsert) SetSlug(v string) *CatalogueItemUpsert {
+	u.Set(catalogueitem.FieldSlug, v)
+	return u
+}
+
+// UpdateSlug sets the "slug" field to the value that was provided on create.
+func (u *CatalogueItemUpsert) UpdateSlug() *CatalogueItemUpsert {
+	u.SetExcluded(catalogueitem.FieldSlug)
+	return u
+}
+
+// SetItemOrder sets the "item_order" field.
+func (u *CatalogueItemUpsert) SetItemOrder(v int) *CatalogueItemUpsert {
+	u.Set(catalogueitem.FieldItemOrder, v)
+	return u
+}
+
+// UpdateItemOrder sets the "item_order" field to the value that was provided on create.
+func (u *CatalogueItemUpsert) UpdateItemOrder() *CatalogueItemUpsert {
+	u.SetExcluded(catalogueitem.FieldItemOrder)
+	return u
+}
+
+// AddItemOrder adds v to the "item_order" field.
+func (u *CatalogueItemUpsert) AddItemOrder(v int) *CatalogueItemUpsert {
+	u.Add(catalogueitem.FieldItemOrder, v)
+	return u
+}
+
+// SetPayload sets the "payload" field.
+func (u *CatalogueItemUpsert) SetPayload(v map[string]interface{}) *CatalogueItemUpsert {
+	u.Set(catalogueitem.FieldPayload, v)
+	return u
+}
+
+// UpdatePayload sets the "payload" field to the value that was provided on create.
+func (u *CatalogueItemUpsert) UpdatePayload() *CatalogueItemUpsert {
+	u.SetExcluded(catalogueitem.FieldPayload)
+	return u
+}
+
+// ClearPayload clears the value of the "payload" field.
+func (u *CatalogueItemUpsert) ClearPayload() *CatalogueItemUpsert {
+	u.SetNull(catalogueitem.FieldPayload)
+	return u
+}
+
+// UpdateNewValues updates the mutable fields using the new values that were set on create.
+// Using this option is equivalent to using:
+//
+//	client.CatalogueItem.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//		).
+//		Exec(ctx)
+func (u *CatalogueItemUpsertOne) UpdateNewValues() *CatalogueItemUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.CatalogueItem.Create().
+//	    OnConflict(sql.ResolveWithIgnore()).
+//	    Exec(ctx)
+func (u *CatalogueItemUpsertOne) Ignore() *CatalogueItemUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *CatalogueItemUpsertOne) DoNothing() *CatalogueItemUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the CatalogueItemCreate.OnConflict
+// documentation for more info.
+func (u *CatalogueItemUpsertOne) Update(set func(*CatalogueItemUpsert)) *CatalogueItemUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&CatalogueItemUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetKind sets the "kind" field.
+func (u *CatalogueItemUpsertOne) SetKind(v string) *CatalogueItemUpsertOne {
+	return u.Update(func(s *CatalogueItemUpsert) {
+		s.SetKind(v)
+	})
+}
+
+// UpdateKind sets the "kind" field to the value that was provided on create.
+func (u *CatalogueItemUpsertOne) UpdateKind() *CatalogueItemUpsertOne {
+	return u.Update(func(s *CatalogueItemUpsert) {
+		s.UpdateKind()
+	})
+}
+
+// SetSlug sets the "slug" field.
+func (u *CatalogueItemUpsertOne) SetSlug(v string) *CatalogueItemUpsertOne {
+	return u.Update(func(s *CatalogueItemUpsert) {
+		s.SetSlug(v)
+	})
+}
+
+// UpdateSlug sets the "slug" field to the value that was provided on create.
+func (u *CatalogueItemUpsertOne) UpdateSlug() *CatalogueItemUpsertOne {
+	return u.Update(func(s *CatalogueItemUpsert) {
+		s.UpdateSlug()
+	})
+}
+
+// SetItemOrder sets the "item_order" field.
+func (u *CatalogueItemUpsertOne) SetItemOrder(v int) *CatalogueItemUpsertOne {
+	return u.Update(func(s *CatalogueItemUpsert) {
+		s.SetItemOrder(v)
+	})
+}
+
+// AddItemOrder adds v to the "item_order" field.
+func (u *CatalogueItemUpsertOne) AddItemOrder(v int) *CatalogueItemUpsertOne {
+	return u.Update(func(s *CatalogueItemUpsert) {
+		s.AddItemOrder(v)
+	})
+}
+
+// UpdateItemOrder sets the "item_order" field to the value that was provided on create.
+func (u *CatalogueItemUpsertOne) UpdateItemOrder() *CatalogueItemUpsertOne {
+	return u.Update(func(s *CatalogueItemUpsert) {
+		s.UpdateItemOrder()
+	})
+}
+
+// SetPayload sets the "payload" field.
+func (u *CatalogueItemUpsertOne) SetPayload(v map[string]interface{}) *CatalogueItemUpsertOne {
+	return u.Update(func(s *CatalogueItemUpsert) {
+		s.SetPayload(v)
+	})
+}
+
+// UpdatePayload sets the "payload" field to the value that was provided on create.
+func (u *CatalogueItemUpsertOne) UpdatePayload() *CatalogueItemUpsertOne {
+	return u.Update(func(s *CatalogueItemUpsert) {
+		s.UpdatePayload()
+	})
+}
+
+// ClearPayload clears the value of the "payload" field.
+func (u *CatalogueItemUpsertOne) ClearPayload() *CatalogueItemUpsertOne {
+	return u.Update(func(s *CatalogueItemUpsert) {
+		s.ClearPayload()
+	})
+}
+
+// Exec executes the query.
+func (u *CatalogueItemUpsertOne) Exec(ctx context.Context) error {
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for CatalogueItemCreate.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *CatalogueItemUpsertOne) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// Exec executes the UPSERT query and returns the inserted/updated ID.
+func (u *CatalogueItemUpsertOne) ID(ctx context.Context) (id int, err error) {
+	node, err := u.create.Save(ctx)
+	if err != nil {
+		return id, err
+	}
+	return node.ID, nil
+}
+
+// IDX is like ID, but panics if an error occurs.
+func (u *CatalogueItemUpsertOne) IDX(ctx context.Context) int {
+	id, err := u.ID(ctx)
+	if err != nil {
+		panic(err)
+	}
+	return id
+}
+
 // CatalogueItemCreateBulk is the builder for creating many CatalogueItem entities in bulk.
 type CatalogueItemCreateBulk struct {
 	config
 	err      error
 	builders []*CatalogueItemCreate
+	conflict []sql.ConflictOption
 }
 
 // Save creates the CatalogueItem entities in the database.
@@ -238,6 +494,7 @@ func (_c *CatalogueItemCreateBulk) Save(ctx context.Context) ([]*CatalogueItem, 
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
+					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -288,6 +545,180 @@ func (_c *CatalogueItemCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *CatalogueItemCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.CatalogueItem.CreateBulk(builders...).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.CatalogueItemUpsert) {
+//			SetKind(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *CatalogueItemCreateBulk) OnConflict(opts ...sql.ConflictOption) *CatalogueItemUpsertBulk {
+	_c.conflict = opts
+	return &CatalogueItemUpsertBulk{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.CatalogueItem.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *CatalogueItemCreateBulk) OnConflictColumns(columns ...string) *CatalogueItemUpsertBulk {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &CatalogueItemUpsertBulk{
+		create: _c,
+	}
+}
+
+// CatalogueItemUpsertBulk is the builder for "upsert"-ing
+// a bulk of CatalogueItem nodes.
+type CatalogueItemUpsertBulk struct {
+	create *CatalogueItemCreateBulk
+}
+
+// UpdateNewValues updates the mutable fields using the new values that
+// were set on create. Using this option is equivalent to using:
+//
+//	client.CatalogueItem.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//		).
+//		Exec(ctx)
+func (u *CatalogueItemUpsertBulk) UpdateNewValues() *CatalogueItemUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.CatalogueItem.Create().
+//		OnConflict(sql.ResolveWithIgnore()).
+//		Exec(ctx)
+func (u *CatalogueItemUpsertBulk) Ignore() *CatalogueItemUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *CatalogueItemUpsertBulk) DoNothing() *CatalogueItemUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the CatalogueItemCreateBulk.OnConflict
+// documentation for more info.
+func (u *CatalogueItemUpsertBulk) Update(set func(*CatalogueItemUpsert)) *CatalogueItemUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&CatalogueItemUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetKind sets the "kind" field.
+func (u *CatalogueItemUpsertBulk) SetKind(v string) *CatalogueItemUpsertBulk {
+	return u.Update(func(s *CatalogueItemUpsert) {
+		s.SetKind(v)
+	})
+}
+
+// UpdateKind sets the "kind" field to the value that was provided on create.
+func (u *CatalogueItemUpsertBulk) UpdateKind() *CatalogueItemUpsertBulk {
+	return u.Update(func(s *CatalogueItemUpsert) {
+		s.UpdateKind()
+	})
+}
+
+// SetSlug sets the "slug" field.
+func (u *CatalogueItemUpsertBulk) SetSlug(v string) *CatalogueItemUpsertBulk {
+	return u.Update(func(s *CatalogueItemUpsert) {
+		s.SetSlug(v)
+	})
+}
+
+// UpdateSlug sets the "slug" field to the value that was provided on create.
+func (u *CatalogueItemUpsertBulk) UpdateSlug() *CatalogueItemUpsertBulk {
+	return u.Update(func(s *CatalogueItemUpsert) {
+		s.UpdateSlug()
+	})
+}
+
+// SetItemOrder sets the "item_order" field.
+func (u *CatalogueItemUpsertBulk) SetItemOrder(v int) *CatalogueItemUpsertBulk {
+	return u.Update(func(s *CatalogueItemUpsert) {
+		s.SetItemOrder(v)
+	})
+}
+
+// AddItemOrder adds v to the "item_order" field.
+func (u *CatalogueItemUpsertBulk) AddItemOrder(v int) *CatalogueItemUpsertBulk {
+	return u.Update(func(s *CatalogueItemUpsert) {
+		s.AddItemOrder(v)
+	})
+}
+
+// UpdateItemOrder sets the "item_order" field to the value that was provided on create.
+func (u *CatalogueItemUpsertBulk) UpdateItemOrder() *CatalogueItemUpsertBulk {
+	return u.Update(func(s *CatalogueItemUpsert) {
+		s.UpdateItemOrder()
+	})
+}
+
+// SetPayload sets the "payload" field.
+func (u *CatalogueItemUpsertBulk) SetPayload(v map[string]interface{}) *CatalogueItemUpsertBulk {
+	return u.Update(func(s *CatalogueItemUpsert) {
+		s.SetPayload(v)
+	})
+}
+
+// UpdatePayload sets the "payload" field to the value that was provided on create.
+func (u *CatalogueItemUpsertBulk) UpdatePayload() *CatalogueItemUpsertBulk {
+	return u.Update(func(s *CatalogueItemUpsert) {
+		s.UpdatePayload()
+	})
+}
+
+// ClearPayload clears the value of the "payload" field.
+func (u *CatalogueItemUpsertBulk) ClearPayload() *CatalogueItemUpsertBulk {
+	return u.Update(func(s *CatalogueItemUpsert) {
+		s.ClearPayload()
+	})
+}
+
+// Exec executes the query.
+func (u *CatalogueItemUpsertBulk) Exec(ctx context.Context) error {
+	if u.create.err != nil {
+		return u.create.err
+	}
+	for i, b := range u.create.builders {
+		if len(b.conflict) != 0 {
+			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the CatalogueItemCreateBulk instead", i)
+		}
+	}
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for CatalogueItemCreateBulk.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *CatalogueItemUpsertBulk) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }
