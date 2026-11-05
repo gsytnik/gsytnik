@@ -3,8 +3,8 @@ package schema
 import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"
-	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/edge"
+	"entgo.io/ent/schema/field"
 )
 
 // Account holds the schema definition for the Account entity.
@@ -26,5 +26,9 @@ func (Account) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.To("sessions", Session.Type).
 			Annotations(entsql.OnDelete(entsql.Cascade)),
+		edge.To("settings", UserSettings.Type).Unique(),
+		edge.To("progress", UserProgress.Type).Unique(),
+		edge.To("flags", CardFlag.Type),
+		edge.To("ignored_reporter", IgnoredReporter.Type).Unique(),
 	}
 }

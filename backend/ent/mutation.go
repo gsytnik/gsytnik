@@ -12,10 +12,15 @@ import (
 	"entgo.io/ent"
 	"github.com/gsytnik/gsytnik/backend/ent/account"
 	"github.com/gsytnik/gsytnik/backend/ent/audioasset"
+	"github.com/gsytnik/gsytnik/backend/ent/cardflag"
 	"github.com/gsytnik/gsytnik/backend/ent/catalogueitem"
+	"github.com/gsytnik/gsytnik/backend/ent/ignoredreporter"
 	"github.com/gsytnik/gsytnik/backend/ent/section"
 	"github.com/gsytnik/gsytnik/backend/ent/session"
 	"github.com/gsytnik/gsytnik/backend/ent/studycard"
+	"github.com/gsytnik/gsytnik/backend/ent/userprogress"
+	"github.com/gsytnik/gsytnik/backend/ent/usersettings"
+	"github.com/gsytnik/gsytnik/backend/ent/verifiedcard"
 )
 
 const (
@@ -27,12 +32,17 @@ const (
 	OpUpdateOne = ent.OpUpdateOne
 
 	// Node types.
-	TypeAccount       = "Account"
-	TypeAudioAsset    = "AudioAsset"
-	TypeCatalogueItem = "CatalogueItem"
-	TypeSection       = "Section"
-	TypeSession       = "Session"
-	TypeStudyCard     = "StudyCard"
+	TypeAccount         = "Account"
+	TypeAudioAsset      = "AudioAsset"
+	TypeCardFlag        = "CardFlag"
+	TypeCatalogueItem   = "CatalogueItem"
+	TypeIgnoredReporter = "IgnoredReporter"
+	TypeSection         = "Section"
+	TypeSession         = "Session"
+	TypeStudyCard       = "StudyCard"
+	TypeUserProgress    = "UserProgress"
+	TypeUserSettings    = "UserSettings"
+	TypeVerifiedCard    = "VerifiedCard"
 )
 
 // AccountMutation represents an operation that mutates the Account nodes in the graph.
@@ -415,6 +425,177 @@ func (m *AudioAssetMutation) OldField(ctx context.Context, name string) (ent.Val
 	return nil, fmt.Errorf("unknown AudioAsset field %s", name)
 }
 
+// CardFlagMutation represents an operation that mutates the CardFlag nodes in the graph.
+type CardFlagMutation struct {
+	cardflag.Mutation
+	config
+	id       *int
+	done     bool
+	oldValue func(context.Context) (*CardFlag, error)
+}
+
+var _ ent.Mutation = (*CardFlagMutation)(nil)
+
+// cardflagOption allows management of the mutation configuration using functional options.
+type cardflagOption func(*CardFlagMutation)
+
+// newCardFlagMutation creates new mutation for the CardFlag entity.
+func newCardFlagMutation(c config, op Op, opts ...cardflagOption) *CardFlagMutation {
+	m := &CardFlagMutation{
+		Mutation: *cardflag.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *CardFlagMutation) ID() (id int, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withCardFlagID sets the ID field of the mutation.
+func withCardFlagID(id int) cardflagOption {
+	return func(m *CardFlagMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *CardFlag
+		)
+		m.oldValue = func(ctx context.Context) (*CardFlag, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().CardFlag.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withCardFlag sets the old CardFlag of the mutation.
+func withCardFlag(node *CardFlag) cardflagOption {
+	return func(m *CardFlagMutation) {
+		m.oldValue = func(context.Context) (*CardFlag, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m CardFlagMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m CardFlagMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *CardFlagMutation) IDs(ctx context.Context) ([]int, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().CardFlag.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the CardFlag entity.
+// If the CardFlag object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CardFlagMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldCardID returns the old "card_id" field's value of the CardFlag entity.
+// If the CardFlag object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CardFlagMutation) OldCardID(ctx context.Context) (v int, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCardID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCardID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCardID: %w", err)
+	}
+	return oldValue.CardID, nil
+}
+
+// OldAccountID returns the old "account_id" field's value of the CardFlag entity.
+// If the CardFlag object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CardFlagMutation) OldAccountID(ctx context.Context) (v int, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldAccountID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAccountID: %w", err)
+	}
+	return oldValue.AccountID, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *CardFlagMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case cardflag.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case cardflag.FieldCardID:
+		return m.OldCardID(ctx)
+	case cardflag.FieldAccountID:
+		return m.OldAccountID(ctx)
+	}
+	return nil, fmt.Errorf("unknown CardFlag field %s", name)
+}
+
 // CatalogueItemMutation represents an operation that mutates the CatalogueItem nodes in the graph.
 type CatalogueItemMutation struct {
 	catalogueitem.Mutation
@@ -603,6 +784,139 @@ func (m *CatalogueItemMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldPayload(ctx)
 	}
 	return nil, fmt.Errorf("unknown CatalogueItem field %s", name)
+}
+
+// IgnoredReporterMutation represents an operation that mutates the IgnoredReporter nodes in the graph.
+type IgnoredReporterMutation struct {
+	ignoredreporter.Mutation
+	config
+	id       *int
+	done     bool
+	oldValue func(context.Context) (*IgnoredReporter, error)
+}
+
+var _ ent.Mutation = (*IgnoredReporterMutation)(nil)
+
+// ignoredreporterOption allows management of the mutation configuration using functional options.
+type ignoredreporterOption func(*IgnoredReporterMutation)
+
+// newIgnoredReporterMutation creates new mutation for the IgnoredReporter entity.
+func newIgnoredReporterMutation(c config, op Op, opts ...ignoredreporterOption) *IgnoredReporterMutation {
+	m := &IgnoredReporterMutation{
+		Mutation: *ignoredreporter.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *IgnoredReporterMutation) ID() (id int, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withIgnoredReporterID sets the ID field of the mutation.
+func withIgnoredReporterID(id int) ignoredreporterOption {
+	return func(m *IgnoredReporterMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *IgnoredReporter
+		)
+		m.oldValue = func(ctx context.Context) (*IgnoredReporter, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().IgnoredReporter.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withIgnoredReporter sets the old IgnoredReporter of the mutation.
+func withIgnoredReporter(node *IgnoredReporter) ignoredreporterOption {
+	return func(m *IgnoredReporterMutation) {
+		m.oldValue = func(context.Context) (*IgnoredReporter, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m IgnoredReporterMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m IgnoredReporterMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *IgnoredReporterMutation) IDs(ctx context.Context) ([]int, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().IgnoredReporter.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the IgnoredReporter entity.
+// If the IgnoredReporter object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IgnoredReporterMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *IgnoredReporterMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case ignoredreporter.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown IgnoredReporter field %s", name)
 }
 
 // SectionMutation represents an operation that mutates the Section nodes in the graph.
@@ -1173,4 +1487,517 @@ func (m *StudyCardMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldAssistEn(ctx)
 	}
 	return nil, fmt.Errorf("unknown StudyCard field %s", name)
+}
+
+// UserProgressMutation represents an operation that mutates the UserProgress nodes in the graph.
+type UserProgressMutation struct {
+	userprogress.Mutation
+	config
+	id       *int
+	done     bool
+	oldValue func(context.Context) (*UserProgress, error)
+}
+
+var _ ent.Mutation = (*UserProgressMutation)(nil)
+
+// userprogressOption allows management of the mutation configuration using functional options.
+type userprogressOption func(*UserProgressMutation)
+
+// newUserProgressMutation creates new mutation for the UserProgress entity.
+func newUserProgressMutation(c config, op Op, opts ...userprogressOption) *UserProgressMutation {
+	m := &UserProgressMutation{
+		Mutation: *userprogress.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *UserProgressMutation) ID() (id int, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withUserProgressID sets the ID field of the mutation.
+func withUserProgressID(id int) userprogressOption {
+	return func(m *UserProgressMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *UserProgress
+		)
+		m.oldValue = func(ctx context.Context) (*UserProgress, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().UserProgress.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withUserProgress sets the old UserProgress of the mutation.
+func withUserProgress(node *UserProgress) userprogressOption {
+	return func(m *UserProgressMutation) {
+		m.oldValue = func(context.Context) (*UserProgress, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m UserProgressMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m UserProgressMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *UserProgressMutation) IDs(ctx context.Context) ([]int, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().UserProgress.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldBlob returns the old "blob" field's value of the UserProgress entity.
+// If the UserProgress object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserProgressMutation) OldBlob(ctx context.Context) (v []byte, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldBlob is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldBlob requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBlob: %w", err)
+	}
+	return oldValue.Blob, nil
+}
+
+// OldCodecVersion returns the old "codec_version" field's value of the UserProgress entity.
+// If the UserProgress object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserProgressMutation) OldCodecVersion(ctx context.Context) (v int, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCodecVersion is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCodecVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCodecVersion: %w", err)
+	}
+	return oldValue.CodecVersion, nil
+}
+
+// OldRowVersion returns the old "row_version" field's value of the UserProgress entity.
+// If the UserProgress object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserProgressMutation) OldRowVersion(ctx context.Context) (v int, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldRowVersion is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldRowVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRowVersion: %w", err)
+	}
+	return oldValue.RowVersion, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the UserProgress entity.
+// If the UserProgress object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserProgressMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *UserProgressMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case userprogress.FieldBlob:
+		return m.OldBlob(ctx)
+	case userprogress.FieldCodecVersion:
+		return m.OldCodecVersion(ctx)
+	case userprogress.FieldRowVersion:
+		return m.OldRowVersion(ctx)
+	case userprogress.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown UserProgress field %s", name)
+}
+
+// UserSettingsMutation represents an operation that mutates the UserSettings nodes in the graph.
+type UserSettingsMutation struct {
+	usersettings.Mutation
+	config
+	id       *int
+	done     bool
+	oldValue func(context.Context) (*UserSettings, error)
+}
+
+var _ ent.Mutation = (*UserSettingsMutation)(nil)
+
+// usersettingsOption allows management of the mutation configuration using functional options.
+type usersettingsOption func(*UserSettingsMutation)
+
+// newUserSettingsMutation creates new mutation for the UserSettings entity.
+func newUserSettingsMutation(c config, op Op, opts ...usersettingsOption) *UserSettingsMutation {
+	m := &UserSettingsMutation{
+		Mutation: *usersettings.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *UserSettingsMutation) ID() (id int, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withUserSettingsID sets the ID field of the mutation.
+func withUserSettingsID(id int) usersettingsOption {
+	return func(m *UserSettingsMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *UserSettings
+		)
+		m.oldValue = func(ctx context.Context) (*UserSettings, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().UserSettings.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withUserSettings sets the old UserSettings of the mutation.
+func withUserSettings(node *UserSettings) usersettingsOption {
+	return func(m *UserSettingsMutation) {
+		m.oldValue = func(context.Context) (*UserSettings, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m UserSettingsMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m UserSettingsMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *UserSettingsMutation) IDs(ctx context.Context) ([]int, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().UserSettings.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldWordCardsDaily returns the old "word_cards_daily" field's value of the UserSettings entity.
+// If the UserSettings object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserSettingsMutation) OldWordCardsDaily(ctx context.Context) (v int, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWordCardsDaily is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWordCardsDaily requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWordCardsDaily: %w", err)
+	}
+	return oldValue.WordCardsDaily, nil
+}
+
+// OldCompositionCardsDaily returns the old "composition_cards_daily" field's value of the UserSettings entity.
+// If the UserSettings object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserSettingsMutation) OldCompositionCardsDaily(ctx context.Context) (v int, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCompositionCardsDaily is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCompositionCardsDaily requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCompositionCardsDaily: %w", err)
+	}
+	return oldValue.CompositionCardsDaily, nil
+}
+
+// OldInflectionCardsDaily returns the old "inflection_cards_daily" field's value of the UserSettings entity.
+// If the UserSettings object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserSettingsMutation) OldInflectionCardsDaily(ctx context.Context) (v int, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldInflectionCardsDaily is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldInflectionCardsDaily requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInflectionCardsDaily: %w", err)
+	}
+	return oldValue.InflectionCardsDaily, nil
+}
+
+// OldVoice returns the old "voice" field's value of the UserSettings entity.
+// If the UserSettings object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserSettingsMutation) OldVoice(ctx context.Context) (v usersettings.Voice, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldVoice is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldVoice requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldVoice: %w", err)
+	}
+	return oldValue.Voice, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *UserSettingsMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case usersettings.FieldWordCardsDaily:
+		return m.OldWordCardsDaily(ctx)
+	case usersettings.FieldCompositionCardsDaily:
+		return m.OldCompositionCardsDaily(ctx)
+	case usersettings.FieldInflectionCardsDaily:
+		return m.OldInflectionCardsDaily(ctx)
+	case usersettings.FieldVoice:
+		return m.OldVoice(ctx)
+	}
+	return nil, fmt.Errorf("unknown UserSettings field %s", name)
+}
+
+// VerifiedCardMutation represents an operation that mutates the VerifiedCard nodes in the graph.
+type VerifiedCardMutation struct {
+	verifiedcard.Mutation
+	config
+	id       *int
+	done     bool
+	oldValue func(context.Context) (*VerifiedCard, error)
+}
+
+var _ ent.Mutation = (*VerifiedCardMutation)(nil)
+
+// verifiedcardOption allows management of the mutation configuration using functional options.
+type verifiedcardOption func(*VerifiedCardMutation)
+
+// newVerifiedCardMutation creates new mutation for the VerifiedCard entity.
+func newVerifiedCardMutation(c config, op Op, opts ...verifiedcardOption) *VerifiedCardMutation {
+	m := &VerifiedCardMutation{
+		Mutation: *verifiedcard.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *VerifiedCardMutation) ID() (id int, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withVerifiedCardID sets the ID field of the mutation.
+func withVerifiedCardID(id int) verifiedcardOption {
+	return func(m *VerifiedCardMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *VerifiedCard
+		)
+		m.oldValue = func(ctx context.Context) (*VerifiedCard, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().VerifiedCard.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withVerifiedCard sets the old VerifiedCard of the mutation.
+func withVerifiedCard(node *VerifiedCard) verifiedcardOption {
+	return func(m *VerifiedCardMutation) {
+		m.oldValue = func(context.Context) (*VerifiedCard, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m VerifiedCardMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m VerifiedCardMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *VerifiedCardMutation) IDs(ctx context.Context) ([]int, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().VerifiedCard.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the VerifiedCard entity.
+// If the VerifiedCard object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *VerifiedCardMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *VerifiedCardMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case verifiedcard.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown VerifiedCard field %s", name)
 }

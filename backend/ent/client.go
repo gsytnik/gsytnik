@@ -17,10 +17,15 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/gsytnik/gsytnik/backend/ent/account"
 	"github.com/gsytnik/gsytnik/backend/ent/audioasset"
+	"github.com/gsytnik/gsytnik/backend/ent/cardflag"
 	"github.com/gsytnik/gsytnik/backend/ent/catalogueitem"
+	"github.com/gsytnik/gsytnik/backend/ent/ignoredreporter"
 	"github.com/gsytnik/gsytnik/backend/ent/section"
 	"github.com/gsytnik/gsytnik/backend/ent/session"
 	"github.com/gsytnik/gsytnik/backend/ent/studycard"
+	"github.com/gsytnik/gsytnik/backend/ent/userprogress"
+	"github.com/gsytnik/gsytnik/backend/ent/usersettings"
+	"github.com/gsytnik/gsytnik/backend/ent/verifiedcard"
 )
 
 // Client is the client that holds all ent builders.
@@ -32,14 +37,24 @@ type Client struct {
 	Account *AccountClient
 	// AudioAsset is the client for interacting with the AudioAsset builders.
 	AudioAsset *AudioAssetClient
+	// CardFlag is the client for interacting with the CardFlag builders.
+	CardFlag *CardFlagClient
 	// CatalogueItem is the client for interacting with the CatalogueItem builders.
 	CatalogueItem *CatalogueItemClient
+	// IgnoredReporter is the client for interacting with the IgnoredReporter builders.
+	IgnoredReporter *IgnoredReporterClient
 	// Section is the client for interacting with the Section builders.
 	Section *SectionClient
 	// Session is the client for interacting with the Session builders.
 	Session *SessionClient
 	// StudyCard is the client for interacting with the StudyCard builders.
 	StudyCard *StudyCardClient
+	// UserProgress is the client for interacting with the UserProgress builders.
+	UserProgress *UserProgressClient
+	// UserSettings is the client for interacting with the UserSettings builders.
+	UserSettings *UserSettingsClient
+	// VerifiedCard is the client for interacting with the VerifiedCard builders.
+	VerifiedCard *VerifiedCardClient
 }
 
 // NewClient creates a new client configured with the given options.
@@ -53,10 +68,15 @@ func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
 	c.Account = NewAccountClient(c.config)
 	c.AudioAsset = NewAudioAssetClient(c.config)
+	c.CardFlag = NewCardFlagClient(c.config)
 	c.CatalogueItem = NewCatalogueItemClient(c.config)
+	c.IgnoredReporter = NewIgnoredReporterClient(c.config)
 	c.Section = NewSectionClient(c.config)
 	c.Session = NewSessionClient(c.config)
 	c.StudyCard = NewStudyCardClient(c.config)
+	c.UserProgress = NewUserProgressClient(c.config)
+	c.UserSettings = NewUserSettingsClient(c.config)
+	c.VerifiedCard = NewVerifiedCardClient(c.config)
 }
 
 type (
@@ -147,14 +167,19 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 	cfg := c.config
 	cfg.driver = tx
 	return &Tx{
-		ctx:           ctx,
-		config:        cfg,
-		Account:       NewAccountClient(cfg),
-		AudioAsset:    NewAudioAssetClient(cfg),
-		CatalogueItem: NewCatalogueItemClient(cfg),
-		Section:       NewSectionClient(cfg),
-		Session:       NewSessionClient(cfg),
-		StudyCard:     NewStudyCardClient(cfg),
+		ctx:             ctx,
+		config:          cfg,
+		Account:         NewAccountClient(cfg),
+		AudioAsset:      NewAudioAssetClient(cfg),
+		CardFlag:        NewCardFlagClient(cfg),
+		CatalogueItem:   NewCatalogueItemClient(cfg),
+		IgnoredReporter: NewIgnoredReporterClient(cfg),
+		Section:         NewSectionClient(cfg),
+		Session:         NewSessionClient(cfg),
+		StudyCard:       NewStudyCardClient(cfg),
+		UserProgress:    NewUserProgressClient(cfg),
+		UserSettings:    NewUserSettingsClient(cfg),
+		VerifiedCard:    NewVerifiedCardClient(cfg),
 	}, nil
 }
 
@@ -172,14 +197,19 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 	cfg := c.config
 	cfg.driver = &txDriver{tx: tx, drv: c.driver}
 	return &Tx{
-		ctx:           ctx,
-		config:        cfg,
-		Account:       NewAccountClient(cfg),
-		AudioAsset:    NewAudioAssetClient(cfg),
-		CatalogueItem: NewCatalogueItemClient(cfg),
-		Section:       NewSectionClient(cfg),
-		Session:       NewSessionClient(cfg),
-		StudyCard:     NewStudyCardClient(cfg),
+		ctx:             ctx,
+		config:          cfg,
+		Account:         NewAccountClient(cfg),
+		AudioAsset:      NewAudioAssetClient(cfg),
+		CardFlag:        NewCardFlagClient(cfg),
+		CatalogueItem:   NewCatalogueItemClient(cfg),
+		IgnoredReporter: NewIgnoredReporterClient(cfg),
+		Section:         NewSectionClient(cfg),
+		Session:         NewSessionClient(cfg),
+		StudyCard:       NewStudyCardClient(cfg),
+		UserProgress:    NewUserProgressClient(cfg),
+		UserSettings:    NewUserSettingsClient(cfg),
+		VerifiedCard:    NewVerifiedCardClient(cfg),
 	}, nil
 }
 
@@ -209,7 +239,9 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.Account, c.AudioAsset, c.CatalogueItem, c.Section, c.Session, c.StudyCard,
+		c.Account, c.AudioAsset, c.CardFlag, c.CatalogueItem, c.IgnoredReporter,
+		c.Section, c.Session, c.StudyCard, c.UserProgress, c.UserSettings,
+		c.VerifiedCard,
 	} {
 		n.Use(hooks...)
 	}
@@ -219,7 +251,9 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.Account, c.AudioAsset, c.CatalogueItem, c.Section, c.Session, c.StudyCard,
+		c.Account, c.AudioAsset, c.CardFlag, c.CatalogueItem, c.IgnoredReporter,
+		c.Section, c.Session, c.StudyCard, c.UserProgress, c.UserSettings,
+		c.VerifiedCard,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -232,14 +266,24 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Account.mutate(ctx, m)
 	case *AudioAssetMutation:
 		return c.AudioAsset.mutate(ctx, m)
+	case *CardFlagMutation:
+		return c.CardFlag.mutate(ctx, m)
 	case *CatalogueItemMutation:
 		return c.CatalogueItem.mutate(ctx, m)
+	case *IgnoredReporterMutation:
+		return c.IgnoredReporter.mutate(ctx, m)
 	case *SectionMutation:
 		return c.Section.mutate(ctx, m)
 	case *SessionMutation:
 		return c.Session.mutate(ctx, m)
 	case *StudyCardMutation:
 		return c.StudyCard.mutate(ctx, m)
+	case *UserProgressMutation:
+		return c.UserProgress.mutate(ctx, m)
+	case *UserSettingsMutation:
+		return c.UserSettings.mutate(ctx, m)
+	case *VerifiedCardMutation:
+		return c.VerifiedCard.mutate(ctx, m)
 	default:
 		return nil, fmt.Errorf("ent: unknown mutation type %T", m)
 	}
@@ -362,6 +406,70 @@ func (c *AccountClient) QuerySessions(_m *Account) *SessionQuery {
 			sqlgraph.From(account.Table, account.FieldID, id),
 			sqlgraph.To(session.Table, session.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, account.SessionsTable, account.SessionsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QuerySettings queries the settings edge of a Account.
+func (c *AccountClient) QuerySettings(_m *Account) *UserSettingsQuery {
+	query := (&UserSettingsClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(account.Table, account.FieldID, id),
+			sqlgraph.To(usersettings.Table, usersettings.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, account.SettingsTable, account.SettingsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryProgress queries the progress edge of a Account.
+func (c *AccountClient) QueryProgress(_m *Account) *UserProgressQuery {
+	query := (&UserProgressClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(account.Table, account.FieldID, id),
+			sqlgraph.To(userprogress.Table, userprogress.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, account.ProgressTable, account.ProgressColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryFlags queries the flags edge of a Account.
+func (c *AccountClient) QueryFlags(_m *Account) *CardFlagQuery {
+	query := (&CardFlagClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(account.Table, account.FieldID, id),
+			sqlgraph.To(cardflag.Table, cardflag.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, account.FlagsTable, account.FlagsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryIgnoredReporter queries the ignored_reporter edge of a Account.
+func (c *AccountClient) QueryIgnoredReporter(_m *Account) *IgnoredReporterQuery {
+	query := (&IgnoredReporterClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(account.Table, account.FieldID, id),
+			sqlgraph.To(ignoredreporter.Table, ignoredreporter.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, account.IgnoredReporterTable, account.IgnoredReporterColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -527,6 +635,171 @@ func (c *AudioAssetClient) mutate(ctx context.Context, m *AudioAssetMutation) (V
 	}
 }
 
+// CardFlagClient is a client for the CardFlag schema.
+type CardFlagClient struct {
+	config
+}
+
+// NewCardFlagClient returns a client for the CardFlag from the given config.
+func NewCardFlagClient(c config) *CardFlagClient {
+	return &CardFlagClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `cardflag.Hooks(f(g(h())))`.
+func (c *CardFlagClient) Use(hooks ...Hook) {
+	c.hooks.CardFlag = append(c.hooks.CardFlag, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `cardflag.Intercept(f(g(h())))`.
+func (c *CardFlagClient) Intercept(interceptors ...Interceptor) {
+	c.inters.CardFlag = append(c.inters.CardFlag, interceptors...)
+}
+
+// Create returns a builder for creating a CardFlag entity.
+func (c *CardFlagClient) Create() *CardFlagCreate {
+	mutation := newCardFlagMutation(c.config, OpCreate)
+	return &CardFlagCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of CardFlag entities.
+func (c *CardFlagClient) CreateBulk(builders ...*CardFlagCreate) *CardFlagCreateBulk {
+	return &CardFlagCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *CardFlagClient) MapCreateBulk(slice any, setFunc func(*CardFlagCreate, int)) *CardFlagCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &CardFlagCreateBulk{err: fmt.Errorf("calling to CardFlagClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*CardFlagCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &CardFlagCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for CardFlag.
+func (c *CardFlagClient) Update() *CardFlagUpdate {
+	mutation := newCardFlagMutation(c.config, OpUpdate)
+	return &CardFlagUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *CardFlagClient) UpdateOne(_m *CardFlag) *CardFlagUpdateOne {
+	mutation := newCardFlagMutation(c.config, OpUpdateOne, withCardFlag(_m))
+	return &CardFlagUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *CardFlagClient) UpdateOneID(id int) *CardFlagUpdateOne {
+	mutation := newCardFlagMutation(c.config, OpUpdateOne, withCardFlagID(id))
+	return &CardFlagUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for CardFlag.
+func (c *CardFlagClient) Delete() *CardFlagDelete {
+	mutation := newCardFlagMutation(c.config, OpDelete)
+	return &CardFlagDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *CardFlagClient) DeleteOne(_m *CardFlag) *CardFlagDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *CardFlagClient) DeleteOneID(id int) *CardFlagDeleteOne {
+	builder := c.Delete().Where(cardflag.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &CardFlagDeleteOne{builder}
+}
+
+// Query returns a query builder for CardFlag.
+func (c *CardFlagClient) Query() *CardFlagQuery {
+	return &CardFlagQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeCardFlag},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a CardFlag entity by its id.
+func (c *CardFlagClient) Get(ctx context.Context, id int) (*CardFlag, error) {
+	return c.Query().Where(cardflag.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *CardFlagClient) GetX(ctx context.Context, id int) *CardFlag {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryCard queries the card edge of a CardFlag.
+func (c *CardFlagClient) QueryCard(_m *CardFlag) *StudyCardQuery {
+	query := (&StudyCardClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(cardflag.Table, cardflag.FieldID, id),
+			sqlgraph.To(studycard.Table, studycard.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, cardflag.CardTable, cardflag.CardColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryAccount queries the account edge of a CardFlag.
+func (c *CardFlagClient) QueryAccount(_m *CardFlag) *AccountQuery {
+	query := (&AccountClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(cardflag.Table, cardflag.FieldID, id),
+			sqlgraph.To(account.Table, account.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, cardflag.AccountTable, cardflag.AccountColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *CardFlagClient) Hooks() []Hook {
+	return c.hooks.CardFlag
+}
+
+// Interceptors returns the client interceptors.
+func (c *CardFlagClient) Interceptors() []Interceptor {
+	return c.inters.CardFlag
+}
+
+func (c *CardFlagClient) mutate(ctx context.Context, m *CardFlagMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&CardFlagCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&CardFlagUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&CardFlagUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&CardFlagDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown CardFlag mutation op: %q", m.Op())
+	}
+}
+
 // CatalogueItemClient is a client for the CatalogueItem schema.
 type CatalogueItemClient struct {
 	config
@@ -689,6 +962,155 @@ func (c *CatalogueItemClient) mutate(ctx context.Context, m *CatalogueItemMutati
 		return (&CatalogueItemDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown CatalogueItem mutation op: %q", m.Op())
+	}
+}
+
+// IgnoredReporterClient is a client for the IgnoredReporter schema.
+type IgnoredReporterClient struct {
+	config
+}
+
+// NewIgnoredReporterClient returns a client for the IgnoredReporter from the given config.
+func NewIgnoredReporterClient(c config) *IgnoredReporterClient {
+	return &IgnoredReporterClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `ignoredreporter.Hooks(f(g(h())))`.
+func (c *IgnoredReporterClient) Use(hooks ...Hook) {
+	c.hooks.IgnoredReporter = append(c.hooks.IgnoredReporter, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `ignoredreporter.Intercept(f(g(h())))`.
+func (c *IgnoredReporterClient) Intercept(interceptors ...Interceptor) {
+	c.inters.IgnoredReporter = append(c.inters.IgnoredReporter, interceptors...)
+}
+
+// Create returns a builder for creating a IgnoredReporter entity.
+func (c *IgnoredReporterClient) Create() *IgnoredReporterCreate {
+	mutation := newIgnoredReporterMutation(c.config, OpCreate)
+	return &IgnoredReporterCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of IgnoredReporter entities.
+func (c *IgnoredReporterClient) CreateBulk(builders ...*IgnoredReporterCreate) *IgnoredReporterCreateBulk {
+	return &IgnoredReporterCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *IgnoredReporterClient) MapCreateBulk(slice any, setFunc func(*IgnoredReporterCreate, int)) *IgnoredReporterCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &IgnoredReporterCreateBulk{err: fmt.Errorf("calling to IgnoredReporterClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*IgnoredReporterCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &IgnoredReporterCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for IgnoredReporter.
+func (c *IgnoredReporterClient) Update() *IgnoredReporterUpdate {
+	mutation := newIgnoredReporterMutation(c.config, OpUpdate)
+	return &IgnoredReporterUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *IgnoredReporterClient) UpdateOne(_m *IgnoredReporter) *IgnoredReporterUpdateOne {
+	mutation := newIgnoredReporterMutation(c.config, OpUpdateOne, withIgnoredReporter(_m))
+	return &IgnoredReporterUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *IgnoredReporterClient) UpdateOneID(id int) *IgnoredReporterUpdateOne {
+	mutation := newIgnoredReporterMutation(c.config, OpUpdateOne, withIgnoredReporterID(id))
+	return &IgnoredReporterUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for IgnoredReporter.
+func (c *IgnoredReporterClient) Delete() *IgnoredReporterDelete {
+	mutation := newIgnoredReporterMutation(c.config, OpDelete)
+	return &IgnoredReporterDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *IgnoredReporterClient) DeleteOne(_m *IgnoredReporter) *IgnoredReporterDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *IgnoredReporterClient) DeleteOneID(id int) *IgnoredReporterDeleteOne {
+	builder := c.Delete().Where(ignoredreporter.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &IgnoredReporterDeleteOne{builder}
+}
+
+// Query returns a query builder for IgnoredReporter.
+func (c *IgnoredReporterClient) Query() *IgnoredReporterQuery {
+	return &IgnoredReporterQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeIgnoredReporter},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a IgnoredReporter entity by its id.
+func (c *IgnoredReporterClient) Get(ctx context.Context, id int) (*IgnoredReporter, error) {
+	return c.Query().Where(ignoredreporter.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *IgnoredReporterClient) GetX(ctx context.Context, id int) *IgnoredReporter {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryAccount queries the account edge of a IgnoredReporter.
+func (c *IgnoredReporterClient) QueryAccount(_m *IgnoredReporter) *AccountQuery {
+	query := (&AccountClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(ignoredreporter.Table, ignoredreporter.FieldID, id),
+			sqlgraph.To(account.Table, account.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, true, ignoredreporter.AccountTable, ignoredreporter.AccountColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *IgnoredReporterClient) Hooks() []Hook {
+	return c.hooks.IgnoredReporter
+}
+
+// Interceptors returns the client interceptors.
+func (c *IgnoredReporterClient) Interceptors() []Interceptor {
+	return c.inters.IgnoredReporter
+}
+
+func (c *IgnoredReporterClient) mutate(ctx context.Context, m *IgnoredReporterMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&IgnoredReporterCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&IgnoredReporterUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&IgnoredReporterUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&IgnoredReporterDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown IgnoredReporter mutation op: %q", m.Op())
 	}
 }
 
@@ -1146,6 +1568,38 @@ func (c *StudyCardClient) QueryItem(_m *StudyCard) *CatalogueItemQuery {
 	return query
 }
 
+// QueryFlags queries the flags edge of a StudyCard.
+func (c *StudyCardClient) QueryFlags(_m *StudyCard) *CardFlagQuery {
+	query := (&CardFlagClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(studycard.Table, studycard.FieldID, id),
+			sqlgraph.To(cardflag.Table, cardflag.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, studycard.FlagsTable, studycard.FlagsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryVerifiedCard queries the verified_card edge of a StudyCard.
+func (c *StudyCardClient) QueryVerifiedCard(_m *StudyCard) *VerifiedCardQuery {
+	query := (&VerifiedCardClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(studycard.Table, studycard.FieldID, id),
+			sqlgraph.To(verifiedcard.Table, verifiedcard.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, studycard.VerifiedCardTable, studycard.VerifiedCardColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *StudyCardClient) Hooks() []Hook {
 	return c.hooks.StudyCard
@@ -1171,13 +1625,461 @@ func (c *StudyCardClient) mutate(ctx context.Context, m *StudyCardMutation) (Val
 	}
 }
 
+// UserProgressClient is a client for the UserProgress schema.
+type UserProgressClient struct {
+	config
+}
+
+// NewUserProgressClient returns a client for the UserProgress from the given config.
+func NewUserProgressClient(c config) *UserProgressClient {
+	return &UserProgressClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `userprogress.Hooks(f(g(h())))`.
+func (c *UserProgressClient) Use(hooks ...Hook) {
+	c.hooks.UserProgress = append(c.hooks.UserProgress, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `userprogress.Intercept(f(g(h())))`.
+func (c *UserProgressClient) Intercept(interceptors ...Interceptor) {
+	c.inters.UserProgress = append(c.inters.UserProgress, interceptors...)
+}
+
+// Create returns a builder for creating a UserProgress entity.
+func (c *UserProgressClient) Create() *UserProgressCreate {
+	mutation := newUserProgressMutation(c.config, OpCreate)
+	return &UserProgressCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of UserProgress entities.
+func (c *UserProgressClient) CreateBulk(builders ...*UserProgressCreate) *UserProgressCreateBulk {
+	return &UserProgressCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *UserProgressClient) MapCreateBulk(slice any, setFunc func(*UserProgressCreate, int)) *UserProgressCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &UserProgressCreateBulk{err: fmt.Errorf("calling to UserProgressClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*UserProgressCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &UserProgressCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for UserProgress.
+func (c *UserProgressClient) Update() *UserProgressUpdate {
+	mutation := newUserProgressMutation(c.config, OpUpdate)
+	return &UserProgressUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *UserProgressClient) UpdateOne(_m *UserProgress) *UserProgressUpdateOne {
+	mutation := newUserProgressMutation(c.config, OpUpdateOne, withUserProgress(_m))
+	return &UserProgressUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *UserProgressClient) UpdateOneID(id int) *UserProgressUpdateOne {
+	mutation := newUserProgressMutation(c.config, OpUpdateOne, withUserProgressID(id))
+	return &UserProgressUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for UserProgress.
+func (c *UserProgressClient) Delete() *UserProgressDelete {
+	mutation := newUserProgressMutation(c.config, OpDelete)
+	return &UserProgressDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *UserProgressClient) DeleteOne(_m *UserProgress) *UserProgressDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *UserProgressClient) DeleteOneID(id int) *UserProgressDeleteOne {
+	builder := c.Delete().Where(userprogress.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &UserProgressDeleteOne{builder}
+}
+
+// Query returns a query builder for UserProgress.
+func (c *UserProgressClient) Query() *UserProgressQuery {
+	return &UserProgressQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeUserProgress},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a UserProgress entity by its id.
+func (c *UserProgressClient) Get(ctx context.Context, id int) (*UserProgress, error) {
+	return c.Query().Where(userprogress.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *UserProgressClient) GetX(ctx context.Context, id int) *UserProgress {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryAccount queries the account edge of a UserProgress.
+func (c *UserProgressClient) QueryAccount(_m *UserProgress) *AccountQuery {
+	query := (&AccountClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(userprogress.Table, userprogress.FieldID, id),
+			sqlgraph.To(account.Table, account.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, true, userprogress.AccountTable, userprogress.AccountColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *UserProgressClient) Hooks() []Hook {
+	return c.hooks.UserProgress
+}
+
+// Interceptors returns the client interceptors.
+func (c *UserProgressClient) Interceptors() []Interceptor {
+	return c.inters.UserProgress
+}
+
+func (c *UserProgressClient) mutate(ctx context.Context, m *UserProgressMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&UserProgressCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&UserProgressUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&UserProgressUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&UserProgressDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown UserProgress mutation op: %q", m.Op())
+	}
+}
+
+// UserSettingsClient is a client for the UserSettings schema.
+type UserSettingsClient struct {
+	config
+}
+
+// NewUserSettingsClient returns a client for the UserSettings from the given config.
+func NewUserSettingsClient(c config) *UserSettingsClient {
+	return &UserSettingsClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `usersettings.Hooks(f(g(h())))`.
+func (c *UserSettingsClient) Use(hooks ...Hook) {
+	c.hooks.UserSettings = append(c.hooks.UserSettings, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `usersettings.Intercept(f(g(h())))`.
+func (c *UserSettingsClient) Intercept(interceptors ...Interceptor) {
+	c.inters.UserSettings = append(c.inters.UserSettings, interceptors...)
+}
+
+// Create returns a builder for creating a UserSettings entity.
+func (c *UserSettingsClient) Create() *UserSettingsCreate {
+	mutation := newUserSettingsMutation(c.config, OpCreate)
+	return &UserSettingsCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of UserSettings entities.
+func (c *UserSettingsClient) CreateBulk(builders ...*UserSettingsCreate) *UserSettingsCreateBulk {
+	return &UserSettingsCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *UserSettingsClient) MapCreateBulk(slice any, setFunc func(*UserSettingsCreate, int)) *UserSettingsCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &UserSettingsCreateBulk{err: fmt.Errorf("calling to UserSettingsClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*UserSettingsCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &UserSettingsCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for UserSettings.
+func (c *UserSettingsClient) Update() *UserSettingsUpdate {
+	mutation := newUserSettingsMutation(c.config, OpUpdate)
+	return &UserSettingsUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *UserSettingsClient) UpdateOne(_m *UserSettings) *UserSettingsUpdateOne {
+	mutation := newUserSettingsMutation(c.config, OpUpdateOne, withUserSettings(_m))
+	return &UserSettingsUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *UserSettingsClient) UpdateOneID(id int) *UserSettingsUpdateOne {
+	mutation := newUserSettingsMutation(c.config, OpUpdateOne, withUserSettingsID(id))
+	return &UserSettingsUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for UserSettings.
+func (c *UserSettingsClient) Delete() *UserSettingsDelete {
+	mutation := newUserSettingsMutation(c.config, OpDelete)
+	return &UserSettingsDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *UserSettingsClient) DeleteOne(_m *UserSettings) *UserSettingsDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *UserSettingsClient) DeleteOneID(id int) *UserSettingsDeleteOne {
+	builder := c.Delete().Where(usersettings.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &UserSettingsDeleteOne{builder}
+}
+
+// Query returns a query builder for UserSettings.
+func (c *UserSettingsClient) Query() *UserSettingsQuery {
+	return &UserSettingsQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeUserSettings},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a UserSettings entity by its id.
+func (c *UserSettingsClient) Get(ctx context.Context, id int) (*UserSettings, error) {
+	return c.Query().Where(usersettings.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *UserSettingsClient) GetX(ctx context.Context, id int) *UserSettings {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryAccount queries the account edge of a UserSettings.
+func (c *UserSettingsClient) QueryAccount(_m *UserSettings) *AccountQuery {
+	query := (&AccountClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(usersettings.Table, usersettings.FieldID, id),
+			sqlgraph.To(account.Table, account.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, true, usersettings.AccountTable, usersettings.AccountColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *UserSettingsClient) Hooks() []Hook {
+	return c.hooks.UserSettings
+}
+
+// Interceptors returns the client interceptors.
+func (c *UserSettingsClient) Interceptors() []Interceptor {
+	return c.inters.UserSettings
+}
+
+func (c *UserSettingsClient) mutate(ctx context.Context, m *UserSettingsMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&UserSettingsCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&UserSettingsUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&UserSettingsUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&UserSettingsDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown UserSettings mutation op: %q", m.Op())
+	}
+}
+
+// VerifiedCardClient is a client for the VerifiedCard schema.
+type VerifiedCardClient struct {
+	config
+}
+
+// NewVerifiedCardClient returns a client for the VerifiedCard from the given config.
+func NewVerifiedCardClient(c config) *VerifiedCardClient {
+	return &VerifiedCardClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `verifiedcard.Hooks(f(g(h())))`.
+func (c *VerifiedCardClient) Use(hooks ...Hook) {
+	c.hooks.VerifiedCard = append(c.hooks.VerifiedCard, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `verifiedcard.Intercept(f(g(h())))`.
+func (c *VerifiedCardClient) Intercept(interceptors ...Interceptor) {
+	c.inters.VerifiedCard = append(c.inters.VerifiedCard, interceptors...)
+}
+
+// Create returns a builder for creating a VerifiedCard entity.
+func (c *VerifiedCardClient) Create() *VerifiedCardCreate {
+	mutation := newVerifiedCardMutation(c.config, OpCreate)
+	return &VerifiedCardCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of VerifiedCard entities.
+func (c *VerifiedCardClient) CreateBulk(builders ...*VerifiedCardCreate) *VerifiedCardCreateBulk {
+	return &VerifiedCardCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *VerifiedCardClient) MapCreateBulk(slice any, setFunc func(*VerifiedCardCreate, int)) *VerifiedCardCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &VerifiedCardCreateBulk{err: fmt.Errorf("calling to VerifiedCardClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*VerifiedCardCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &VerifiedCardCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for VerifiedCard.
+func (c *VerifiedCardClient) Update() *VerifiedCardUpdate {
+	mutation := newVerifiedCardMutation(c.config, OpUpdate)
+	return &VerifiedCardUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *VerifiedCardClient) UpdateOne(_m *VerifiedCard) *VerifiedCardUpdateOne {
+	mutation := newVerifiedCardMutation(c.config, OpUpdateOne, withVerifiedCard(_m))
+	return &VerifiedCardUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *VerifiedCardClient) UpdateOneID(id int) *VerifiedCardUpdateOne {
+	mutation := newVerifiedCardMutation(c.config, OpUpdateOne, withVerifiedCardID(id))
+	return &VerifiedCardUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for VerifiedCard.
+func (c *VerifiedCardClient) Delete() *VerifiedCardDelete {
+	mutation := newVerifiedCardMutation(c.config, OpDelete)
+	return &VerifiedCardDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *VerifiedCardClient) DeleteOne(_m *VerifiedCard) *VerifiedCardDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *VerifiedCardClient) DeleteOneID(id int) *VerifiedCardDeleteOne {
+	builder := c.Delete().Where(verifiedcard.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &VerifiedCardDeleteOne{builder}
+}
+
+// Query returns a query builder for VerifiedCard.
+func (c *VerifiedCardClient) Query() *VerifiedCardQuery {
+	return &VerifiedCardQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeVerifiedCard},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a VerifiedCard entity by its id.
+func (c *VerifiedCardClient) Get(ctx context.Context, id int) (*VerifiedCard, error) {
+	return c.Query().Where(verifiedcard.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *VerifiedCardClient) GetX(ctx context.Context, id int) *VerifiedCard {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryCard queries the card edge of a VerifiedCard.
+func (c *VerifiedCardClient) QueryCard(_m *VerifiedCard) *StudyCardQuery {
+	query := (&StudyCardClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(verifiedcard.Table, verifiedcard.FieldID, id),
+			sqlgraph.To(studycard.Table, studycard.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, true, verifiedcard.CardTable, verifiedcard.CardColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *VerifiedCardClient) Hooks() []Hook {
+	return c.hooks.VerifiedCard
+}
+
+// Interceptors returns the client interceptors.
+func (c *VerifiedCardClient) Interceptors() []Interceptor {
+	return c.inters.VerifiedCard
+}
+
+func (c *VerifiedCardClient) mutate(ctx context.Context, m *VerifiedCardMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&VerifiedCardCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&VerifiedCardUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&VerifiedCardUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&VerifiedCardDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown VerifiedCard mutation op: %q", m.Op())
+	}
+}
+
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		Account, AudioAsset, CatalogueItem, Section, Session, StudyCard []ent.Hook
+		Account, AudioAsset, CardFlag, CatalogueItem, IgnoredReporter, Section, Session,
+		StudyCard, UserProgress, UserSettings, VerifiedCard []ent.Hook
 	}
 	inters struct {
-		Account, AudioAsset, CatalogueItem, Section, Session,
-		StudyCard []ent.Interceptor
+		Account, AudioAsset, CardFlag, CatalogueItem, IgnoredReporter, Section, Session,
+		StudyCard, UserProgress, UserSettings, VerifiedCard []ent.Interceptor
 	}
 )

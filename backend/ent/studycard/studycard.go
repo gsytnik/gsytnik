@@ -26,6 +26,10 @@ const (
 	FieldAssistEn = "assist_en"
 	// EdgeItem holds the string denoting the item edge name in mutations.
 	EdgeItem = "item"
+	// EdgeFlags holds the string denoting the flags edge name in mutations.
+	EdgeFlags = "flags"
+	// EdgeVerifiedCard holds the string denoting the verified_card edge name in mutations.
+	EdgeVerifiedCard = "verified_card"
 	// Table holds the table name of the studycard in the database.
 	Table = "study_cards"
 	// ItemTable is the table that holds the item relation/edge.
@@ -35,6 +39,20 @@ const (
 	ItemInverseTable = "catalogue_items"
 	// ItemColumn is the table column denoting the item relation/edge.
 	ItemColumn = "catalogue_item_cards"
+	// FlagsTable is the table that holds the flags relation/edge.
+	FlagsTable = "card_flags"
+	// FlagsInverseTable is the table name for the CardFlag entity.
+	// It exists in this package in order to avoid circular dependency with the "cardflag" package.
+	FlagsInverseTable = "card_flags"
+	// FlagsColumn is the table column denoting the flags relation/edge.
+	FlagsColumn = "card_id"
+	// VerifiedCardTable is the table that holds the verified_card relation/edge.
+	VerifiedCardTable = "verified_cards"
+	// VerifiedCardInverseTable is the table name for the VerifiedCard entity.
+	// It exists in this package in order to avoid circular dependency with the "verifiedcard" package.
+	VerifiedCardInverseTable = "verified_cards"
+	// VerifiedCardColumn is the table column denoting the verified_card relation/edge.
+	VerifiedCardColumn = "study_card_verified_card"
 )
 
 // Columns holds all SQL columns for studycard fields.
@@ -122,10 +140,45 @@ func ByItemField(field string, opts ...sql.OrderTermOption) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newItemStep(), sql.OrderByField(field, opts...))
 	}
 }
+
+// ByFlagsCount orders the results by flags count.
+func ByFlagsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newFlagsStep(), opts...)
+	}
+}
+
+// ByFlags orders the results by flags terms.
+func ByFlags(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newFlagsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByVerifiedCardField orders the results by verified_card field.
+func ByVerifiedCardField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newVerifiedCardStep(), sql.OrderByField(field, opts...))
+	}
+}
 func newItemStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(ItemInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, true, ItemTable, ItemColumn),
+	)
+}
+func newFlagsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(FlagsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, FlagsTable, FlagsColumn),
+	)
+}
+func newVerifiedCardStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(VerifiedCardInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2O, false, VerifiedCardTable, VerifiedCardColumn),
 	)
 }

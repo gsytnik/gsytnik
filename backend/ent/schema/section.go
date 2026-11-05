@@ -1,10 +1,15 @@
 package schema
 
 import (
-
 	"entgo.io/ent"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
+)
+
+const (
+	SectionTypeWord        = "word"
+	SectionTypeComposition = "composition"
+	SectionTypeInflection  = "inflection"
 )
 
 // Section holds the schema definition for the Section entity.

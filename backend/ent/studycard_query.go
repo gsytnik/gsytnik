@@ -4,6 +4,7 @@ package ent
 
 import (
 	"context"
+	"database/sql/driver"
 	"fmt"
 	"math"
 
@@ -11,20 +12,24 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/gsytnik/gsytnik/backend/ent/cardflag"
 	"github.com/gsytnik/gsytnik/backend/ent/catalogueitem"
 	"github.com/gsytnik/gsytnik/backend/ent/predicate"
 	"github.com/gsytnik/gsytnik/backend/ent/studycard"
+	"github.com/gsytnik/gsytnik/backend/ent/verifiedcard"
 )
 
 // StudyCardQuery is the builder for querying StudyCard entities.
 type StudyCardQuery struct {
 	config
-	ctx        *QueryContext
-	order      []studycard.OrderOption
-	inters     []Interceptor
-	predicates []predicate.StudyCard
-	withItem   *CatalogueItemQuery
-	withFKs    bool
+	ctx              *QueryContext
+	order            []studycard.OrderOption
+	inters           []Interceptor
+	predicates       []predicate.StudyCard
+	withItem         *CatalogueItemQuery
+	withFlags        *CardFlagQuery
+	withVerifiedCard *VerifiedCardQuery
+	withFKs          bool
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -76,6 +81,50 @@ func (_q *StudyCardQuery) QueryItem() *CatalogueItemQuery {
 			sqlgraph.From(studycard.Table, studycard.FieldID, selector),
 			sqlgraph.To(catalogueitem.Table, catalogueitem.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, studycard.ItemTable, studycard.ItemColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryFlags chains the current query on the "flags" edge.
+func (_q *StudyCardQuery) QueryFlags() *CardFlagQuery {
+	query := (&CardFlagClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(studycard.Table, studycard.FieldID, selector),
+			sqlgraph.To(cardflag.Table, cardflag.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, studycard.FlagsTable, studycard.FlagsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryVerifiedCard chains the current query on the "verified_card" edge.
+func (_q *StudyCardQuery) QueryVerifiedCard() *VerifiedCardQuery {
+	query := (&VerifiedCardClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(studycard.Table, studycard.FieldID, selector),
+			sqlgraph.To(verifiedcard.Table, verifiedcard.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, studycard.VerifiedCardTable, studycard.VerifiedCardColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -270,12 +319,14 @@ func (_q *StudyCardQuery) Clone() *StudyCardQuery {
 		return nil
 	}
 	return &StudyCardQuery{
-		config:     _q.config,
-		ctx:        _q.ctx.Clone(),
-		order:      append([]studycard.OrderOption{}, _q.order...),
-		inters:     append([]Interceptor{}, _q.inters...),
-		predicates: append([]predicate.StudyCard{}, _q.predicates...),
-		withItem:   _q.withItem.Clone(),
+		config:           _q.config,
+		ctx:              _q.ctx.Clone(),
+		order:            append([]studycard.OrderOption{}, _q.order...),
+		inters:           append([]Interceptor{}, _q.inters...),
+		predicates:       append([]predicate.StudyCard{}, _q.predicates...),
+		withItem:         _q.withItem.Clone(),
+		withFlags:        _q.withFlags.Clone(),
+		withVerifiedCard: _q.withVerifiedCard.Clone(),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
 		path: _q.path,
@@ -290,6 +341,28 @@ func (_q *StudyCardQuery) WithItem(opts ...func(*CatalogueItemQuery)) *StudyCard
 		opt(query)
 	}
 	_q.withItem = query
+	return _q
+}
+
+// WithFlags tells the query-builder to eager-load the nodes that are connected to
+// the "flags" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *StudyCardQuery) WithFlags(opts ...func(*CardFlagQuery)) *StudyCardQuery {
+	query := (&CardFlagClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withFlags = query
+	return _q
+}
+
+// WithVerifiedCard tells the query-builder to eager-load the nodes that are connected to
+// the "verified_card" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *StudyCardQuery) WithVerifiedCard(opts ...func(*VerifiedCardQuery)) *StudyCardQuery {
+	query := (&VerifiedCardClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withVerifiedCard = query
 	return _q
 }
 
@@ -372,8 +445,10 @@ func (_q *StudyCardQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*St
 		nodes       = []*StudyCard{}
 		withFKs     = _q.withFKs
 		_spec       = _q.querySpec()
-		loadedTypes = [1]bool{
+		loadedTypes = [3]bool{
 			_q.withItem != nil,
+			_q.withFlags != nil,
+			_q.withVerifiedCard != nil,
 		}
 	)
 	if _q.withItem != nil {
@@ -403,6 +478,19 @@ func (_q *StudyCardQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*St
 	if query := _q.withItem; query != nil {
 		if err := _q.loadItem(ctx, query, nodes, nil,
 			func(n *StudyCard, e *CatalogueItem) { n.Edges.Item = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withFlags; query != nil {
+		if err := _q.loadFlags(ctx, query, nodes,
+			func(n *StudyCard) { n.Edges.Flags = []*CardFlag{} },
+			func(n *StudyCard, e *CardFlag) { n.Edges.Flags = append(n.Edges.Flags, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withVerifiedCard; query != nil {
+		if err := _q.loadVerifiedCard(ctx, query, nodes, nil,
+			func(n *StudyCard, e *VerifiedCard) { n.Edges.VerifiedCard = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -438,6 +526,64 @@ func (_q *StudyCardQuery) loadItem(ctx context.Context, query *CatalogueItemQuer
 		for i := range nodes {
 			assign(nodes[i], n)
 		}
+	}
+	return nil
+}
+func (_q *StudyCardQuery) loadFlags(ctx context.Context, query *CardFlagQuery, nodes []*StudyCard, init func(*StudyCard), assign func(*StudyCard, *CardFlag)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int]*StudyCard)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(cardflag.FieldCardID)
+	}
+	query.Where(predicate.CardFlag(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(studycard.FlagsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.CardID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "card_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *StudyCardQuery) loadVerifiedCard(ctx context.Context, query *VerifiedCardQuery, nodes []*StudyCard, init func(*StudyCard), assign func(*StudyCard, *VerifiedCard)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int]*StudyCard)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+	}
+	query.withFKs = true
+	query.Where(predicate.VerifiedCard(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(studycard.VerifiedCardColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.study_card_verified_card
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "study_card_verified_card" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "study_card_verified_card" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
 	}
 	return nil
 }

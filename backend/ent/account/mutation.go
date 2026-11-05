@@ -13,16 +13,25 @@ import (
 
 // Mutation represents an operation that mutates the Account nodes in the graph.
 type Mutation struct {
-	op                 ent.Op
-	typ                string
-	username           *string
-	password_hash      *string
-	recovery_code_hash *string
-	clearedFields      map[string]struct{}
-	sessions           map[int]struct{}
-	removedsessions    map[int]struct{}
-	clearedsessions    bool
-	predicates         []predicate.Account
+	op                      ent.Op
+	typ                     string
+	username                *string
+	password_hash           *string
+	recovery_code_hash      *string
+	clearedFields           map[string]struct{}
+	sessions                map[int]struct{}
+	removedsessions         map[int]struct{}
+	clearedsessions         bool
+	settings                *int
+	clearedsettings         bool
+	progress                *int
+	clearedprogress         bool
+	flags                   map[int]struct{}
+	removedflags            map[int]struct{}
+	clearedflags            bool
+	ignored_reporter        *int
+	clearedignored_reporter bool
+	predicates              []predicate.Account
 }
 
 // NewMutation creates a new Mutation for the Account entity.
@@ -148,6 +157,177 @@ func (m *Mutation) ResetSessions() {
 	m.sessions = nil
 	m.clearedsessions = false
 	m.removedsessions = nil
+}
+
+// SetSettingsID sets the "settings" edge to the UserSettings entity by id.
+func (m *Mutation) SetSettingsID(id int) {
+	m.settings = &id
+}
+
+// ClearSettings clears the "settings" edge to the UserSettings entity.
+func (m *Mutation) ClearSettings() {
+	m.clearedsettings = true
+}
+
+// SettingsCleared reports if the "settings" edge to the UserSettings entity was cleared.
+func (m *Mutation) SettingsCleared() bool {
+	return m.clearedsettings
+}
+
+// SettingsID returns the "settings" edge ID in the mutation.
+func (m *Mutation) SettingsID() (id int, exists bool) {
+	if m.settings != nil {
+		return *m.settings, true
+	}
+	return
+}
+
+// SettingsIDs returns the "settings" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// SettingsID instead. It exists only for internal usage by the builders.
+func (m *Mutation) SettingsIDs() (ids []int) {
+	if id := m.settings; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetSettings resets all changes to the "settings" edge.
+func (m *Mutation) ResetSettings() {
+	m.settings = nil
+	m.clearedsettings = false
+}
+
+// SetProgressID sets the "progress" edge to the UserProgress entity by id.
+func (m *Mutation) SetProgressID(id int) {
+	m.progress = &id
+}
+
+// ClearProgress clears the "progress" edge to the UserProgress entity.
+func (m *Mutation) ClearProgress() {
+	m.clearedprogress = true
+}
+
+// ProgressCleared reports if the "progress" edge to the UserProgress entity was cleared.
+func (m *Mutation) ProgressCleared() bool {
+	return m.clearedprogress
+}
+
+// ProgressID returns the "progress" edge ID in the mutation.
+func (m *Mutation) ProgressID() (id int, exists bool) {
+	if m.progress != nil {
+		return *m.progress, true
+	}
+	return
+}
+
+// ProgressIDs returns the "progress" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// ProgressID instead. It exists only for internal usage by the builders.
+func (m *Mutation) ProgressIDs() (ids []int) {
+	if id := m.progress; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetProgress resets all changes to the "progress" edge.
+func (m *Mutation) ResetProgress() {
+	m.progress = nil
+	m.clearedprogress = false
+}
+
+// AddFlagIDs adds the "flags" edge to the CardFlag entity by ids.
+func (m *Mutation) AddFlagIDs(ids ...int) {
+	if m.flags == nil {
+		m.flags = make(map[int]struct{})
+	}
+	for i := range ids {
+		m.flags[ids[i]] = struct{}{}
+	}
+}
+
+// ClearFlags clears the "flags" edge to the CardFlag entity.
+func (m *Mutation) ClearFlags() {
+	m.clearedflags = true
+}
+
+// FlagsCleared reports if the "flags" edge to the CardFlag entity was cleared.
+func (m *Mutation) FlagsCleared() bool {
+	return m.clearedflags
+}
+
+// RemoveFlagIDs removes the "flags" edge to the CardFlag entity by IDs.
+func (m *Mutation) RemoveFlagIDs(ids ...int) {
+	if m.removedflags == nil {
+		m.removedflags = make(map[int]struct{})
+	}
+	for i := range ids {
+		delete(m.flags, ids[i])
+		m.removedflags[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedFlags returns the removed IDs of the "flags" edge to the CardFlag entity.
+func (m *Mutation) RemovedFlagsIDs() (ids []int) {
+	for id := range m.removedflags {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// FlagsIDs returns the "flags" edge IDs in the mutation.
+func (m *Mutation) FlagsIDs() (ids []int) {
+	for id := range m.flags {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetFlags resets all changes to the "flags" edge.
+func (m *Mutation) ResetFlags() {
+	m.flags = nil
+	m.clearedflags = false
+	m.removedflags = nil
+}
+
+// SetIgnoredReporterID sets the "ignored_reporter" edge to the IgnoredReporter entity by id.
+func (m *Mutation) SetIgnoredReporterID(id int) {
+	m.ignored_reporter = &id
+}
+
+// ClearIgnoredReporter clears the "ignored_reporter" edge to the IgnoredReporter entity.
+func (m *Mutation) ClearIgnoredReporter() {
+	m.clearedignored_reporter = true
+}
+
+// IgnoredReporterCleared reports if the "ignored_reporter" edge to the IgnoredReporter entity was cleared.
+func (m *Mutation) IgnoredReporterCleared() bool {
+	return m.clearedignored_reporter
+}
+
+// IgnoredReporterID returns the "ignored_reporter" edge ID in the mutation.
+func (m *Mutation) IgnoredReporterID() (id int, exists bool) {
+	if m.ignored_reporter != nil {
+		return *m.ignored_reporter, true
+	}
+	return
+}
+
+// IgnoredReporterIDs returns the "ignored_reporter" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// IgnoredReporterID instead. It exists only for internal usage by the builders.
+func (m *Mutation) IgnoredReporterIDs() (ids []int) {
+	if id := m.ignored_reporter; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetIgnoredReporter resets all changes to the "ignored_reporter" edge.
+func (m *Mutation) ResetIgnoredReporter() {
+	m.ignored_reporter = nil
+	m.clearedignored_reporter = false
 }
 
 // Where appends a list predicates to the Mutation builder.
@@ -309,9 +489,21 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 5)
 	if m.sessions != nil {
 		edges = append(edges, EdgeSessions)
+	}
+	if m.settings != nil {
+		edges = append(edges, EdgeSettings)
+	}
+	if m.progress != nil {
+		edges = append(edges, EdgeProgress)
+	}
+	if m.flags != nil {
+		edges = append(edges, EdgeFlags)
+	}
+	if m.ignored_reporter != nil {
+		edges = append(edges, EdgeIgnoredReporter)
 	}
 	return edges
 }
@@ -326,15 +518,36 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeSettings:
+		if id := m.settings; id != nil {
+			return []ent.Value{*id}
+		}
+	case EdgeProgress:
+		if id := m.progress; id != nil {
+			return []ent.Value{*id}
+		}
+	case EdgeFlags:
+		ids := make([]ent.Value, 0, len(m.flags))
+		for id := range m.flags {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeIgnoredReporter:
+		if id := m.ignored_reporter; id != nil {
+			return []ent.Value{*id}
+		}
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 5)
 	if m.removedsessions != nil {
 		edges = append(edges, EdgeSessions)
+	}
+	if m.removedflags != nil {
+		edges = append(edges, EdgeFlags)
 	}
 	return edges
 }
@@ -349,15 +562,33 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeFlags:
+		ids := make([]ent.Value, 0, len(m.removedflags))
+		for id := range m.removedflags {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 5)
 	if m.clearedsessions {
 		edges = append(edges, EdgeSessions)
+	}
+	if m.clearedsettings {
+		edges = append(edges, EdgeSettings)
+	}
+	if m.clearedprogress {
+		edges = append(edges, EdgeProgress)
+	}
+	if m.clearedflags {
+		edges = append(edges, EdgeFlags)
+	}
+	if m.clearedignored_reporter {
+		edges = append(edges, EdgeIgnoredReporter)
 	}
 	return edges
 }
@@ -368,6 +599,14 @@ func (m *Mutation) EdgeCleared(name string) bool {
 	switch name {
 	case EdgeSessions:
 		return m.clearedsessions
+	case EdgeSettings:
+		return m.clearedsettings
+	case EdgeProgress:
+		return m.clearedprogress
+	case EdgeFlags:
+		return m.clearedflags
+	case EdgeIgnoredReporter:
+		return m.clearedignored_reporter
 	}
 	return false
 }
@@ -376,6 +615,15 @@ func (m *Mutation) EdgeCleared(name string) bool {
 // if that edge is not defined in the schema.
 func (m *Mutation) ClearEdge(name string) error {
 	switch name {
+	case EdgeSettings:
+		m.ClearSettings()
+		return nil
+	case EdgeProgress:
+		m.ClearProgress()
+		return nil
+	case EdgeIgnoredReporter:
+		m.ClearIgnoredReporter()
+		return nil
 	}
 	return fmt.Errorf("unknown Account unique edge %s", name)
 }
@@ -386,6 +634,18 @@ func (m *Mutation) ResetEdge(name string) error {
 	switch name {
 	case EdgeSessions:
 		m.ResetSessions()
+		return nil
+	case EdgeSettings:
+		m.ResetSettings()
+		return nil
+	case EdgeProgress:
+		m.ResetProgress()
+		return nil
+	case EdgeFlags:
+		m.ResetFlags()
+		return nil
+	case EdgeIgnoredReporter:
+		m.ResetIgnoredReporter()
 		return nil
 	}
 	return fmt.Errorf("unknown Account edge %s", name)

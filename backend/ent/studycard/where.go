@@ -526,6 +526,52 @@ func HasItemWith(preds ...predicate.CatalogueItem) predicate.StudyCard {
 	})
 }
 
+// HasFlags applies the HasEdge predicate on the "flags" edge.
+func HasFlags() predicate.StudyCard {
+	return predicate.StudyCard(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, FlagsTable, FlagsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasFlagsWith applies the HasEdge predicate on the "flags" edge with a given conditions (other predicates).
+func HasFlagsWith(preds ...predicate.CardFlag) predicate.StudyCard {
+	return predicate.StudyCard(func(s *sql.Selector) {
+		step := newFlagsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasVerifiedCard applies the HasEdge predicate on the "verified_card" edge.
+func HasVerifiedCard() predicate.StudyCard {
+	return predicate.StudyCard(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, VerifiedCardTable, VerifiedCardColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasVerifiedCardWith applies the HasEdge predicate on the "verified_card" edge with a given conditions (other predicates).
+func HasVerifiedCardWith(preds ...predicate.VerifiedCard) predicate.StudyCard {
+	return predicate.StudyCard(func(s *sql.Selector) {
+		step := newVerifiedCardStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // And groups predicates with the AND operator between them.
 func And(predicates ...predicate.StudyCard) predicate.StudyCard {
 	return predicate.StudyCard(sql.AndPredicates(predicates...))

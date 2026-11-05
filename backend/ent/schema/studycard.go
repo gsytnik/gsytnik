@@ -28,6 +28,8 @@ func (StudyCard) Fields() []ent.Field {
 func (StudyCard) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.From("item", CatalogueItem.Type).Ref("cards").Unique().Required(),
+		edge.To("flags", CardFlag.Type),
+		edge.To("verified_card", VerifiedCard.Type).Unique(),
 	}
 }
 

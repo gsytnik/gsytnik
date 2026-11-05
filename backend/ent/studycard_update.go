@@ -10,9 +10,11 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/gsytnik/gsytnik/backend/ent/cardflag"
 	"github.com/gsytnik/gsytnik/backend/ent/catalogueitem"
 	"github.com/gsytnik/gsytnik/backend/ent/predicate"
 	"github.com/gsytnik/gsytnik/backend/ent/studycard"
+	"github.com/gsytnik/gsytnik/backend/ent/verifiedcard"
 )
 
 // StudyCardUpdate is the builder for updating StudyCard entities.
@@ -141,6 +143,40 @@ func (_u *StudyCardUpdate) SetItem(v *CatalogueItem) *StudyCardUpdate {
 	return _u.SetItemID(v.ID)
 }
 
+// AddFlagIDs adds the "flags" edge to the CardFlag entity by IDs.
+func (_u *StudyCardUpdate) AddFlagIDs(ids ...int) *StudyCardUpdate {
+	_u.mutation.AddFlagIDs(ids...)
+	return _u
+}
+
+// AddFlags adds the "flags" edges to the CardFlag entity.
+func (_u *StudyCardUpdate) AddFlags(v ...*CardFlag) *StudyCardUpdate {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddFlagIDs(ids...)
+}
+
+// SetVerifiedCardID sets the "verified_card" edge to the VerifiedCard entity by ID.
+func (_u *StudyCardUpdate) SetVerifiedCardID(id int) *StudyCardUpdate {
+	_u.mutation.SetVerifiedCardID(id)
+	return _u
+}
+
+// SetNillableVerifiedCardID sets the "verified_card" edge to the VerifiedCard entity by ID if the given value is not nil.
+func (_u *StudyCardUpdate) SetNillableVerifiedCardID(id *int) *StudyCardUpdate {
+	if id != nil {
+		_u = _u.SetVerifiedCardID(*id)
+	}
+	return _u
+}
+
+// SetVerifiedCard sets the "verified_card" edge to the VerifiedCard entity.
+func (_u *StudyCardUpdate) SetVerifiedCard(v *VerifiedCard) *StudyCardUpdate {
+	return _u.SetVerifiedCardID(v.ID)
+}
+
 // Mutation returns the StudyCardMutation object of the builder.
 func (_u *StudyCardUpdate) Mutation() *StudyCardMutation {
 	return _u.mutation
@@ -149,6 +185,33 @@ func (_u *StudyCardUpdate) Mutation() *StudyCardMutation {
 // ClearItem clears the "item" edge to the CatalogueItem entity.
 func (_u *StudyCardUpdate) ClearItem() *StudyCardUpdate {
 	_u.mutation.ClearItem()
+	return _u
+}
+
+// ClearFlags clears all "flags" edges to the CardFlag entity.
+func (_u *StudyCardUpdate) ClearFlags() *StudyCardUpdate {
+	_u.mutation.ClearFlags()
+	return _u
+}
+
+// RemoveFlagIDs removes the "flags" edge to CardFlag entities by IDs.
+func (_u *StudyCardUpdate) RemoveFlagIDs(ids ...int) *StudyCardUpdate {
+	_u.mutation.RemoveFlagIDs(ids...)
+	return _u
+}
+
+// RemoveFlags removes "flags" edges to CardFlag entities.
+func (_u *StudyCardUpdate) RemoveFlags(v ...*CardFlag) *StudyCardUpdate {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveFlagIDs(ids...)
+}
+
+// ClearVerifiedCard clears the "verified_card" edge to the VerifiedCard entity.
+func (_u *StudyCardUpdate) ClearVerifiedCard() *StudyCardUpdate {
+	_u.mutation.ClearVerifiedCard()
 	return _u
 }
 
@@ -263,6 +326,80 @@ func (_u *StudyCardUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(catalogueitem.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.FlagsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   studycard.FlagsTable,
+			Columns: []string{studycard.FlagsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(cardflag.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedFlagsIDs(); len(nodes) > 0 && !_u.mutation.FlagsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   studycard.FlagsTable,
+			Columns: []string{studycard.FlagsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(cardflag.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.FlagsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   studycard.FlagsTable,
+			Columns: []string{studycard.FlagsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(cardflag.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.VerifiedCardCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   studycard.VerifiedCardTable,
+			Columns: []string{studycard.VerifiedCardColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(verifiedcard.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.VerifiedCardIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   studycard.VerifiedCardTable,
+			Columns: []string{studycard.VerifiedCardColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(verifiedcard.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -403,6 +540,40 @@ func (_u *StudyCardUpdateOne) SetItem(v *CatalogueItem) *StudyCardUpdateOne {
 	return _u.SetItemID(v.ID)
 }
 
+// AddFlagIDs adds the "flags" edge to the CardFlag entity by IDs.
+func (_u *StudyCardUpdateOne) AddFlagIDs(ids ...int) *StudyCardUpdateOne {
+	_u.mutation.AddFlagIDs(ids...)
+	return _u
+}
+
+// AddFlags adds the "flags" edges to the CardFlag entity.
+func (_u *StudyCardUpdateOne) AddFlags(v ...*CardFlag) *StudyCardUpdateOne {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddFlagIDs(ids...)
+}
+
+// SetVerifiedCardID sets the "verified_card" edge to the VerifiedCard entity by ID.
+func (_u *StudyCardUpdateOne) SetVerifiedCardID(id int) *StudyCardUpdateOne {
+	_u.mutation.SetVerifiedCardID(id)
+	return _u
+}
+
+// SetNillableVerifiedCardID sets the "verified_card" edge to the VerifiedCard entity by ID if the given value is not nil.
+func (_u *StudyCardUpdateOne) SetNillableVerifiedCardID(id *int) *StudyCardUpdateOne {
+	if id != nil {
+		_u = _u.SetVerifiedCardID(*id)
+	}
+	return _u
+}
+
+// SetVerifiedCard sets the "verified_card" edge to the VerifiedCard entity.
+func (_u *StudyCardUpdateOne) SetVerifiedCard(v *VerifiedCard) *StudyCardUpdateOne {
+	return _u.SetVerifiedCardID(v.ID)
+}
+
 // Mutation returns the StudyCardMutation object of the builder.
 func (_u *StudyCardUpdateOne) Mutation() *StudyCardMutation {
 	return _u.mutation
@@ -411,6 +582,33 @@ func (_u *StudyCardUpdateOne) Mutation() *StudyCardMutation {
 // ClearItem clears the "item" edge to the CatalogueItem entity.
 func (_u *StudyCardUpdateOne) ClearItem() *StudyCardUpdateOne {
 	_u.mutation.ClearItem()
+	return _u
+}
+
+// ClearFlags clears all "flags" edges to the CardFlag entity.
+func (_u *StudyCardUpdateOne) ClearFlags() *StudyCardUpdateOne {
+	_u.mutation.ClearFlags()
+	return _u
+}
+
+// RemoveFlagIDs removes the "flags" edge to CardFlag entities by IDs.
+func (_u *StudyCardUpdateOne) RemoveFlagIDs(ids ...int) *StudyCardUpdateOne {
+	_u.mutation.RemoveFlagIDs(ids...)
+	return _u
+}
+
+// RemoveFlags removes "flags" edges to CardFlag entities.
+func (_u *StudyCardUpdateOne) RemoveFlags(v ...*CardFlag) *StudyCardUpdateOne {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveFlagIDs(ids...)
+}
+
+// ClearVerifiedCard clears the "verified_card" edge to the VerifiedCard entity.
+func (_u *StudyCardUpdateOne) ClearVerifiedCard() *StudyCardUpdateOne {
+	_u.mutation.ClearVerifiedCard()
 	return _u
 }
 
@@ -555,6 +753,80 @@ func (_u *StudyCardUpdateOne) sqlSave(ctx context.Context) (_node *StudyCard, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(catalogueitem.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.FlagsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   studycard.FlagsTable,
+			Columns: []string{studycard.FlagsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(cardflag.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedFlagsIDs(); len(nodes) > 0 && !_u.mutation.FlagsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   studycard.FlagsTable,
+			Columns: []string{studycard.FlagsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(cardflag.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.FlagsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   studycard.FlagsTable,
+			Columns: []string{studycard.FlagsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(cardflag.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.VerifiedCardCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   studycard.VerifiedCardTable,
+			Columns: []string{studycard.VerifiedCardColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(verifiedcard.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.VerifiedCardIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   studycard.VerifiedCardTable,
+			Columns: []string{studycard.VerifiedCardColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(verifiedcard.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {

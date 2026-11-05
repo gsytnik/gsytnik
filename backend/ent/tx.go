@@ -16,14 +16,24 @@ type Tx struct {
 	Account *AccountClient
 	// AudioAsset is the client for interacting with the AudioAsset builders.
 	AudioAsset *AudioAssetClient
+	// CardFlag is the client for interacting with the CardFlag builders.
+	CardFlag *CardFlagClient
 	// CatalogueItem is the client for interacting with the CatalogueItem builders.
 	CatalogueItem *CatalogueItemClient
+	// IgnoredReporter is the client for interacting with the IgnoredReporter builders.
+	IgnoredReporter *IgnoredReporterClient
 	// Section is the client for interacting with the Section builders.
 	Section *SectionClient
 	// Session is the client for interacting with the Session builders.
 	Session *SessionClient
 	// StudyCard is the client for interacting with the StudyCard builders.
 	StudyCard *StudyCardClient
+	// UserProgress is the client for interacting with the UserProgress builders.
+	UserProgress *UserProgressClient
+	// UserSettings is the client for interacting with the UserSettings builders.
+	UserSettings *UserSettingsClient
+	// VerifiedCard is the client for interacting with the VerifiedCard builders.
+	VerifiedCard *VerifiedCardClient
 
 	// lazily loaded.
 	client     *Client
@@ -157,10 +167,15 @@ func (tx *Tx) Client() *Client {
 func (tx *Tx) init() {
 	tx.Account = NewAccountClient(tx.config)
 	tx.AudioAsset = NewAudioAssetClient(tx.config)
+	tx.CardFlag = NewCardFlagClient(tx.config)
 	tx.CatalogueItem = NewCatalogueItemClient(tx.config)
+	tx.IgnoredReporter = NewIgnoredReporterClient(tx.config)
 	tx.Section = NewSectionClient(tx.config)
 	tx.Session = NewSessionClient(tx.config)
 	tx.StudyCard = NewStudyCardClient(tx.config)
+	tx.UserProgress = NewUserProgressClient(tx.config)
+	tx.UserSettings = NewUserSettingsClient(tx.config)
+	tx.VerifiedCard = NewVerifiedCardClient(tx.config)
 }
 
 // txDriver wraps the given dialect.Tx with a nop dialect.Driver implementation.

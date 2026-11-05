@@ -20,6 +20,14 @@ const (
 	FieldRecoveryCodeHash = "recovery_code_hash"
 	// EdgeSessions holds the string denoting the sessions edge name in mutations.
 	EdgeSessions = "sessions"
+	// EdgeSettings holds the string denoting the settings edge name in mutations.
+	EdgeSettings = "settings"
+	// EdgeProgress holds the string denoting the progress edge name in mutations.
+	EdgeProgress = "progress"
+	// EdgeFlags holds the string denoting the flags edge name in mutations.
+	EdgeFlags = "flags"
+	// EdgeIgnoredReporter holds the string denoting the ignored_reporter edge name in mutations.
+	EdgeIgnoredReporter = "ignored_reporter"
 	// Table holds the table name of the account in the database.
 	Table = "accounts"
 	// SessionsTable is the table that holds the sessions relation/edge.
@@ -29,6 +37,34 @@ const (
 	SessionsInverseTable = "sessions"
 	// SessionsColumn is the table column denoting the sessions relation/edge.
 	SessionsColumn = "account_sessions"
+	// SettingsTable is the table that holds the settings relation/edge.
+	SettingsTable = "user_settings"
+	// SettingsInverseTable is the table name for the UserSettings entity.
+	// It exists in this package in order to avoid circular dependency with the "usersettings" package.
+	SettingsInverseTable = "user_settings"
+	// SettingsColumn is the table column denoting the settings relation/edge.
+	SettingsColumn = "account_settings"
+	// ProgressTable is the table that holds the progress relation/edge.
+	ProgressTable = "user_progresses"
+	// ProgressInverseTable is the table name for the UserProgress entity.
+	// It exists in this package in order to avoid circular dependency with the "userprogress" package.
+	ProgressInverseTable = "user_progresses"
+	// ProgressColumn is the table column denoting the progress relation/edge.
+	ProgressColumn = "account_progress"
+	// FlagsTable is the table that holds the flags relation/edge.
+	FlagsTable = "card_flags"
+	// FlagsInverseTable is the table name for the CardFlag entity.
+	// It exists in this package in order to avoid circular dependency with the "cardflag" package.
+	FlagsInverseTable = "card_flags"
+	// FlagsColumn is the table column denoting the flags relation/edge.
+	FlagsColumn = "account_id"
+	// IgnoredReporterTable is the table that holds the ignored_reporter relation/edge.
+	IgnoredReporterTable = "ignored_reporters"
+	// IgnoredReporterInverseTable is the table name for the IgnoredReporter entity.
+	// It exists in this package in order to avoid circular dependency with the "ignoredreporter" package.
+	IgnoredReporterInverseTable = "ignored_reporters"
+	// IgnoredReporterColumn is the table column denoting the ignored_reporter relation/edge.
+	IgnoredReporterColumn = "account_ignored_reporter"
 )
 
 // Columns holds all SQL columns for account fields.
@@ -94,10 +130,73 @@ func BySessions(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newSessionsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
+
+// BySettingsField orders the results by settings field.
+func BySettingsField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newSettingsStep(), sql.OrderByField(field, opts...))
+	}
+}
+
+// ByProgressField orders the results by progress field.
+func ByProgressField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newProgressStep(), sql.OrderByField(field, opts...))
+	}
+}
+
+// ByFlagsCount orders the results by flags count.
+func ByFlagsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newFlagsStep(), opts...)
+	}
+}
+
+// ByFlags orders the results by flags terms.
+func ByFlags(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newFlagsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByIgnoredReporterField orders the results by ignored_reporter field.
+func ByIgnoredReporterField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newIgnoredReporterStep(), sql.OrderByField(field, opts...))
+	}
+}
 func newSessionsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(SessionsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, SessionsTable, SessionsColumn),
+	)
+}
+func newSettingsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(SettingsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2O, false, SettingsTable, SettingsColumn),
+	)
+}
+func newProgressStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ProgressInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2O, false, ProgressTable, ProgressColumn),
+	)
+}
+func newFlagsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(FlagsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, FlagsTable, FlagsColumn),
+	)
+}
+func newIgnoredReporterStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(IgnoredReporterInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2O, false, IgnoredReporterTable, IgnoredReporterColumn),
 	)
 }

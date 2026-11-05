@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/gsytnik/gsytnik/backend/ent/catalogueitem"
 	"github.com/gsytnik/gsytnik/backend/ent/studycard"
+	"github.com/gsytnik/gsytnik/backend/ent/verifiedcard"
 )
 
 // StudyCard is the model entity for the StudyCard schema.
@@ -40,9 +41,13 @@ type StudyCard struct {
 type StudyCardEdges struct {
 	// Item holds the value of the item edge.
 	Item *CatalogueItem `json:"item,omitempty"`
+	// Flags holds the value of the flags edge.
+	Flags []*CardFlag `json:"flags,omitempty"`
+	// VerifiedCard holds the value of the verified_card edge.
+	VerifiedCard *VerifiedCard `json:"verified_card,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [1]bool
+	loadedTypes [3]bool
 }
 
 // ItemOrErr returns the Item value or an error if the edge
@@ -54,6 +59,26 @@ func (e StudyCardEdges) ItemOrErr() (*CatalogueItem, error) {
 		return nil, &NotFoundError{label: catalogueitem.Label}
 	}
 	return nil, &NotLoadedError{edge: "item"}
+}
+
+// FlagsOrErr returns the Flags value or an error if the edge
+// was not loaded in eager-loading.
+func (e StudyCardEdges) FlagsOrErr() ([]*CardFlag, error) {
+	if e.loadedTypes[1] {
+		return e.Flags, nil
+	}
+	return nil, &NotLoadedError{edge: "flags"}
+}
+
+// VerifiedCardOrErr returns the VerifiedCard value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e StudyCardEdges) VerifiedCardOrErr() (*VerifiedCard, error) {
+	if e.VerifiedCard != nil {
+		return e.VerifiedCard, nil
+	} else if e.loadedTypes[2] {
+		return nil, &NotFoundError{label: verifiedcard.Label}
+	}
+	return nil, &NotLoadedError{edge: "verified_card"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -147,6 +172,16 @@ func (_m *StudyCard) Value(name string) (ent.Value, error) {
 // QueryItem queries the "item" edge of the StudyCard entity.
 func (_m *StudyCard) QueryItem() *CatalogueItemQuery {
 	return NewStudyCardClient(_m.config).QueryItem(_m)
+}
+
+// QueryFlags queries the "flags" edge of the StudyCard entity.
+func (_m *StudyCard) QueryFlags() *CardFlagQuery {
+	return NewStudyCardClient(_m.config).QueryFlags(_m)
+}
+
+// QueryVerifiedCard queries the "verified_card" edge of the StudyCard entity.
+func (_m *StudyCard) QueryVerifiedCard() *VerifiedCardQuery {
+	return NewStudyCardClient(_m.config).QueryVerifiedCard(_m)
 }
 
 // Update returns a builder for updating this StudyCard.

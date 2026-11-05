@@ -13,18 +13,23 @@ import (
 
 // Mutation represents an operation that mutates the StudyCard nodes in the graph.
 type Mutation struct {
-	op            ent.Op
-	typ           string
-	direction     *string
-	front         *string
-	back          *string
-	sentence      *string
-	gloss         *string
-	assist_en     *string
-	clearedFields map[string]struct{}
-	item          *int
-	cleareditem   bool
-	predicates    []predicate.StudyCard
+	op                   ent.Op
+	typ                  string
+	direction            *string
+	front                *string
+	back                 *string
+	sentence             *string
+	gloss                *string
+	assist_en            *string
+	clearedFields        map[string]struct{}
+	item                 *int
+	cleareditem          bool
+	flags                map[int]struct{}
+	removedflags         map[int]struct{}
+	clearedflags         bool
+	verified_card        *int
+	clearedverified_card bool
+	predicates           []predicate.StudyCard
 }
 
 // NewMutation creates a new Mutation for the StudyCard entity.
@@ -231,6 +236,99 @@ func (m *Mutation) ItemIDs() (ids []int) {
 func (m *Mutation) ResetItem() {
 	m.item = nil
 	m.cleareditem = false
+}
+
+// AddFlagIDs adds the "flags" edge to the CardFlag entity by ids.
+func (m *Mutation) AddFlagIDs(ids ...int) {
+	if m.flags == nil {
+		m.flags = make(map[int]struct{})
+	}
+	for i := range ids {
+		m.flags[ids[i]] = struct{}{}
+	}
+}
+
+// ClearFlags clears the "flags" edge to the CardFlag entity.
+func (m *Mutation) ClearFlags() {
+	m.clearedflags = true
+}
+
+// FlagsCleared reports if the "flags" edge to the CardFlag entity was cleared.
+func (m *Mutation) FlagsCleared() bool {
+	return m.clearedflags
+}
+
+// RemoveFlagIDs removes the "flags" edge to the CardFlag entity by IDs.
+func (m *Mutation) RemoveFlagIDs(ids ...int) {
+	if m.removedflags == nil {
+		m.removedflags = make(map[int]struct{})
+	}
+	for i := range ids {
+		delete(m.flags, ids[i])
+		m.removedflags[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedFlags returns the removed IDs of the "flags" edge to the CardFlag entity.
+func (m *Mutation) RemovedFlagsIDs() (ids []int) {
+	for id := range m.removedflags {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// FlagsIDs returns the "flags" edge IDs in the mutation.
+func (m *Mutation) FlagsIDs() (ids []int) {
+	for id := range m.flags {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetFlags resets all changes to the "flags" edge.
+func (m *Mutation) ResetFlags() {
+	m.flags = nil
+	m.clearedflags = false
+	m.removedflags = nil
+}
+
+// SetVerifiedCardID sets the "verified_card" edge to the VerifiedCard entity by id.
+func (m *Mutation) SetVerifiedCardID(id int) {
+	m.verified_card = &id
+}
+
+// ClearVerifiedCard clears the "verified_card" edge to the VerifiedCard entity.
+func (m *Mutation) ClearVerifiedCard() {
+	m.clearedverified_card = true
+}
+
+// VerifiedCardCleared reports if the "verified_card" edge to the VerifiedCard entity was cleared.
+func (m *Mutation) VerifiedCardCleared() bool {
+	return m.clearedverified_card
+}
+
+// VerifiedCardID returns the "verified_card" edge ID in the mutation.
+func (m *Mutation) VerifiedCardID() (id int, exists bool) {
+	if m.verified_card != nil {
+		return *m.verified_card, true
+	}
+	return
+}
+
+// VerifiedCardIDs returns the "verified_card" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// VerifiedCardID instead. It exists only for internal usage by the builders.
+func (m *Mutation) VerifiedCardIDs() (ids []int) {
+	if id := m.verified_card; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetVerifiedCard resets all changes to the "verified_card" edge.
+func (m *Mutation) ResetVerifiedCard() {
+	m.verified_card = nil
+	m.clearedverified_card = false
 }
 
 // Where appends a list predicates to the Mutation builder.
@@ -458,9 +556,15 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 3)
 	if m.item != nil {
 		edges = append(edges, EdgeItem)
+	}
+	if m.flags != nil {
+		edges = append(edges, EdgeFlags)
+	}
+	if m.verified_card != nil {
+		edges = append(edges, EdgeVerifiedCard)
 	}
 	return edges
 }
@@ -473,27 +577,54 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 		if id := m.item; id != nil {
 			return []ent.Value{*id}
 		}
+	case EdgeFlags:
+		ids := make([]ent.Value, 0, len(m.flags))
+		for id := range m.flags {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeVerifiedCard:
+		if id := m.verified_card; id != nil {
+			return []ent.Value{*id}
+		}
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 3)
+	if m.removedflags != nil {
+		edges = append(edges, EdgeFlags)
+	}
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
 func (m *Mutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case EdgeFlags:
+		ids := make([]ent.Value, 0, len(m.removedflags))
+		for id := range m.removedflags {
+			ids = append(ids, id)
+		}
+		return ids
+	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 3)
 	if m.cleareditem {
 		edges = append(edges, EdgeItem)
+	}
+	if m.clearedflags {
+		edges = append(edges, EdgeFlags)
+	}
+	if m.clearedverified_card {
+		edges = append(edges, EdgeVerifiedCard)
 	}
 	return edges
 }
@@ -504,6 +635,10 @@ func (m *Mutation) EdgeCleared(name string) bool {
 	switch name {
 	case EdgeItem:
 		return m.cleareditem
+	case EdgeFlags:
+		return m.clearedflags
+	case EdgeVerifiedCard:
+		return m.clearedverified_card
 	}
 	return false
 }
@@ -515,6 +650,9 @@ func (m *Mutation) ClearEdge(name string) error {
 	case EdgeItem:
 		m.ClearItem()
 		return nil
+	case EdgeVerifiedCard:
+		m.ClearVerifiedCard()
+		return nil
 	}
 	return fmt.Errorf("unknown StudyCard unique edge %s", name)
 }
@@ -525,6 +663,12 @@ func (m *Mutation) ResetEdge(name string) error {
 	switch name {
 	case EdgeItem:
 		m.ResetItem()
+		return nil
+	case EdgeFlags:
+		m.ResetFlags()
+		return nil
+	case EdgeVerifiedCard:
+		m.ResetVerifiedCard()
 		return nil
 	}
 	return fmt.Errorf("unknown StudyCard edge %s", name)
