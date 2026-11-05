@@ -207,7 +207,7 @@ func (a *API) downloadResume(w http.ResponseWriter, r *http.Request) {
 		resumePDFmutex.Lock()
 		resumePDFcache = pdf
 		resumePDFkey = key
-		_, err := a.ResumePDF.client.Resume.Create().
+		err = a.ResumePDF.client.Resume.Create().
 			SetCacheKey(key).
 			SetPdfData(pdf).
 			OnConflictColumns(resume.FieldCacheKey).
