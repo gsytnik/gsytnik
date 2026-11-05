@@ -97,6 +97,11 @@ func (_u *ResumeUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *ResumeUpdate) check() error {
+	if v, ok := _u.mutation.PdfData(); ok {
+		if err := resume.PdfDataValidator(v); err != nil {
+			return &ValidationError{Name: "pdf_data", err: fmt.Errorf(`ent: validator failed for field "Resume.pdf_data": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.CacheKey(); ok {
 		if err := resume.CacheKeyValidator(v); err != nil {
 			return &ValidationError{Name: "cache_key", err: fmt.Errorf(`ent: validator failed for field "Resume.cache_key": %w`, err)}
@@ -228,6 +233,11 @@ func (_u *ResumeUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *ResumeUpdateOne) check() error {
+	if v, ok := _u.mutation.PdfData(); ok {
+		if err := resume.PdfDataValidator(v); err != nil {
+			return &ValidationError{Name: "pdf_data", err: fmt.Errorf(`ent: validator failed for field "Resume.pdf_data": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.CacheKey(); ok {
 		if err := resume.CacheKeyValidator(v); err != nil {
 			return &ValidationError{Name: "cache_key", err: fmt.Errorf(`ent: validator failed for field "Resume.cache_key": %w`, err)}

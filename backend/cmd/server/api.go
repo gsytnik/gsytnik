@@ -10,6 +10,7 @@ import (
 
 	"github.com/gsytnik/gsytnik/backend/auth"
 	"github.com/gsytnik/gsytnik/backend/ent"
+	"github.com/gsytnik/gsytnik/backend/ent/resume"
 	"github.com/gsytnik/gsytnik/backend/internal/assert"
 )
 
@@ -206,7 +207,12 @@ func (a *API) downloadResume(w http.ResponseWriter, r *http.Request) {
 		resumePDFmutex.Lock()
 		resumePDFcache = pdf
 		resumePDFkey = key
-		_, err := a.ResumePDF.client.Resume.Create().SetCacheKey(key).SetPdfData(pdf).Save(ctx)
+		_, err := a.ResumePDF.client.Resume.Create().
+			SetCacheKey(key).
+			SetPdfData(pdf).
+			OnConflictColumns(resume.FieldCacheKey).
+			UpdateNewValues().
+			Exec(context.WithoutCancel(r.Context()))
 		if err != nil {
 			log.Printf("resume pdf: %v", err)
 		}

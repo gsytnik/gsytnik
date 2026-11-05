@@ -10,7 +10,6 @@ import (
 
 	"github.com/chromedp/chromedp"
 	"github.com/gsytnik/gsytnik/backend/ent"
-	"github.com/gsytnik/gsytnik/backend/ent/resume"
 	"github.com/gsytnik/gsytnik/backend/internal/assert"
 )
 

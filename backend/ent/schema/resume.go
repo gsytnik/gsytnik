@@ -16,7 +16,7 @@ type Resume struct {
 func (Resume) Fields() []ent.Field {
 	return []ent.Field{
 		field.Time("updated_at").Default(time.Now).UpdateDefault(time.Now),
-		field.Bytes("pdf_data").Default([]byte{}),
+		field.Bytes("pdf_data").NotEmpty(),
 		field.String("cache_key").NotEmpty().Unique(),
 	}
 }

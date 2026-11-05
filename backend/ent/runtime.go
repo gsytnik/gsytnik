@@ -106,8 +106,8 @@ func init() {
 	resume.UpdateDefaultUpdatedAt = resumeDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// resumeDescPdfData is the schema descriptor for pdf_data field.
 	resumeDescPdfData := resumeFields[1].Descriptor()
-	// resume.DefaultPdfData holds the default value on creation for the pdf_data field.
-	resume.DefaultPdfData = resumeDescPdfData.Default.([]byte)
+	// resume.PdfDataValidator is a validator for the "pdf_data" field. It is called by the builders before save.
+	resume.PdfDataValidator = resumeDescPdfData.Validators[0].(func([]byte) error)
 	// resumeDescCacheKey is the schema descriptor for cache_key field.
 	resumeDescCacheKey := resumeFields[2].Descriptor()
 	// resume.CacheKeyValidator is a validator for the "cache_key" field. It is called by the builders before save.

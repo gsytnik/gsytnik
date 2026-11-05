@@ -46,8 +46,8 @@ var (
 	DefaultUpdatedAt func() time.Time
 	// UpdateDefaultUpdatedAt holds the default value on update for the "updated_at" field.
 	UpdateDefaultUpdatedAt func() time.Time
-	// DefaultPdfData holds the default value on creation for the "pdf_data" field.
-	DefaultPdfData []byte
+	// PdfDataValidator is a validator for the "pdf_data" field. It is called by the builders before save.
+	PdfDataValidator func([]byte) error
 	// CacheKeyValidator is a validator for the "cache_key" field. It is called by the builders before save.
 	CacheKeyValidator func(string) error
 )

@@ -85,10 +85,6 @@ func (_c *ResumeCreate) defaults() {
 		v := resume.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
-	if _, ok := _c.mutation.PdfData(); !ok {
-		v := resume.DefaultPdfData
-		_c.mutation.SetPdfData(v)
-	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -98,6 +94,11 @@ func (_c *ResumeCreate) check() error {
 	}
 	if _, ok := _c.mutation.PdfData(); !ok {
 		return &ValidationError{Name: "pdf_data", err: errors.New(`ent: missing required field "Resume.pdf_data"`)}
+	}
+	if v, ok := _c.mutation.PdfData(); ok {
+		if err := resume.PdfDataValidator(v); err != nil {
+			return &ValidationError{Name: "pdf_data", err: fmt.Errorf(`ent: validator failed for field "Resume.pdf_data": %w`, err)}
+		}
 	}
 	if _, ok := _c.mutation.CacheKey(); !ok {
 		return &ValidationError{Name: "cache_key", err: errors.New(`ent: missing required field "Resume.cache_key"`)}
