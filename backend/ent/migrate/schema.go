@@ -21,6 +21,80 @@ var (
 		Columns:    AccountsColumns,
 		PrimaryKey: []*schema.Column{AccountsColumns[0]},
 	}
+	// AudioAssetsColumns holds the columns for the "audio_assets" table.
+	AudioAssetsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "object_key", Type: field.TypeString},
+		{Name: "voice", Type: field.TypeString},
+		{Name: "source_text", Type: field.TypeString},
+		{Name: "text_hash", Type: field.TypeString},
+		{Name: "locale", Type: field.TypeString},
+	}
+	// AudioAssetsTable holds the schema information for the "audio_assets" table.
+	AudioAssetsTable = &schema.Table{
+		Name:       "audio_assets",
+		Columns:    AudioAssetsColumns,
+		PrimaryKey: []*schema.Column{AudioAssetsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "audioasset_voice_text_hash",
+				Unique:  true,
+				Columns: []*schema.Column{AudioAssetsColumns[2], AudioAssetsColumns[4]},
+			},
+		},
+	}
+	// CatalogueItemsColumns holds the columns for the "catalogue_items" table.
+	CatalogueItemsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "kind", Type: field.TypeString},
+		{Name: "slug", Type: field.TypeString},
+		{Name: "item_order", Type: field.TypeInt},
+		{Name: "payload", Type: field.TypeJSON, Nullable: true},
+		{Name: "section_items", Type: field.TypeInt},
+	}
+	// CatalogueItemsTable holds the schema information for the "catalogue_items" table.
+	CatalogueItemsTable = &schema.Table{
+		Name:       "catalogue_items",
+		Columns:    CatalogueItemsColumns,
+		PrimaryKey: []*schema.Column{CatalogueItemsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "catalogue_items_sections_items",
+				Columns:    []*schema.Column{CatalogueItemsColumns[5]},
+				RefColumns: []*schema.Column{SectionsColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "catalogueitem_slug_section_items",
+				Unique:  true,
+				Columns: []*schema.Column{CatalogueItemsColumns[2], CatalogueItemsColumns[5]},
+			},
+		},
+	}
+	// SectionsColumns holds the columns for the "sections" table.
+	SectionsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "slug", Type: field.TypeString, Unique: true},
+		{Name: "title", Type: field.TypeString},
+		{Name: "section_order", Type: field.TypeInt},
+		{Name: "section_children", Type: field.TypeInt, Nullable: true},
+	}
+	// SectionsTable holds the schema information for the "sections" table.
+	SectionsTable = &schema.Table{
+		Name:       "sections",
+		Columns:    SectionsColumns,
+		PrimaryKey: []*schema.Column{SectionsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "sections_sections_children",
+				Columns:    []*schema.Column{SectionsColumns[4]},
+				RefColumns: []*schema.Column{SectionsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+		},
+	}
 	// SessionsColumns holds the columns for the "sessions" table.
 	SessionsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -43,13 +117,52 @@ var (
 			},
 		},
 	}
+	// StudyCardsColumns holds the columns for the "study_cards" table.
+	StudyCardsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "direction", Type: field.TypeString},
+		{Name: "front", Type: field.TypeString},
+		{Name: "back", Type: field.TypeString},
+		{Name: "sentence", Type: field.TypeString, Nullable: true},
+		{Name: "gloss", Type: field.TypeString, Nullable: true},
+		{Name: "assist_en", Type: field.TypeString, Nullable: true},
+		{Name: "catalogue_item_cards", Type: field.TypeInt},
+	}
+	// StudyCardsTable holds the schema information for the "study_cards" table.
+	StudyCardsTable = &schema.Table{
+		Name:       "study_cards",
+		Columns:    StudyCardsColumns,
+		PrimaryKey: []*schema.Column{StudyCardsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "study_cards_catalogue_items_cards",
+				Columns:    []*schema.Column{StudyCardsColumns[7]},
+				RefColumns: []*schema.Column{CatalogueItemsColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "studycard_direction_catalogue_item_cards",
+				Unique:  true,
+				Columns: []*schema.Column{StudyCardsColumns[1], StudyCardsColumns[7]},
+			},
+		},
+	}
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
 		AccountsTable,
+		AudioAssetsTable,
+		CatalogueItemsTable,
+		SectionsTable,
 		SessionsTable,
+		StudyCardsTable,
 	}
 )
 
 func init() {
+	CatalogueItemsTable.ForeignKeys[0].RefTable = SectionsTable
+	SectionsTable.ForeignKeys[0].RefTable = SectionsTable
 	SessionsTable.ForeignKeys[0].RefTable = AccountsTable
+	StudyCardsTable.ForeignKeys[0].RefTable = CatalogueItemsTable
 }

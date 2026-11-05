@@ -9,5 +9,17 @@ import (
 // Account is the predicate function for account builders.
 type Account func(*sql.Selector)
 
+// AudioAsset is the predicate function for audioasset builders.
+type AudioAsset func(*sql.Selector)
+
+// CatalogueItem is the predicate function for catalogueitem builders.
+type CatalogueItem func(*sql.Selector)
+
+// Section is the predicate function for section builders.
+type Section func(*sql.Selector)
+
 // Session is the predicate function for session builders.
 type Session func(*sql.Selector)
+
+// StudyCard is the predicate function for studycard builders.
+type StudyCard func(*sql.Selector)

@@ -14,8 +14,16 @@ type Tx struct {
 	config
 	// Account is the client for interacting with the Account builders.
 	Account *AccountClient
+	// AudioAsset is the client for interacting with the AudioAsset builders.
+	AudioAsset *AudioAssetClient
+	// CatalogueItem is the client for interacting with the CatalogueItem builders.
+	CatalogueItem *CatalogueItemClient
+	// Section is the client for interacting with the Section builders.
+	Section *SectionClient
 	// Session is the client for interacting with the Session builders.
 	Session *SessionClient
+	// StudyCard is the client for interacting with the StudyCard builders.
+	StudyCard *StudyCardClient
 
 	// lazily loaded.
 	client     *Client
@@ -148,7 +156,11 @@ func (tx *Tx) Client() *Client {
 
 func (tx *Tx) init() {
 	tx.Account = NewAccountClient(tx.config)
+	tx.AudioAsset = NewAudioAssetClient(tx.config)
+	tx.CatalogueItem = NewCatalogueItemClient(tx.config)
+	tx.Section = NewSectionClient(tx.config)
 	tx.Session = NewSessionClient(tx.config)
+	tx.StudyCard = NewStudyCardClient(tx.config)
 }
 
 // txDriver wraps the given dialect.Tx with a nop dialect.Driver implementation.

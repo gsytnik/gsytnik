@@ -159,29 +159,37 @@ func (a *API) logout(w http.ResponseWriter, r *http.Request) {
 
 func (a *API) downloadResume(w http.ResponseWriter, r *http.Request) {
 	phone := os.Getenv("RESUME_PHONE")
-	if phone == "" {
-		http.Error(w, "Internal server error", http.StatusInternalServerError)
-		return
-	}
-
 	pageURL := os.Getenv("RESUME_PAGE_URL")
-	if pageURL == "" {
+	if phone == "" || pageURL == "" {
 		http.Error(w, "Internal server error", http.StatusInternalServerError)
 		return
 	}
 
-	// Don't cancel Chromium if the browser aborts the fetch mid-render.
-	pdf, err := renderResumePDF(context.WithoutCancel(r.Context()), pageURL, phone)
-	if err != nil {
-		log.Printf("resume pdf: %v", err)
-		http.Error(w, "Internal server error", http.StatusInternalServerError)
-		return
+	key := resumeCacheKey(pageURL, phone)
+
+	resumePDFmutex.Lock()
+	if resumePDFcache == nil || resumePDFkey != key {
+		resumePDFmutex.Unlock()
+		// Don't cancel Chromium if the browser aborts the fetch mid-render.
+		pdf, err := renderResumePDF(context.WithoutCancel(r.Context()), pageURL, phone)
+		if err != nil {
+			log.Printf("resume pdf: %v", err)
+			http.Error(w, "Internal server error", http.StatusInternalServerError)
+			return
+		}
+
+		assert.That(len(pdf) > 0, "renderResumePDF: returned empty PDF")
+		resumePDFmutex.Lock()
+		resumePDFcache = pdf
+		resumePDFkey = key
 	}
 
-	assert.That(len(pdf) > 0, "renderResumePDF: returned empty PDF")
+	out := make([]byte, len(resumePDFcache))
+	copy(out, resumePDFcache)
+	resumePDFmutex.Unlock()
 
 	w.Header().Set("Content-Type", "application/pdf")
 	w.Header().Set("Content-Disposition", `attachment; filename="Gennady_Sytnik_Resume.pdf"`)
 	w.WriteHeader(http.StatusOK)
-	_, _ = w.Write(pdf)
+	_, _ = w.Write(out)
 }

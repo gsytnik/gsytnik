@@ -16,7 +16,11 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/gsytnik/gsytnik/backend/ent/account"
+	"github.com/gsytnik/gsytnik/backend/ent/audioasset"
+	"github.com/gsytnik/gsytnik/backend/ent/catalogueitem"
+	"github.com/gsytnik/gsytnik/backend/ent/section"
 	"github.com/gsytnik/gsytnik/backend/ent/session"
+	"github.com/gsytnik/gsytnik/backend/ent/studycard"
 )
 
 // Client is the client that holds all ent builders.
@@ -26,8 +30,16 @@ type Client struct {
 	Schema *migrate.Schema
 	// Account is the client for interacting with the Account builders.
 	Account *AccountClient
+	// AudioAsset is the client for interacting with the AudioAsset builders.
+	AudioAsset *AudioAssetClient
+	// CatalogueItem is the client for interacting with the CatalogueItem builders.
+	CatalogueItem *CatalogueItemClient
+	// Section is the client for interacting with the Section builders.
+	Section *SectionClient
 	// Session is the client for interacting with the Session builders.
 	Session *SessionClient
+	// StudyCard is the client for interacting with the StudyCard builders.
+	StudyCard *StudyCardClient
 }
 
 // NewClient creates a new client configured with the given options.
@@ -40,7 +52,11 @@ func NewClient(opts ...Option) *Client {
 func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
 	c.Account = NewAccountClient(c.config)
+	c.AudioAsset = NewAudioAssetClient(c.config)
+	c.CatalogueItem = NewCatalogueItemClient(c.config)
+	c.Section = NewSectionClient(c.config)
 	c.Session = NewSessionClient(c.config)
+	c.StudyCard = NewStudyCardClient(c.config)
 }
 
 type (
@@ -131,10 +147,14 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 	cfg := c.config
 	cfg.driver = tx
 	return &Tx{
-		ctx:     ctx,
-		config:  cfg,
-		Account: NewAccountClient(cfg),
-		Session: NewSessionClient(cfg),
+		ctx:           ctx,
+		config:        cfg,
+		Account:       NewAccountClient(cfg),
+		AudioAsset:    NewAudioAssetClient(cfg),
+		CatalogueItem: NewCatalogueItemClient(cfg),
+		Section:       NewSectionClient(cfg),
+		Session:       NewSessionClient(cfg),
+		StudyCard:     NewStudyCardClient(cfg),
 	}, nil
 }
 
@@ -152,10 +172,14 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 	cfg := c.config
 	cfg.driver = &txDriver{tx: tx, drv: c.driver}
 	return &Tx{
-		ctx:     ctx,
-		config:  cfg,
-		Account: NewAccountClient(cfg),
-		Session: NewSessionClient(cfg),
+		ctx:           ctx,
+		config:        cfg,
+		Account:       NewAccountClient(cfg),
+		AudioAsset:    NewAudioAssetClient(cfg),
+		CatalogueItem: NewCatalogueItemClient(cfg),
+		Section:       NewSectionClient(cfg),
+		Session:       NewSessionClient(cfg),
+		StudyCard:     NewStudyCardClient(cfg),
 	}, nil
 }
 
@@ -184,15 +208,21 @@ func (c *Client) Close() error {
 // Use adds the mutation hooks to all the entity clients.
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
-	c.Account.Use(hooks...)
-	c.Session.Use(hooks...)
+	for _, n := range []interface{ Use(...Hook) }{
+		c.Account, c.AudioAsset, c.CatalogueItem, c.Section, c.Session, c.StudyCard,
+	} {
+		n.Use(hooks...)
+	}
 }
 
 // Intercept adds the query interceptors to all the entity clients.
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
-	c.Account.Intercept(interceptors...)
-	c.Session.Intercept(interceptors...)
+	for _, n := range []interface{ Intercept(...Interceptor) }{
+		c.Account, c.AudioAsset, c.CatalogueItem, c.Section, c.Session, c.StudyCard,
+	} {
+		n.Intercept(interceptors...)
+	}
 }
 
 // Mutate implements the ent.Mutator interface.
@@ -200,8 +230,16 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 	switch m := m.(type) {
 	case *AccountMutation:
 		return c.Account.mutate(ctx, m)
+	case *AudioAssetMutation:
+		return c.AudioAsset.mutate(ctx, m)
+	case *CatalogueItemMutation:
+		return c.CatalogueItem.mutate(ctx, m)
+	case *SectionMutation:
+		return c.Section.mutate(ctx, m)
 	case *SessionMutation:
 		return c.Session.mutate(ctx, m)
+	case *StudyCardMutation:
+		return c.StudyCard.mutate(ctx, m)
 	default:
 		return nil, fmt.Errorf("ent: unknown mutation type %T", m)
 	}
@@ -356,6 +394,485 @@ func (c *AccountClient) mutate(ctx context.Context, m *AccountMutation) (Value, 
 	}
 }
 
+// AudioAssetClient is a client for the AudioAsset schema.
+type AudioAssetClient struct {
+	config
+}
+
+// NewAudioAssetClient returns a client for the AudioAsset from the given config.
+func NewAudioAssetClient(c config) *AudioAssetClient {
+	return &AudioAssetClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `audioasset.Hooks(f(g(h())))`.
+func (c *AudioAssetClient) Use(hooks ...Hook) {
+	c.hooks.AudioAsset = append(c.hooks.AudioAsset, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `audioasset.Intercept(f(g(h())))`.
+func (c *AudioAssetClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AudioAsset = append(c.inters.AudioAsset, interceptors...)
+}
+
+// Create returns a builder for creating a AudioAsset entity.
+func (c *AudioAssetClient) Create() *AudioAssetCreate {
+	mutation := newAudioAssetMutation(c.config, OpCreate)
+	return &AudioAssetCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of AudioAsset entities.
+func (c *AudioAssetClient) CreateBulk(builders ...*AudioAssetCreate) *AudioAssetCreateBulk {
+	return &AudioAssetCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AudioAssetClient) MapCreateBulk(slice any, setFunc func(*AudioAssetCreate, int)) *AudioAssetCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AudioAssetCreateBulk{err: fmt.Errorf("calling to AudioAssetClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AudioAssetCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AudioAssetCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for AudioAsset.
+func (c *AudioAssetClient) Update() *AudioAssetUpdate {
+	mutation := newAudioAssetMutation(c.config, OpUpdate)
+	return &AudioAssetUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AudioAssetClient) UpdateOne(_m *AudioAsset) *AudioAssetUpdateOne {
+	mutation := newAudioAssetMutation(c.config, OpUpdateOne, withAudioAsset(_m))
+	return &AudioAssetUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AudioAssetClient) UpdateOneID(id int) *AudioAssetUpdateOne {
+	mutation := newAudioAssetMutation(c.config, OpUpdateOne, withAudioAssetID(id))
+	return &AudioAssetUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for AudioAsset.
+func (c *AudioAssetClient) Delete() *AudioAssetDelete {
+	mutation := newAudioAssetMutation(c.config, OpDelete)
+	return &AudioAssetDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AudioAssetClient) DeleteOne(_m *AudioAsset) *AudioAssetDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AudioAssetClient) DeleteOneID(id int) *AudioAssetDeleteOne {
+	builder := c.Delete().Where(audioasset.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &AudioAssetDeleteOne{builder}
+}
+
+// Query returns a query builder for AudioAsset.
+func (c *AudioAssetClient) Query() *AudioAssetQuery {
+	return &AudioAssetQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAudioAsset},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a AudioAsset entity by its id.
+func (c *AudioAssetClient) Get(ctx context.Context, id int) (*AudioAsset, error) {
+	return c.Query().Where(audioasset.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AudioAssetClient) GetX(ctx context.Context, id int) *AudioAsset {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *AudioAssetClient) Hooks() []Hook {
+	return c.hooks.AudioAsset
+}
+
+// Interceptors returns the client interceptors.
+func (c *AudioAssetClient) Interceptors() []Interceptor {
+	return c.inters.AudioAsset
+}
+
+func (c *AudioAssetClient) mutate(ctx context.Context, m *AudioAssetMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AudioAssetCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AudioAssetUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AudioAssetUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AudioAssetDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown AudioAsset mutation op: %q", m.Op())
+	}
+}
+
+// CatalogueItemClient is a client for the CatalogueItem schema.
+type CatalogueItemClient struct {
+	config
+}
+
+// NewCatalogueItemClient returns a client for the CatalogueItem from the given config.
+func NewCatalogueItemClient(c config) *CatalogueItemClient {
+	return &CatalogueItemClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `catalogueitem.Hooks(f(g(h())))`.
+func (c *CatalogueItemClient) Use(hooks ...Hook) {
+	c.hooks.CatalogueItem = append(c.hooks.CatalogueItem, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `catalogueitem.Intercept(f(g(h())))`.
+func (c *CatalogueItemClient) Intercept(interceptors ...Interceptor) {
+	c.inters.CatalogueItem = append(c.inters.CatalogueItem, interceptors...)
+}
+
+// Create returns a builder for creating a CatalogueItem entity.
+func (c *CatalogueItemClient) Create() *CatalogueItemCreate {
+	mutation := newCatalogueItemMutation(c.config, OpCreate)
+	return &CatalogueItemCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of CatalogueItem entities.
+func (c *CatalogueItemClient) CreateBulk(builders ...*CatalogueItemCreate) *CatalogueItemCreateBulk {
+	return &CatalogueItemCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *CatalogueItemClient) MapCreateBulk(slice any, setFunc func(*CatalogueItemCreate, int)) *CatalogueItemCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &CatalogueItemCreateBulk{err: fmt.Errorf("calling to CatalogueItemClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*CatalogueItemCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &CatalogueItemCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for CatalogueItem.
+func (c *CatalogueItemClient) Update() *CatalogueItemUpdate {
+	mutation := newCatalogueItemMutation(c.config, OpUpdate)
+	return &CatalogueItemUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *CatalogueItemClient) UpdateOne(_m *CatalogueItem) *CatalogueItemUpdateOne {
+	mutation := newCatalogueItemMutation(c.config, OpUpdateOne, withCatalogueItem(_m))
+	return &CatalogueItemUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *CatalogueItemClient) UpdateOneID(id int) *CatalogueItemUpdateOne {
+	mutation := newCatalogueItemMutation(c.config, OpUpdateOne, withCatalogueItemID(id))
+	return &CatalogueItemUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for CatalogueItem.
+func (c *CatalogueItemClient) Delete() *CatalogueItemDelete {
+	mutation := newCatalogueItemMutation(c.config, OpDelete)
+	return &CatalogueItemDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *CatalogueItemClient) DeleteOne(_m *CatalogueItem) *CatalogueItemDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *CatalogueItemClient) DeleteOneID(id int) *CatalogueItemDeleteOne {
+	builder := c.Delete().Where(catalogueitem.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &CatalogueItemDeleteOne{builder}
+}
+
+// Query returns a query builder for CatalogueItem.
+func (c *CatalogueItemClient) Query() *CatalogueItemQuery {
+	return &CatalogueItemQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeCatalogueItem},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a CatalogueItem entity by its id.
+func (c *CatalogueItemClient) Get(ctx context.Context, id int) (*CatalogueItem, error) {
+	return c.Query().Where(catalogueitem.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *CatalogueItemClient) GetX(ctx context.Context, id int) *CatalogueItem {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QuerySection queries the section edge of a CatalogueItem.
+func (c *CatalogueItemClient) QuerySection(_m *CatalogueItem) *SectionQuery {
+	query := (&SectionClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(catalogueitem.Table, catalogueitem.FieldID, id),
+			sqlgraph.To(section.Table, section.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, catalogueitem.SectionTable, catalogueitem.SectionColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryCards queries the cards edge of a CatalogueItem.
+func (c *CatalogueItemClient) QueryCards(_m *CatalogueItem) *StudyCardQuery {
+	query := (&StudyCardClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(catalogueitem.Table, catalogueitem.FieldID, id),
+			sqlgraph.To(studycard.Table, studycard.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, catalogueitem.CardsTable, catalogueitem.CardsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *CatalogueItemClient) Hooks() []Hook {
+	return c.hooks.CatalogueItem
+}
+
+// Interceptors returns the client interceptors.
+func (c *CatalogueItemClient) Interceptors() []Interceptor {
+	return c.inters.CatalogueItem
+}
+
+func (c *CatalogueItemClient) mutate(ctx context.Context, m *CatalogueItemMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&CatalogueItemCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&CatalogueItemUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&CatalogueItemUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&CatalogueItemDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown CatalogueItem mutation op: %q", m.Op())
+	}
+}
+
+// SectionClient is a client for the Section schema.
+type SectionClient struct {
+	config
+}
+
+// NewSectionClient returns a client for the Section from the given config.
+func NewSectionClient(c config) *SectionClient {
+	return &SectionClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `section.Hooks(f(g(h())))`.
+func (c *SectionClient) Use(hooks ...Hook) {
+	c.hooks.Section = append(c.hooks.Section, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `section.Intercept(f(g(h())))`.
+func (c *SectionClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Section = append(c.inters.Section, interceptors...)
+}
+
+// Create returns a builder for creating a Section entity.
+func (c *SectionClient) Create() *SectionCreate {
+	mutation := newSectionMutation(c.config, OpCreate)
+	return &SectionCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of Section entities.
+func (c *SectionClient) CreateBulk(builders ...*SectionCreate) *SectionCreateBulk {
+	return &SectionCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *SectionClient) MapCreateBulk(slice any, setFunc func(*SectionCreate, int)) *SectionCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &SectionCreateBulk{err: fmt.Errorf("calling to SectionClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*SectionCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &SectionCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for Section.
+func (c *SectionClient) Update() *SectionUpdate {
+	mutation := newSectionMutation(c.config, OpUpdate)
+	return &SectionUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *SectionClient) UpdateOne(_m *Section) *SectionUpdateOne {
+	mutation := newSectionMutation(c.config, OpUpdateOne, withSection(_m))
+	return &SectionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *SectionClient) UpdateOneID(id int) *SectionUpdateOne {
+	mutation := newSectionMutation(c.config, OpUpdateOne, withSectionID(id))
+	return &SectionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for Section.
+func (c *SectionClient) Delete() *SectionDelete {
+	mutation := newSectionMutation(c.config, OpDelete)
+	return &SectionDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *SectionClient) DeleteOne(_m *Section) *SectionDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *SectionClient) DeleteOneID(id int) *SectionDeleteOne {
+	builder := c.Delete().Where(section.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &SectionDeleteOne{builder}
+}
+
+// Query returns a query builder for Section.
+func (c *SectionClient) Query() *SectionQuery {
+	return &SectionQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeSection},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a Section entity by its id.
+func (c *SectionClient) Get(ctx context.Context, id int) (*Section, error) {
+	return c.Query().Where(section.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *SectionClient) GetX(ctx context.Context, id int) *Section {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryChildren queries the children edge of a Section.
+func (c *SectionClient) QueryChildren(_m *Section) *SectionQuery {
+	query := (&SectionClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(section.Table, section.FieldID, id),
+			sqlgraph.To(section.Table, section.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, section.ChildrenTable, section.ChildrenColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryParent queries the parent edge of a Section.
+func (c *SectionClient) QueryParent(_m *Section) *SectionQuery {
+	query := (&SectionClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(section.Table, section.FieldID, id),
+			sqlgraph.To(section.Table, section.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, section.ParentTable, section.ParentColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryItems queries the items edge of a Section.
+func (c *SectionClient) QueryItems(_m *Section) *CatalogueItemQuery {
+	query := (&CatalogueItemClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(section.Table, section.FieldID, id),
+			sqlgraph.To(catalogueitem.Table, catalogueitem.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, section.ItemsTable, section.ItemsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *SectionClient) Hooks() []Hook {
+	return c.hooks.Section
+}
+
+// Interceptors returns the client interceptors.
+func (c *SectionClient) Interceptors() []Interceptor {
+	return c.inters.Section
+}
+
+func (c *SectionClient) mutate(ctx context.Context, m *SectionMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&SectionCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&SectionUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&SectionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&SectionDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown Section mutation op: %q", m.Op())
+	}
+}
+
 // SessionClient is a client for the Session schema.
 type SessionClient struct {
 	config
@@ -505,12 +1022,162 @@ func (c *SessionClient) mutate(ctx context.Context, m *SessionMutation) (Value, 
 	}
 }
 
+// StudyCardClient is a client for the StudyCard schema.
+type StudyCardClient struct {
+	config
+}
+
+// NewStudyCardClient returns a client for the StudyCard from the given config.
+func NewStudyCardClient(c config) *StudyCardClient {
+	return &StudyCardClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `studycard.Hooks(f(g(h())))`.
+func (c *StudyCardClient) Use(hooks ...Hook) {
+	c.hooks.StudyCard = append(c.hooks.StudyCard, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `studycard.Intercept(f(g(h())))`.
+func (c *StudyCardClient) Intercept(interceptors ...Interceptor) {
+	c.inters.StudyCard = append(c.inters.StudyCard, interceptors...)
+}
+
+// Create returns a builder for creating a StudyCard entity.
+func (c *StudyCardClient) Create() *StudyCardCreate {
+	mutation := newStudyCardMutation(c.config, OpCreate)
+	return &StudyCardCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of StudyCard entities.
+func (c *StudyCardClient) CreateBulk(builders ...*StudyCardCreate) *StudyCardCreateBulk {
+	return &StudyCardCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *StudyCardClient) MapCreateBulk(slice any, setFunc func(*StudyCardCreate, int)) *StudyCardCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &StudyCardCreateBulk{err: fmt.Errorf("calling to StudyCardClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*StudyCardCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &StudyCardCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for StudyCard.
+func (c *StudyCardClient) Update() *StudyCardUpdate {
+	mutation := newStudyCardMutation(c.config, OpUpdate)
+	return &StudyCardUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *StudyCardClient) UpdateOne(_m *StudyCard) *StudyCardUpdateOne {
+	mutation := newStudyCardMutation(c.config, OpUpdateOne, withStudyCard(_m))
+	return &StudyCardUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *StudyCardClient) UpdateOneID(id int) *StudyCardUpdateOne {
+	mutation := newStudyCardMutation(c.config, OpUpdateOne, withStudyCardID(id))
+	return &StudyCardUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for StudyCard.
+func (c *StudyCardClient) Delete() *StudyCardDelete {
+	mutation := newStudyCardMutation(c.config, OpDelete)
+	return &StudyCardDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *StudyCardClient) DeleteOne(_m *StudyCard) *StudyCardDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *StudyCardClient) DeleteOneID(id int) *StudyCardDeleteOne {
+	builder := c.Delete().Where(studycard.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &StudyCardDeleteOne{builder}
+}
+
+// Query returns a query builder for StudyCard.
+func (c *StudyCardClient) Query() *StudyCardQuery {
+	return &StudyCardQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeStudyCard},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a StudyCard entity by its id.
+func (c *StudyCardClient) Get(ctx context.Context, id int) (*StudyCard, error) {
+	return c.Query().Where(studycard.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *StudyCardClient) GetX(ctx context.Context, id int) *StudyCard {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryItem queries the item edge of a StudyCard.
+func (c *StudyCardClient) QueryItem(_m *StudyCard) *CatalogueItemQuery {
+	query := (&CatalogueItemClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(studycard.Table, studycard.FieldID, id),
+			sqlgraph.To(catalogueitem.Table, catalogueitem.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, studycard.ItemTable, studycard.ItemColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *StudyCardClient) Hooks() []Hook {
+	return c.hooks.StudyCard
+}
+
+// Interceptors returns the client interceptors.
+func (c *StudyCardClient) Interceptors() []Interceptor {
+	return c.inters.StudyCard
+}
+
+func (c *StudyCardClient) mutate(ctx context.Context, m *StudyCardMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&StudyCardCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&StudyCardUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&StudyCardUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&StudyCardDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown StudyCard mutation op: %q", m.Op())
+	}
+}
+
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		Account, Session []ent.Hook
+		Account, AudioAsset, CatalogueItem, Section, Session, StudyCard []ent.Hook
 	}
 	inters struct {
-		Account, Session []ent.Interceptor
+		Account, AudioAsset, CatalogueItem, Section, Session,
+		StudyCard []ent.Interceptor
 	}
 )

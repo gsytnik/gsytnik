@@ -6,8 +6,12 @@ import (
 	"time"
 
 	"github.com/gsytnik/gsytnik/backend/ent/account"
+	"github.com/gsytnik/gsytnik/backend/ent/audioasset"
+	"github.com/gsytnik/gsytnik/backend/ent/catalogueitem"
 	"github.com/gsytnik/gsytnik/backend/ent/schema"
+	"github.com/gsytnik/gsytnik/backend/ent/section"
 	"github.com/gsytnik/gsytnik/backend/ent/session"
+	"github.com/gsytnik/gsytnik/backend/ent/studycard"
 )
 
 // The init function reads all schema descriptors with runtime code
@@ -42,6 +46,48 @@ func init() {
 	accountDescRecoveryCodeHash := accountFields[2].Descriptor()
 	// account.RecoveryCodeHashValidator is a validator for the "recovery_code_hash" field. It is called by the builders before save.
 	account.RecoveryCodeHashValidator = accountDescRecoveryCodeHash.Validators[0].(func(string) error)
+	audioassetFields := schema.AudioAsset{}.Fields()
+	_ = audioassetFields
+	// audioassetDescObjectKey is the schema descriptor for object_key field.
+	audioassetDescObjectKey := audioassetFields[0].Descriptor()
+	// audioasset.ObjectKeyValidator is a validator for the "object_key" field. It is called by the builders before save.
+	audioasset.ObjectKeyValidator = audioassetDescObjectKey.Validators[0].(func(string) error)
+	// audioassetDescVoice is the schema descriptor for voice field.
+	audioassetDescVoice := audioassetFields[1].Descriptor()
+	// audioasset.VoiceValidator is a validator for the "voice" field. It is called by the builders before save.
+	audioasset.VoiceValidator = audioassetDescVoice.Validators[0].(func(string) error)
+	// audioassetDescSourceText is the schema descriptor for source_text field.
+	audioassetDescSourceText := audioassetFields[2].Descriptor()
+	// audioasset.SourceTextValidator is a validator for the "source_text" field. It is called by the builders before save.
+	audioasset.SourceTextValidator = audioassetDescSourceText.Validators[0].(func(string) error)
+	// audioassetDescTextHash is the schema descriptor for text_hash field.
+	audioassetDescTextHash := audioassetFields[3].Descriptor()
+	// audioasset.TextHashValidator is a validator for the "text_hash" field. It is called by the builders before save.
+	audioasset.TextHashValidator = audioassetDescTextHash.Validators[0].(func(string) error)
+	// audioassetDescLocale is the schema descriptor for locale field.
+	audioassetDescLocale := audioassetFields[4].Descriptor()
+	// audioasset.LocaleValidator is a validator for the "locale" field. It is called by the builders before save.
+	audioasset.LocaleValidator = audioassetDescLocale.Validators[0].(func(string) error)
+	catalogueitemFields := schema.CatalogueItem{}.Fields()
+	_ = catalogueitemFields
+	// catalogueitemDescKind is the schema descriptor for kind field.
+	catalogueitemDescKind := catalogueitemFields[0].Descriptor()
+	// catalogueitem.KindValidator is a validator for the "kind" field. It is called by the builders before save.
+	catalogueitem.KindValidator = catalogueitemDescKind.Validators[0].(func(string) error)
+	// catalogueitemDescSlug is the schema descriptor for slug field.
+	catalogueitemDescSlug := catalogueitemFields[1].Descriptor()
+	// catalogueitem.SlugValidator is a validator for the "slug" field. It is called by the builders before save.
+	catalogueitem.SlugValidator = catalogueitemDescSlug.Validators[0].(func(string) error)
+	sectionFields := schema.Section{}.Fields()
+	_ = sectionFields
+	// sectionDescSlug is the schema descriptor for slug field.
+	sectionDescSlug := sectionFields[0].Descriptor()
+	// section.SlugValidator is a validator for the "slug" field. It is called by the builders before save.
+	section.SlugValidator = sectionDescSlug.Validators[0].(func(string) error)
+	// sectionDescTitle is the schema descriptor for title field.
+	sectionDescTitle := sectionFields[1].Descriptor()
+	// section.TitleValidator is a validator for the "title" field. It is called by the builders before save.
+	section.TitleValidator = sectionDescTitle.Validators[0].(func(string) error)
 	sessionFields := schema.Session{}.Fields()
 	_ = sessionFields
 	// sessionDescTokenHash is the schema descriptor for token_hash field.
@@ -52,4 +98,18 @@ func init() {
 	sessionDescCreatedAt := sessionFields[2].Descriptor()
 	// session.DefaultCreatedAt holds the default value on creation for the created_at field.
 	session.DefaultCreatedAt = sessionDescCreatedAt.Default.(func() time.Time)
+	studycardFields := schema.StudyCard{}.Fields()
+	_ = studycardFields
+	// studycardDescDirection is the schema descriptor for direction field.
+	studycardDescDirection := studycardFields[0].Descriptor()
+	// studycard.DirectionValidator is a validator for the "direction" field. It is called by the builders before save.
+	studycard.DirectionValidator = studycardDescDirection.Validators[0].(func(string) error)
+	// studycardDescFront is the schema descriptor for front field.
+	studycardDescFront := studycardFields[1].Descriptor()
+	// studycard.FrontValidator is a validator for the "front" field. It is called by the builders before save.
+	studycard.FrontValidator = studycardDescFront.Validators[0].(func(string) error)
+	// studycardDescBack is the schema descriptor for back field.
+	studycardDescBack := studycardFields[2].Descriptor()
+	// studycard.BackValidator is a validator for the "back" field. It is called by the builders before save.
+	studycard.BackValidator = studycardDescBack.Validators[0].(func(string) error)
 }

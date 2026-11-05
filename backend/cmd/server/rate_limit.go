@@ -4,30 +4,30 @@ import (
 	"net"
 	"net/http"
 	"strings"
-	"time"
 	"sync"
+	"time"
 
 	"github.com/gsytnik/gsytnik/backend/internal/assert"
 )
 
 const (
-	ipAuthLimitPerMinute = 20
-	concurrentUsers = 100
+	ipAuthLimitPerMinute     = 20
+	concurrentUsers          = 100
 	serverAuthLimitPerMinute = ipAuthLimitPerMinute * concurrentUsers
 
-	rateLimitIP = 0
+	rateLimitIP     = 0
 	rateLimitServer = -1
-	rateLimitOk = 1
+	rateLimitOk     = 1
 )
 
 var authIPLimiter = newIPLimiter(ipAuthLimitPerMinute, serverAuthLimitPerMinute, time.Minute)
 
 type ipLimiter struct {
-	mu sync.Mutex
-	limit int
+	mu          sync.Mutex
+	limit       int
 	globalLimit int
-	window time.Duration
-	hits map[string][]time.Time
+	window      time.Duration
+	hits        map[string][]time.Time
 }
 
 func newIPLimiter(limit int, globalLimit int, window time.Duration) *ipLimiter {
@@ -36,10 +36,10 @@ func newIPLimiter(limit int, globalLimit int, window time.Duration) *ipLimiter {
 	assert.That(window > 0, "rateLimiter: window must be positive")
 
 	return &ipLimiter{
-		limit: limit,
+		limit:       limit,
 		globalLimit: globalLimit,
-		window: window,
-		hits: make(map[string][]time.Time),
+		window:      window,
+		hits:        make(map[string][]time.Time),
 	}
 }
 
