@@ -3,20 +3,23 @@ package rulearn
 import (
 	"bytes"
 	"testing"
+	"time"
+
+	fsrs "github.com/open-spaced-repetition/go-fsrs/v4"
 )
 
 func TestEncodeDecodeProgressRoundTrip(t *testing.T) {
 	in := &Progress{
-		card_id:         42,
-		due:             1_700_000_000,
-		difficulty:      5.5,
-		scheduled_days:  12,
-		reps:            3,
-		lapses:          1,
-		state:           2,
-		remaining_steps: 0,
-		last_reviewed:   1_699_000_000,
-		stability:       2.25,
+		CardID:         42,
+		Due:            1_700_000_000,
+		Difficulty:     5.5,
+		ScheduledDays:  12,
+		Reps:           3,
+		Lapses:         1,
+		State:          2,
+		RemainingSteps: 0,
+		LastReview:     1_699_000_000,
+		Stability:      2.25,
 	}
 
 	blob := encodeProgress(in)
@@ -52,41 +55,41 @@ func TestDecodeProgressRejectsBadLength(t *testing.T) {
 }
 
 func TestEncodeProgressClampsScheduledDays(t *testing.T) {
-	in := &Progress{scheduled_days: 10000}
+	in := &Progress{ScheduledDays: 10000}
 	out, err := decodeProgress(encodeProgress(in))
 	if err != nil {
 		t.Fatalf("decodeProgress() error = %v", err)
 	}
-	if out.scheduled_days != 9999 {
-		t.Fatalf("scheduled_days = %d, want 9999", out.scheduled_days)
+	if out.ScheduledDays != 9999 {
+		t.Fatalf("ScheduledDays = %d, want 9999", out.ScheduledDays)
 	}
 }
 
 func TestEncodeDecodeUserProgressRoundTrip(t *testing.T) {
 	in := []*Progress{
 		{
-			card_id:         1,
-			due:             1_700_000_000,
-			difficulty:      1.5,
-			scheduled_days:  1,
-			reps:            0,
-			lapses:          0,
-			state:           0,
-			remaining_steps: 0,
-			last_reviewed:   0,
-			stability:       0,
+			CardID:         1,
+			Due:            1_700_000_000,
+			Difficulty:     1.5,
+			ScheduledDays:  1,
+			Reps:           0,
+			Lapses:         0,
+			State:          0,
+			RemainingSteps: 0,
+			LastReview:     0,
+			Stability:      0,
 		},
 		{
-			card_id:         99,
-			due:             1_800_000_000,
-			difficulty:      7.25,
-			scheduled_days:  30,
-			reps:            10,
-			lapses:          2,
-			state:           3,
-			remaining_steps: 1,
-			last_reviewed:   1_750_000_000,
-			stability:       4.5,
+			CardID:         99,
+			Due:            1_800_000_000,
+			Difficulty:     7.25,
+			ScheduledDays:  30,
+			Reps:           10,
+			Lapses:         2,
+			State:          3,
+			RemainingSteps: 1,
+			LastReview:     1_750_000_000,
+			Stability:      4.5,
 		},
 	}
 
@@ -129,5 +132,40 @@ func TestDecodeUserProgressRejectsBadLength(t *testing.T) {
 	}
 	if _, err := decodeUserProgress(make([]byte, progressRecordSize+1)); err == nil {
 		t.Fatal("decodeUserProgress(record+1) expected error")
+	}
+}
+
+func TestProgressFsrsRoundTrip(t *testing.T) {
+	in := &Progress{
+		CardID:         7,
+		Due:            1_700_000_000,
+		Difficulty:     5.5,
+		ScheduledDays:  12,
+		Reps:           3,
+		Lapses:         1,
+		State:          uint8(fsrs.Review),
+		RemainingSteps: 0,
+		LastReview:     1_699_000_000,
+		Stability:      2.25,
+	}
+
+	card := progressToFsrs(in)
+	if card.State != fsrs.Review {
+		t.Fatalf("State = %v, want Review", card.State)
+	}
+	if !card.Due.Equal(time.Unix(in.Due, 0).UTC()) {
+		t.Fatalf("Due = %v, want %v", card.Due, time.Unix(in.Due, 0).UTC())
+	}
+
+	out := progressFromFsrs(in.CardID, card)
+	if *out != *in {
+		t.Fatalf("fsrs round-trip mismatch:\n got %#v\nwant %#v", out, in)
+	}
+}
+
+func TestProgressToFsrsZeroLastReview(t *testing.T) {
+	card := progressToFsrs(&Progress{Due: 1_700_000_000, LastReview: 0})
+	if !card.LastReview.IsZero() {
+		t.Fatalf("LastReview = %v, want zero time", card.LastReview)
 	}
 }
