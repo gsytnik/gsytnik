@@ -5,6 +5,7 @@ import (
 	"errors"
 	"math"
 	"time"
+	"sync"
 
 	"github.com/gsytnik/gsytnik/backend/ent"
 	"github.com/gsytnik/gsytnik/backend/internal/assert"
@@ -17,9 +18,23 @@ type ProgressStore struct {
 	client *ent.Client
 }
 
+
 func NewProgressStore(client *ent.Client) *ProgressStore {
 	return &ProgressStore{client: client}
 }
+
+type progressCacheEntry struct {
+	blob []byte
+	rowVersion int
+	expiresAt time.Time
+}
+
+var progressCache = struct {
+	mu sync.Mutex
+	m map[int]progressCacheEntry
+}{m: make(map[int]progressCacheEntry)}
+
+const progressCacheTTL = 15 * time.Minute
 
 type Progress struct {
 	CardID         uint32

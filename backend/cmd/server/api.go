@@ -73,7 +73,7 @@ func (a *API) login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	username, err := a.Auth.Login(loginRequest.Username, loginRequest.Password)
+	accountID, err := a.Auth.Login(loginRequest.Username, loginRequest.Password)
 	if err != nil {
 		switch {
 		case errors.Is(err, auth.ErrInvalidCredentials):
@@ -89,7 +89,7 @@ func (a *API) login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	token, err := a.Sessions.Create(username, auth.DefaultSessionTTL)
+	token, err := a.Sessions.Create(accountID, auth.DefaultSessionTTL)
 	if err != nil {
 		http.Error(w, "Failed to create session", http.StatusInternalServerError)
 		return
@@ -107,7 +107,7 @@ func (a *API) me(w http.ResponseWriter, r *http.Request) {
 	}
 
 	token := cookie.Value
-	username, err := a.Sessions.Restore(token)
+	_, username, err := a.Sessions.Restore(token)
 	if err != nil {
 		switch {
 		case errors.Is(err, auth.ErrSessionNotFound):

@@ -63,6 +63,25 @@ func (s *EntAccountStore) GetByUsername(username string) (Account, error) {
 	}
 
 	return Account{
+		ID:               row.ID,
+		Username:         row.Username,
+		PasswordHash:     row.PasswordHash,
+		RecoveryCodeHash: row.RecoveryCodeHash,
+	}, nil
+}
+
+func (s *EntAccountStore) GetByID(id int) (Account, error) {
+	ctx := context.Background()
+	row, err := s.client.Account.Query().Where(account.IDEQ(id)).Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return Account{}, ErrNotFound
+		}
+		return Account{}, err
+	}
+
+	return Account{
+		ID:               row.ID,
 		Username:         row.Username,
 		PasswordHash:     row.PasswordHash,
 		RecoveryCodeHash: row.RecoveryCodeHash,
