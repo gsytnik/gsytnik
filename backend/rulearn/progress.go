@@ -6,23 +6,24 @@ import (
 	"math"
 	"time"
 	"sync"
+	"context"
 
 	"github.com/gsytnik/gsytnik/backend/ent"
+	"github.com/gsytnik/gsytnik/backend/ent/account"
+	"github.com/gsytnik/gsytnik/backend/ent/userprogress"
 	"github.com/gsytnik/gsytnik/backend/internal/assert"
 	fsrs "github.com/open-spaced-repetition/go-fsrs/v4"
 )
-
-const progressRecordSize = 37
 
 type ProgressStore struct {
 	client *ent.Client
 }
 
-
 func NewProgressStore(client *ent.Client) *ProgressStore {
 	return &ProgressStore{client: client}
 }
 
+// entry.expiresAt = time.Now().Add(progressCacheTTL)
 type progressCacheEntry struct {
 	blob []byte
 	rowVersion int
@@ -34,7 +35,16 @@ var progressCache = struct {
 	m map[int]progressCacheEntry
 }{m: make(map[int]progressCacheEntry)}
 
+var accountGrade = struct {
+	mu sync.Mutex
+	m map[int]*sync.Mutex
+}{m: make(map[int]*sync.Mutex)}
+
+var scheduler = fsrs.NewFSRS(fsrs.DefaultParam())
+
 const progressCacheTTL = 15 * time.Minute
+const progressBlobSize = 37
+const progressCodecVersion = 1
 
 type Progress struct {
 	CardID         uint32
@@ -58,22 +68,187 @@ var offset = struct {
 	LastReview: 24, Stability: 32,
 }
 
+func (p *ProgressStore) UpdateProgress(accountID int, cardID uint32, rating fsrs.Rating) error {
+	lock := lockAccountGrade(accountID)
+	defer lock.Unlock()
+
+	progressCache.mu.Lock()
+	entry, ok := progressCache.m[accountID]
+	assert.That(ok, "UpdateProgress: progress cache entry not found")
+	entry.blob = append([]byte(nil), entry.blob...)
+	progressCache.mu.Unlock()
+
+	now := time.Now()
+	idx := getCardIdx(entry.blob, cardID)
+	currentFsrs := fsrs.NewCard(now)
+	if idx >= 0 {
+		start := idx * progressBlobSize
+		decoded, err := decodeProgress(entry.blob[start : start+progressBlobSize])
+		if err != nil {
+			return err
+		}
+		currentFsrs = progressToFsrs(decoded)
+	}
+	info, err := scheduler.Next(currentFsrs, now, rating)
+	if err != nil {
+		return err
+	}
+
+	cardBlob := encodeProgress(progressFromFsrs(cardID, info.Card))
+	entry.blob = applyCard(entry.blob, cardID, cardBlob, idx)
+
+	saved, err := p.upsertProgress(accountID, entry, cardID, cardBlob)
+	if err != nil {
+		return err
+	}
+
+	progressCache.mu.Lock()
+	saved.expiresAt = time.Now().Add(progressCacheTTL)
+	progressCache.m[accountID] = saved
+	progressCache.mu.Unlock()
+	return nil
+}
+
+func lockAccountGrade(accountID int) *sync.Mutex {
+	accountGrade.mu.Lock()
+	lock, ok := accountGrade.m[accountID]
+	if !ok {
+		lock = &sync.Mutex{}
+		accountGrade.m[accountID] = lock
+	}
+	accountGrade.mu.Unlock()
+	lock.Lock()
+	return lock
+}
+
+func (p *ProgressStore) getOrCreate(accountID int) (progressCacheEntry, error) {
+
+	progressCache.mu.Lock()
+	if progress, ok := progressCache.m[accountID]; ok {
+		if time.Now().Before(progress.expiresAt) {
+			progress.expiresAt = time.Now().Add(progressCacheTTL)
+			progressCache.m[accountID] = progress
+			progressCache.mu.Unlock()
+			return progress, nil
+		}
+		delete(progressCache.m, accountID)
+	}
+	progressCache.mu.Unlock()
+
+	ctx := context.Background()
+	row, err := p.client.UserProgress.Query().
+		Where(userprogress.HasAccountWith(account.IDEQ(accountID))).
+		Only(ctx)
+	if ent.IsNotFound(err) {
+		row, err = p.client.UserProgress.Create().SetAccountID(accountID).Save(ctx)
+		if ent.IsConstraintError(err) {
+			row, err = p.client.UserProgress.Query().
+				Where(userprogress.HasAccountWith(account.IDEQ(accountID))).
+				Only(ctx)
+			if err != nil {
+				return progressCacheEntry{}, err
+			}
+		} else if err != nil {
+			return progressCacheEntry{}, err
+		}
+	}
+	
+	if err != nil {
+		return progressCacheEntry{}, err
+	}
+    
+	if row.CodecVersion != progressCodecVersion {
+		return progressCacheEntry{}, errors.New("invalid codec version, contact support")
+	}
+
+	progress := progressCacheEntry{blob: row.Blob, rowVersion: row.RowVersion, expiresAt: time.Now().Add(progressCacheTTL)}
+	progressCache.mu.Lock()
+	defer progressCache.mu.Unlock()
+	progressCache.m[accountID] = progress
+	return progress, nil
+}
+
+func (p *ProgressStore) upsertProgress(accountID int, entry progressCacheEntry, cardID uint32, cardBlob []byte) (progressCacheEntry, error) {
+	ctx := context.Background()
+	n, err := p.client.UserProgress.Update().
+		Where(
+			userprogress.HasAccountWith(account.IDEQ(accountID)),
+			userprogress.RowVersionEQ(entry.rowVersion),
+		).
+		SetBlob(entry.blob).
+		SetRowVersion(entry.rowVersion + 1).
+		Save(ctx)
+	if err != nil {
+		return progressCacheEntry{}, err
+	}
+	if n == 1 {
+		entry.rowVersion++
+		return entry, nil
+	}
+	if n != 0 {
+		return progressCacheEntry{}, errors.New("multiple progress entries found for the same account")
+	}
+	progressCache.mu.Lock()
+	delete(progressCache.m, accountID)
+	progressCache.mu.Unlock()
+	fresh, err := p.getOrCreate(accountID)
+	if err != nil {
+		return progressCacheEntry{}, err
+	}
+	fresh.blob = applyCard(append([]byte(nil), fresh.blob...), cardID, cardBlob, getCardIdx(fresh.blob, cardID))
+	n, err = p.client.UserProgress.Update().
+		Where(
+			userprogress.HasAccountWith(account.IDEQ(accountID)),
+			userprogress.RowVersionEQ(fresh.rowVersion),
+		).
+		SetBlob(fresh.blob).
+		SetRowVersion(fresh.rowVersion + 1).
+		Save(ctx)
+	if err != nil {
+		return progressCacheEntry{}, err
+	}
+	if n != 1 {
+		return progressCacheEntry{}, errors.New("progress version conflict after reload")
+	}
+	fresh.rowVersion++
+	return fresh, nil
+}
+
+func getCardIdx(blob []byte, cardID uint32) int {
+	n := len(blob) / progressBlobSize
+	for i := range n {
+		start := i * progressBlobSize
+		if getBlobID(blob[start:start+progressBlobSize]) == cardID {
+			return i
+		}
+	}
+	return -1
+}
+
+func applyCard(blob []byte, cardID uint32, cardBlob []byte, idx int) []byte {
+	if idx >= 0 {
+		copy(blob[idx*progressBlobSize : (idx+1)*progressBlobSize], cardBlob)
+		return blob
+	}
+	return append(blob, cardBlob...)
+}
+
 func encodeUserProgress(progresses []*Progress) []byte {
-	blob := make([]byte, progressRecordSize*len(progresses))
+	blob := make([]byte, progressBlobSize*len(progresses))
 	for i, progress := range progresses {
-		copy(blob[i*progressRecordSize:], encodeProgress(progress))
+		copy(blob[i*progressBlobSize:], encodeProgress(progress))
 	}
 	return blob
 }
 
 func decodeUserProgress(blob []byte) ([]*Progress, error) {
-	if len(blob)%progressRecordSize != 0 {
+	if len(blob)%progressBlobSize != 0 {
 		return nil, errors.New("invalid user progress blob length")
 	}
 
-	progresses := make([]*Progress, len(blob)/progressRecordSize)
+	progresses := make([]*Progress, len(blob)/progressBlobSize)
 	for i := range progresses {
-		p, err := decodeProgress(blob[i*progressRecordSize : (i+1)*progressRecordSize])
+		p, err := decodeProgress(blob[i*progressBlobSize : (i+1)*progressBlobSize])
 		if err != nil {
 			return nil, err
 		}
@@ -83,7 +258,7 @@ func decodeUserProgress(blob []byte) ([]*Progress, error) {
 }
 
 func encodeProgress(progress *Progress) []byte {
-	blob := make([]byte, progressRecordSize)
+	blob := make([]byte, progressBlobSize)
 	binary.BigEndian.PutUint32(blob[offset.CardID:], progress.CardID)
 	binary.BigEndian.PutUint64(blob[offset.Due:], uint64(progress.Due))
 	binary.BigEndian.PutUint32(blob[offset.Difficulty:], math.Float32bits(progress.Difficulty))
@@ -104,7 +279,7 @@ func encodeProgress(progress *Progress) []byte {
 }
 
 func decodeProgress(blob []byte) (*Progress, error) {
-	if len(blob) != progressRecordSize {
+	if len(blob) != progressBlobSize {
 		return nil, errors.New("invalid blob length")
 	}
 	p := &Progress{}
@@ -156,4 +331,8 @@ func progressFromFsrs(cardID uint32, card fsrs.Card) *Progress {
 		LastReview:     lastReview,
 		Stability:      float32(card.Stability),
 	}
+}
+
+func getBlobID(blob []byte) uint32 {
+	return binary.BigEndian.Uint32(blob[offset.CardID:])
 }
