@@ -10,6 +10,7 @@ import (
 
 	"github.com/gsytnik/gsytnik/backend/auth"
 	"github.com/gsytnik/gsytnik/backend/ent"
+	"github.com/gsytnik/gsytnik/backend/rulearn"
 )
 
 func main() {
@@ -32,13 +33,22 @@ func main() {
 	accounts := auth.NewEntAccountStore(client)
 	sessions := auth.NewEntSessionStore(client)
 	resumePDF := NewResumePDFStore(client)
+	rulearnProgress := rulearn.NewProgressStore(client)
 	svc := auth.NewService(accounts)
+
+	rulearnAPI := &RulearnAPI{
+		Sessions:       sessions,
+		CookieSettings: cookieSettings,
+		Progress:       rulearnProgress,
+		client:       client,
+	}
 
 	api := &API{
 		Auth:           svc,
 		Sessions:       sessions,
 		CookieSettings: cookieSettings,
 		ResumePDF:      resumePDF,
+		Rulearn:        rulearnAPI,
 	}
 
 	port := os.Getenv("PORT")

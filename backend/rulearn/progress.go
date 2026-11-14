@@ -71,12 +71,11 @@ var offset = struct {
 func (p *ProgressStore) UpdateProgress(accountID int, cardID uint32, rating fsrs.Rating) error {
 	lock := lockAccountGrade(accountID)
 	defer lock.Unlock()
-
-	progressCache.mu.Lock()
-	entry, ok := progressCache.m[accountID]
-	assert.That(ok, "UpdateProgress: progress cache entry not found")
+	entry, err := p.GetOrCreate(accountID)
+	if err != nil {
+		return err
+	}
 	entry.blob = append([]byte(nil), entry.blob...)
-	progressCache.mu.Unlock()
 
 	now := time.Now()
 	idx := getCardIdx(entry.blob, cardID)
@@ -121,7 +120,7 @@ func lockAccountGrade(accountID int) *sync.Mutex {
 	return lock
 }
 
-func (p *ProgressStore) getOrCreate(accountID int) (progressCacheEntry, error) {
+func (p *ProgressStore) GetOrCreate(accountID int) (progressCacheEntry, error) {
 
 	progressCache.mu.Lock()
 	if progress, ok := progressCache.m[accountID]; ok {
@@ -191,7 +190,7 @@ func (p *ProgressStore) upsertProgress(accountID int, entry progressCacheEntry, 
 	progressCache.mu.Lock()
 	delete(progressCache.m, accountID)
 	progressCache.mu.Unlock()
-	fresh, err := p.getOrCreate(accountID)
+	fresh, err := p.GetOrCreate(accountID)
 	if err != nil {
 		return progressCacheEntry{}, err
 	}

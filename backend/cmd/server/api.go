@@ -19,6 +19,7 @@ type API struct {
 	Sessions       auth.SessionStore
 	CookieSettings cookieSettings
 	ResumePDF      *ResumePDFStore
+	Rulearn        *RulearnAPI
 }
 
 func (a *API) routes() http.Handler {
@@ -34,6 +35,9 @@ func (a *API) routes() http.Handler {
 	mux.HandleFunc("GET /username/available", a.usernameAvailable)
 	mux.HandleFunc("POST /logout", a.logout)
 	mux.HandleFunc("GET /resume", a.downloadResume)
+	mux.HandleFunc("POST /rulearn/grade", a.Rulearn.gradeCard)
+	mux.HandleFunc("GET /rulearn/settings", a.Rulearn.getSettings)
+	mux.HandleFunc("PUT /rulearn/settings", a.Rulearn.putSettings)
 
 	return mux
 }
