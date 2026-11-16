@@ -91,8 +91,8 @@ func (p *ProgressStore) newCards(accountID int, items []sectionItem, sectionKind
 		return nil, err
 	}
 	rolloverDay(&entry)
-	remaining := remainingNew(&entry, sectionKind, settings, len(items))
-	if remaining <= 0 {
+	remaining, introduceAll := remainingNew(&entry, sectionKind, settings)
+	if !introduceAll && remaining <= 0 {
 		return nil, nil
 	}
 
@@ -110,7 +110,7 @@ func (p *ProgressStore) newCards(accountID int, items []sectionItem, sectionKind
 		out = append(out, ids...)
 		writes = append(writes, itemWrites...)
 		itemsIntroduced++
-		if itemsIntroduced == remaining {
+		if !introduceAll && itemsIntroduced == remaining {
 			break
 		}
 	}
@@ -205,7 +205,7 @@ func rolloverDay(entry *progressCacheEntry) {
 	entry.inflectionNewToday = 0
 }
 
-func remainingNew(entry *progressCacheEntry, sectionKind section.Kind, settings *ent.UserSettings, sectionItemCount int) int {
+func remainingNew(entry *progressCacheEntry, sectionKind section.Kind, settings *ent.UserSettings) (int, bool) {
 	var remaining int
 	switch sectionKind {
 	case section.KindWord:
@@ -216,10 +216,10 @@ func remainingNew(entry *progressCacheEntry, sectionKind section.Kind, settings 
 		remaining = settings.InflectionCardsDaily - entry.inflectionNewToday
 	default:
 		// Alphabet / uncapped: limited only by items in the section.
-		return sectionItemCount
+		return 0, true
 	}
 	// If user reduces cap mid-day can be negative.
-	return max(0, remaining)
+	return max(0, remaining), false
 }
 
 func incrementNewToday(entry *progressCacheEntry, sectionKind section.Kind, amount int) {
