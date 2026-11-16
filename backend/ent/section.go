@@ -22,6 +22,8 @@ type Section struct {
 	Title string `json:"title,omitempty"`
 	// SectionOrder holds the value of the "section_order" field.
 	SectionOrder int `json:"section_order,omitempty"`
+	// Kind holds the value of the "kind" field.
+	Kind section.Kind `json:"kind,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the SectionQuery when eager-loading is set.
 	Edges            SectionEdges `json:"edges"`
@@ -78,7 +80,7 @@ func (*Section) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case section.FieldID, section.FieldSectionOrder:
 			values[i] = new(sql.NullInt64)
-		case section.FieldSlug, section.FieldTitle:
+		case section.FieldSlug, section.FieldTitle, section.FieldKind:
 			values[i] = new(sql.NullString)
 		case section.ForeignKeys[0]: // section_children
 			values[i] = new(sql.NullInt64)
@@ -120,6 +122,12 @@ func (_m *Section) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field section_order", values[i])
 			} else if value.Valid {
 				_m.SectionOrder = int(value.Int64)
+			}
+		case section.FieldKind:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field kind", values[i])
+			} else if value.Valid {
+				_m.Kind = section.Kind(value.String)
 			}
 		case section.ForeignKeys[0]:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -187,6 +195,9 @@ func (_m *Section) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("section_order=")
 	builder.WriteString(fmt.Sprintf("%v", _m.SectionOrder))
+	builder.WriteString(", ")
+	builder.WriteString("kind=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Kind))
 	builder.WriteByte(')')
 	return builder.String()
 }

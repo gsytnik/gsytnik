@@ -70,6 +70,26 @@ func RowVersion(v int) predicate.UserProgress {
 	return predicate.UserProgress(sql.FieldEQ(FieldRowVersion, v))
 }
 
+// DayKey applies equality check predicate on the "day_key" field. It's identical to DayKeyEQ.
+func DayKey(v string) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldEQ(FieldDayKey, v))
+}
+
+// WordNewToday applies equality check predicate on the "word_new_today" field. It's identical to WordNewTodayEQ.
+func WordNewToday(v int) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldEQ(FieldWordNewToday, v))
+}
+
+// CompositionNewToday applies equality check predicate on the "composition_new_today" field. It's identical to CompositionNewTodayEQ.
+func CompositionNewToday(v int) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldEQ(FieldCompositionNewToday, v))
+}
+
+// InflectionNewToday applies equality check predicate on the "inflection_new_today" field. It's identical to InflectionNewTodayEQ.
+func InflectionNewToday(v int) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldEQ(FieldInflectionNewToday, v))
+}
+
 // UpdatedAt applies equality check predicate on the "updated_at" field. It's identical to UpdatedAtEQ.
 func UpdatedAt(v time.Time) predicate.UserProgress {
 	return predicate.UserProgress(sql.FieldEQ(FieldUpdatedAt, v))
@@ -193,6 +213,191 @@ func RowVersionLT(v int) predicate.UserProgress {
 // RowVersionLTE applies the LTE predicate on the "row_version" field.
 func RowVersionLTE(v int) predicate.UserProgress {
 	return predicate.UserProgress(sql.FieldLTE(FieldRowVersion, v))
+}
+
+// DayKeyEQ applies the EQ predicate on the "day_key" field.
+func DayKeyEQ(v string) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldEQ(FieldDayKey, v))
+}
+
+// DayKeyNEQ applies the NEQ predicate on the "day_key" field.
+func DayKeyNEQ(v string) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldNEQ(FieldDayKey, v))
+}
+
+// DayKeyIn applies the In predicate on the "day_key" field.
+func DayKeyIn(vs ...string) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldIn(FieldDayKey, vs...))
+}
+
+// DayKeyNotIn applies the NotIn predicate on the "day_key" field.
+func DayKeyNotIn(vs ...string) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldNotIn(FieldDayKey, vs...))
+}
+
+// DayKeyGT applies the GT predicate on the "day_key" field.
+func DayKeyGT(v string) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldGT(FieldDayKey, v))
+}
+
+// DayKeyGTE applies the GTE predicate on the "day_key" field.
+func DayKeyGTE(v string) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldGTE(FieldDayKey, v))
+}
+
+// DayKeyLT applies the LT predicate on the "day_key" field.
+func DayKeyLT(v string) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldLT(FieldDayKey, v))
+}
+
+// DayKeyLTE applies the LTE predicate on the "day_key" field.
+func DayKeyLTE(v string) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldLTE(FieldDayKey, v))
+}
+
+// DayKeyContains applies the Contains predicate on the "day_key" field.
+func DayKeyContains(v string) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldContains(FieldDayKey, v))
+}
+
+// DayKeyHasPrefix applies the HasPrefix predicate on the "day_key" field.
+func DayKeyHasPrefix(v string) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldHasPrefix(FieldDayKey, v))
+}
+
+// DayKeyHasSuffix applies the HasSuffix predicate on the "day_key" field.
+func DayKeyHasSuffix(v string) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldHasSuffix(FieldDayKey, v))
+}
+
+// DayKeyEqualFold applies the EqualFold predicate on the "day_key" field.
+func DayKeyEqualFold(v string) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldEqualFold(FieldDayKey, v))
+}
+
+// DayKeyContainsFold applies the ContainsFold predicate on the "day_key" field.
+func DayKeyContainsFold(v string) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldContainsFold(FieldDayKey, v))
+}
+
+// WordNewTodayEQ applies the EQ predicate on the "word_new_today" field.
+func WordNewTodayEQ(v int) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldEQ(FieldWordNewToday, v))
+}
+
+// WordNewTodayNEQ applies the NEQ predicate on the "word_new_today" field.
+func WordNewTodayNEQ(v int) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldNEQ(FieldWordNewToday, v))
+}
+
+// WordNewTodayIn applies the In predicate on the "word_new_today" field.
+func WordNewTodayIn(vs ...int) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldIn(FieldWordNewToday, vs...))
+}
+
+// WordNewTodayNotIn applies the NotIn predicate on the "word_new_today" field.
+func WordNewTodayNotIn(vs ...int) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldNotIn(FieldWordNewToday, vs...))
+}
+
+// WordNewTodayGT applies the GT predicate on the "word_new_today" field.
+func WordNewTodayGT(v int) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldGT(FieldWordNewToday, v))
+}
+
+// WordNewTodayGTE applies the GTE predicate on the "word_new_today" field.
+func WordNewTodayGTE(v int) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldGTE(FieldWordNewToday, v))
+}
+
+// WordNewTodayLT applies the LT predicate on the "word_new_today" field.
+func WordNewTodayLT(v int) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldLT(FieldWordNewToday, v))
+}
+
+// WordNewTodayLTE applies the LTE predicate on the "word_new_today" field.
+func WordNewTodayLTE(v int) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldLTE(FieldWordNewToday, v))
+}
+
+// CompositionNewTodayEQ applies the EQ predicate on the "composition_new_today" field.
+func CompositionNewTodayEQ(v int) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldEQ(FieldCompositionNewToday, v))
+}
+
+// CompositionNewTodayNEQ applies the NEQ predicate on the "composition_new_today" field.
+func CompositionNewTodayNEQ(v int) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldNEQ(FieldCompositionNewToday, v))
+}
+
+// CompositionNewTodayIn applies the In predicate on the "composition_new_today" field.
+func CompositionNewTodayIn(vs ...int) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldIn(FieldCompositionNewToday, vs...))
+}
+
+// CompositionNewTodayNotIn applies the NotIn predicate on the "composition_new_today" field.
+func CompositionNewTodayNotIn(vs ...int) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldNotIn(FieldCompositionNewToday, vs...))
+}
+
+// CompositionNewTodayGT applies the GT predicate on the "composition_new_today" field.
+func CompositionNewTodayGT(v int) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldGT(FieldCompositionNewToday, v))
+}
+
+// CompositionNewTodayGTE applies the GTE predicate on the "composition_new_today" field.
+func CompositionNewTodayGTE(v int) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldGTE(FieldCompositionNewToday, v))
+}
+
+// CompositionNewTodayLT applies the LT predicate on the "composition_new_today" field.
+func CompositionNewTodayLT(v int) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldLT(FieldCompositionNewToday, v))
+}
+
+// CompositionNewTodayLTE applies the LTE predicate on the "composition_new_today" field.
+func CompositionNewTodayLTE(v int) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldLTE(FieldCompositionNewToday, v))
+}
+
+// InflectionNewTodayEQ applies the EQ predicate on the "inflection_new_today" field.
+func InflectionNewTodayEQ(v int) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldEQ(FieldInflectionNewToday, v))
+}
+
+// InflectionNewTodayNEQ applies the NEQ predicate on the "inflection_new_today" field.
+func InflectionNewTodayNEQ(v int) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldNEQ(FieldInflectionNewToday, v))
+}
+
+// InflectionNewTodayIn applies the In predicate on the "inflection_new_today" field.
+func InflectionNewTodayIn(vs ...int) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldIn(FieldInflectionNewToday, vs...))
+}
+
+// InflectionNewTodayNotIn applies the NotIn predicate on the "inflection_new_today" field.
+func InflectionNewTodayNotIn(vs ...int) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldNotIn(FieldInflectionNewToday, vs...))
+}
+
+// InflectionNewTodayGT applies the GT predicate on the "inflection_new_today" field.
+func InflectionNewTodayGT(v int) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldGT(FieldInflectionNewToday, v))
+}
+
+// InflectionNewTodayGTE applies the GTE predicate on the "inflection_new_today" field.
+func InflectionNewTodayGTE(v int) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldGTE(FieldInflectionNewToday, v))
+}
+
+// InflectionNewTodayLT applies the LT predicate on the "inflection_new_today" field.
+func InflectionNewTodayLT(v int) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldLT(FieldInflectionNewToday, v))
+}
+
+// InflectionNewTodayLTE applies the LTE predicate on the "inflection_new_today" field.
+func InflectionNewTodayLTE(v int) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldLTE(FieldInflectionNewToday, v))
 }
 
 // UpdatedAtEQ applies the EQ predicate on the "updated_at" field.

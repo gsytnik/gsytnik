@@ -70,20 +70,7 @@ func (a *RulearnAPI) getSettings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	ctx := r.Context()
-	row, err := a.client.UserSettings.Query().
-		Where(usersettings.HasAccountWith(account.IDEQ(accountID))).
-		Only(ctx)
-	if ent.IsNotFound(err) {
-		row, err = a.client.UserSettings.Create().
-			SetAccountID(accountID).
-			Save(ctx)
-		if ent.IsConstraintError(err) {
-			row, err = a.client.UserSettings.Query().
-				Where(usersettings.HasAccountWith(account.IDEQ(accountID))).
-				Only(ctx)
-		}
-	}
+	row, err := rulearn.GetOrCreateSettings(r.Context(), a.client, accountID)
 	if err != nil {
 		http.Error(w, "Internal server error", http.StatusInternalServerError)
 		return

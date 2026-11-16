@@ -1,12 +1,12 @@
 package rulearn
 
 import (
+	"context"
 	"encoding/binary"
 	"errors"
 	"math"
-	"time"
 	"sync"
-	"context"
+	"time"
 
 	"github.com/gsytnik/gsytnik/backend/ent"
 	"github.com/gsytnik/gsytnik/backend/ent/account"
@@ -25,19 +25,23 @@ func NewProgressStore(client *ent.Client) *ProgressStore {
 
 // entry.expiresAt = time.Now().Add(progressCacheTTL)
 type progressCacheEntry struct {
-	blob []byte
-	rowVersion int
-	expiresAt time.Time
+	blob                []byte
+	rowVersion          int
+	expiresAt           time.Time
+	dayKey              string
+	wordNewToday        int
+	compositionNewToday int
+	inflectionNewToday  int
 }
 
 var progressCache = struct {
 	mu sync.Mutex
-	m map[int]progressCacheEntry
+	m  map[int]progressCacheEntry
 }{m: make(map[int]progressCacheEntry)}
 
-var accountGrade = struct {
+var accountProgress = struct {
 	mu sync.Mutex
-	m map[int]*sync.Mutex
+	m  map[int]*sync.Mutex
 }{m: make(map[int]*sync.Mutex)}
 
 var scheduler = fsrs.NewFSRS(fsrs.DefaultParam())
@@ -68,8 +72,13 @@ var offset = struct {
 	LastReview: 24, Stability: 32,
 }
 
+type cardWrite struct {
+	cardID   uint32
+	cardBlob []byte
+}
+
 func (p *ProgressStore) UpdateProgress(accountID int, cardID uint32, rating fsrs.Rating) error {
-	lock := lockAccountGrade(accountID)
+	lock := lockAccountProgress(accountID)
 	defer lock.Unlock()
 	entry, err := p.GetOrCreate(accountID)
 	if err != nil {
@@ -96,7 +105,7 @@ func (p *ProgressStore) UpdateProgress(accountID int, cardID uint32, rating fsrs
 	cardBlob := encodeProgress(progressFromFsrs(cardID, info.Card))
 	entry.blob = applyCard(entry.blob, cardID, cardBlob, idx)
 
-	saved, err := p.upsertProgress(accountID, entry, cardID, cardBlob)
+	saved, err := p.upsertProgress(accountID, entry, []cardWrite{{cardID, cardBlob}})
 	if err != nil {
 		return err
 	}
@@ -108,14 +117,14 @@ func (p *ProgressStore) UpdateProgress(accountID int, cardID uint32, rating fsrs
 	return nil
 }
 
-func lockAccountGrade(accountID int) *sync.Mutex {
-	accountGrade.mu.Lock()
-	lock, ok := accountGrade.m[accountID]
+func lockAccountProgress(accountID int) *sync.Mutex {
+	accountProgress.mu.Lock()
+	lock, ok := accountProgress.m[accountID]
 	if !ok {
 		lock = &sync.Mutex{}
-		accountGrade.m[accountID] = lock
+		accountProgress.m[accountID] = lock
 	}
-	accountGrade.mu.Unlock()
+	accountProgress.mu.Unlock()
 	lock.Lock()
 	return lock
 }
@@ -151,23 +160,31 @@ func (p *ProgressStore) GetOrCreate(accountID int) (progressCacheEntry, error) {
 			return progressCacheEntry{}, err
 		}
 	}
-	
+
 	if err != nil {
 		return progressCacheEntry{}, err
 	}
-    
+
 	if row.CodecVersion != progressCodecVersion {
 		return progressCacheEntry{}, errors.New("invalid codec version, contact support")
 	}
 
-	progress := progressCacheEntry{blob: row.Blob, rowVersion: row.RowVersion, expiresAt: time.Now().Add(progressCacheTTL)}
+	progress := progressCacheEntry{
+		blob:                row.Blob,
+		rowVersion:          row.RowVersion,
+		expiresAt:           time.Now().Add(progressCacheTTL),
+		dayKey:              row.DayKey,
+		wordNewToday:        row.WordNewToday,
+		compositionNewToday: row.CompositionNewToday,
+		inflectionNewToday:  row.InflectionNewToday,
+	}
 	progressCache.mu.Lock()
 	defer progressCache.mu.Unlock()
 	progressCache.m[accountID] = progress
 	return progress, nil
 }
 
-func (p *ProgressStore) upsertProgress(accountID int, entry progressCacheEntry, cardID uint32, cardBlob []byte) (progressCacheEntry, error) {
+func (p *ProgressStore) upsertProgress(accountID int, entry progressCacheEntry, cards []cardWrite) (progressCacheEntry, error) {
 	ctx := context.Background()
 	n, err := p.client.UserProgress.Update().
 		Where(
@@ -176,6 +193,10 @@ func (p *ProgressStore) upsertProgress(accountID int, entry progressCacheEntry, 
 		).
 		SetBlob(entry.blob).
 		SetRowVersion(entry.rowVersion + 1).
+		SetDayKey(entry.dayKey).
+		SetWordNewToday(entry.wordNewToday).
+		SetCompositionNewToday(entry.compositionNewToday).
+		SetInflectionNewToday(entry.inflectionNewToday).
 		Save(ctx)
 	if err != nil {
 		return progressCacheEntry{}, err
@@ -187,14 +208,26 @@ func (p *ProgressStore) upsertProgress(accountID int, entry progressCacheEntry, 
 	if n != 0 {
 		return progressCacheEntry{}, errors.New("multiple progress entries found for the same account")
 	}
+
 	progressCache.mu.Lock()
 	delete(progressCache.m, accountID)
 	progressCache.mu.Unlock()
+
 	fresh, err := p.GetOrCreate(accountID)
 	if err != nil {
 		return progressCacheEntry{}, err
 	}
-	fresh.blob = applyCard(append([]byte(nil), fresh.blob...), cardID, cardBlob, getCardIdx(fresh.blob, cardID))
+
+	fresh.blob = append([]byte(nil), fresh.blob...)
+	for _, c := range cards {
+		fresh.blob = applyCard(fresh.blob, c.cardID, c.cardBlob, getCardIdx(fresh.blob, c.cardID))
+	}
+	// Keep counter updates from the caller; conflict reload only refreshes blob base.
+	fresh.dayKey = entry.dayKey
+	fresh.wordNewToday = entry.wordNewToday
+	fresh.compositionNewToday = entry.compositionNewToday
+	fresh.inflectionNewToday = entry.inflectionNewToday
+
 	n, err = p.client.UserProgress.Update().
 		Where(
 			userprogress.HasAccountWith(account.IDEQ(accountID)),
@@ -202,6 +235,10 @@ func (p *ProgressStore) upsertProgress(accountID int, entry progressCacheEntry, 
 		).
 		SetBlob(fresh.blob).
 		SetRowVersion(fresh.rowVersion + 1).
+		SetDayKey(fresh.dayKey).
+		SetWordNewToday(fresh.wordNewToday).
+		SetCompositionNewToday(fresh.compositionNewToday).
+		SetInflectionNewToday(fresh.inflectionNewToday).
 		Save(ctx)
 	if err != nil {
 		return progressCacheEntry{}, err
@@ -209,6 +246,7 @@ func (p *ProgressStore) upsertProgress(accountID int, entry progressCacheEntry, 
 	if n != 1 {
 		return progressCacheEntry{}, errors.New("progress version conflict after reload")
 	}
+
 	fresh.rowVersion++
 	return fresh, nil
 }
@@ -226,7 +264,7 @@ func getCardIdx(blob []byte, cardID uint32) int {
 
 func applyCard(blob []byte, cardID uint32, cardBlob []byte, idx int) []byte {
 	if idx >= 0 {
-		copy(blob[idx*progressBlobSize : (idx+1)*progressBlobSize], cardBlob)
+		copy(blob[idx*progressBlobSize:(idx+1)*progressBlobSize], cardBlob)
 		return blob
 	}
 	return append(blob, cardBlob...)

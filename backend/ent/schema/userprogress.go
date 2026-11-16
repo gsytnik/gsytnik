@@ -19,6 +19,10 @@ func (UserProgress) Fields() []ent.Field {
 		field.Bytes("blob").Default([]byte{}),
 		field.Int("codec_version").NonNegative().Default(1),
 		field.Int("row_version").NonNegative().Default(0),
+		field.String("day_key").Default(""), // UTC YYYY-MM-DD until account timezone exists
+		field.Int("word_new_today").NonNegative().Default(0),
+		field.Int("composition_new_today").NonNegative().Default(0),
+		field.Int("inflection_new_today").NonNegative().Default(0),
 		field.Time("updated_at").
 			Default(time.Now).
 			UpdateDefault(time.Now),

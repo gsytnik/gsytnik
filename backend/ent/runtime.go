@@ -164,8 +164,30 @@ func init() {
 	userprogress.DefaultRowVersion = userprogressDescRowVersion.Default.(int)
 	// userprogress.RowVersionValidator is a validator for the "row_version" field. It is called by the builders before save.
 	userprogress.RowVersionValidator = userprogressDescRowVersion.Validators[0].(func(int) error)
+	// userprogressDescDayKey is the schema descriptor for day_key field.
+	userprogressDescDayKey := userprogressFields[3].Descriptor()
+	// userprogress.DefaultDayKey holds the default value on creation for the day_key field.
+	userprogress.DefaultDayKey = userprogressDescDayKey.Default.(string)
+	// userprogressDescWordNewToday is the schema descriptor for word_new_today field.
+	userprogressDescWordNewToday := userprogressFields[4].Descriptor()
+	// userprogress.DefaultWordNewToday holds the default value on creation for the word_new_today field.
+	userprogress.DefaultWordNewToday = userprogressDescWordNewToday.Default.(int)
+	// userprogress.WordNewTodayValidator is a validator for the "word_new_today" field. It is called by the builders before save.
+	userprogress.WordNewTodayValidator = userprogressDescWordNewToday.Validators[0].(func(int) error)
+	// userprogressDescCompositionNewToday is the schema descriptor for composition_new_today field.
+	userprogressDescCompositionNewToday := userprogressFields[5].Descriptor()
+	// userprogress.DefaultCompositionNewToday holds the default value on creation for the composition_new_today field.
+	userprogress.DefaultCompositionNewToday = userprogressDescCompositionNewToday.Default.(int)
+	// userprogress.CompositionNewTodayValidator is a validator for the "composition_new_today" field. It is called by the builders before save.
+	userprogress.CompositionNewTodayValidator = userprogressDescCompositionNewToday.Validators[0].(func(int) error)
+	// userprogressDescInflectionNewToday is the schema descriptor for inflection_new_today field.
+	userprogressDescInflectionNewToday := userprogressFields[6].Descriptor()
+	// userprogress.DefaultInflectionNewToday holds the default value on creation for the inflection_new_today field.
+	userprogress.DefaultInflectionNewToday = userprogressDescInflectionNewToday.Default.(int)
+	// userprogress.InflectionNewTodayValidator is a validator for the "inflection_new_today" field. It is called by the builders before save.
+	userprogress.InflectionNewTodayValidator = userprogressDescInflectionNewToday.Validators[0].(func(int) error)
 	// userprogressDescUpdatedAt is the schema descriptor for updated_at field.
-	userprogressDescUpdatedAt := userprogressFields[3].Descriptor()
+	userprogressDescUpdatedAt := userprogressFields[7].Descriptor()
 	// userprogress.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	userprogress.DefaultUpdatedAt = userprogressDescUpdatedAt.Default.(func() time.Time)
 	// userprogress.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.

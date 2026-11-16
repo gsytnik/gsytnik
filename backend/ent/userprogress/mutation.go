@@ -14,18 +14,25 @@ import (
 
 // Mutation represents an operation that mutates the UserProgress nodes in the graph.
 type Mutation struct {
-	op               ent.Op
-	typ              string
-	blob             *[]byte
-	codec_version    *int
-	addcodec_version *int
-	row_version      *int
-	addrow_version   *int
-	updated_at       *time.Time
-	clearedFields    map[string]struct{}
-	account          *int
-	clearedaccount   bool
-	predicates       []predicate.UserProgress
+	op                       ent.Op
+	typ                      string
+	blob                     *[]byte
+	codec_version            *int
+	addcodec_version         *int
+	row_version              *int
+	addrow_version           *int
+	day_key                  *string
+	word_new_today           *int
+	addword_new_today        *int
+	composition_new_today    *int
+	addcomposition_new_today *int
+	inflection_new_today     *int
+	addinflection_new_today  *int
+	updated_at               *time.Time
+	clearedFields            map[string]struct{}
+	account                  *int
+	clearedaccount           bool
+	predicates               []predicate.UserProgress
 }
 
 // NewMutation creates a new Mutation for the UserProgress entity.
@@ -139,6 +146,142 @@ func (m *Mutation) ResetRowVersion() {
 	m.addrow_version = nil
 }
 
+// SetDayKey sets the "day_key" field.
+func (m *Mutation) SetDayKey(s string) {
+	m.day_key = &s
+}
+
+// DayKey returns the value of the "day_key" field in the mutation.
+func (m *Mutation) DayKey() (r string, exists bool) {
+	v := m.day_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetDayKey resets all changes to the "day_key" field.
+func (m *Mutation) ResetDayKey() {
+	m.day_key = nil
+}
+
+// SetWordNewToday sets the "word_new_today" field.
+func (m *Mutation) SetWordNewToday(i int) {
+	m.word_new_today = &i
+	m.addword_new_today = nil
+}
+
+// WordNewToday returns the value of the "word_new_today" field in the mutation.
+func (m *Mutation) WordNewToday() (r int, exists bool) {
+	v := m.word_new_today
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AddWordNewToday adds i to the "word_new_today" field.
+func (m *Mutation) AddWordNewToday(i int) {
+	if m.addword_new_today != nil {
+		*m.addword_new_today += i
+	} else {
+		m.addword_new_today = &i
+	}
+}
+
+// AddedWordNewToday returns the value that was added to the "word_new_today" field in this mutation.
+func (m *Mutation) AddedWordNewToday() (r int, exists bool) {
+	v := m.addword_new_today
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetWordNewToday resets all changes to the "word_new_today" field.
+func (m *Mutation) ResetWordNewToday() {
+	m.word_new_today = nil
+	m.addword_new_today = nil
+}
+
+// SetCompositionNewToday sets the "composition_new_today" field.
+func (m *Mutation) SetCompositionNewToday(i int) {
+	m.composition_new_today = &i
+	m.addcomposition_new_today = nil
+}
+
+// CompositionNewToday returns the value of the "composition_new_today" field in the mutation.
+func (m *Mutation) CompositionNewToday() (r int, exists bool) {
+	v := m.composition_new_today
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AddCompositionNewToday adds i to the "composition_new_today" field.
+func (m *Mutation) AddCompositionNewToday(i int) {
+	if m.addcomposition_new_today != nil {
+		*m.addcomposition_new_today += i
+	} else {
+		m.addcomposition_new_today = &i
+	}
+}
+
+// AddedCompositionNewToday returns the value that was added to the "composition_new_today" field in this mutation.
+func (m *Mutation) AddedCompositionNewToday() (r int, exists bool) {
+	v := m.addcomposition_new_today
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCompositionNewToday resets all changes to the "composition_new_today" field.
+func (m *Mutation) ResetCompositionNewToday() {
+	m.composition_new_today = nil
+	m.addcomposition_new_today = nil
+}
+
+// SetInflectionNewToday sets the "inflection_new_today" field.
+func (m *Mutation) SetInflectionNewToday(i int) {
+	m.inflection_new_today = &i
+	m.addinflection_new_today = nil
+}
+
+// InflectionNewToday returns the value of the "inflection_new_today" field in the mutation.
+func (m *Mutation) InflectionNewToday() (r int, exists bool) {
+	v := m.inflection_new_today
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AddInflectionNewToday adds i to the "inflection_new_today" field.
+func (m *Mutation) AddInflectionNewToday(i int) {
+	if m.addinflection_new_today != nil {
+		*m.addinflection_new_today += i
+	} else {
+		m.addinflection_new_today = &i
+	}
+}
+
+// AddedInflectionNewToday returns the value that was added to the "inflection_new_today" field in this mutation.
+func (m *Mutation) AddedInflectionNewToday() (r int, exists bool) {
+	v := m.addinflection_new_today
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetInflectionNewToday resets all changes to the "inflection_new_today" field.
+func (m *Mutation) ResetInflectionNewToday() {
+	m.inflection_new_today = nil
+	m.addinflection_new_today = nil
+}
+
 // SetUpdatedAt sets the "updated_at" field.
 func (m *Mutation) SetUpdatedAt(t time.Time) {
 	m.updated_at = &t
@@ -231,7 +374,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 4)
+	fields := make([]string, 0, 8)
 	if m.blob != nil {
 		fields = append(fields, FieldBlob)
 	}
@@ -240,6 +383,18 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.row_version != nil {
 		fields = append(fields, FieldRowVersion)
+	}
+	if m.day_key != nil {
+		fields = append(fields, FieldDayKey)
+	}
+	if m.word_new_today != nil {
+		fields = append(fields, FieldWordNewToday)
+	}
+	if m.composition_new_today != nil {
+		fields = append(fields, FieldCompositionNewToday)
+	}
+	if m.inflection_new_today != nil {
+		fields = append(fields, FieldInflectionNewToday)
 	}
 	if m.updated_at != nil {
 		fields = append(fields, FieldUpdatedAt)
@@ -258,6 +413,14 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.CodecVersion()
 	case FieldRowVersion:
 		return m.RowVersion()
+	case FieldDayKey:
+		return m.DayKey()
+	case FieldWordNewToday:
+		return m.WordNewToday()
+	case FieldCompositionNewToday:
+		return m.CompositionNewToday()
+	case FieldInflectionNewToday:
+		return m.InflectionNewToday()
 	case FieldUpdatedAt:
 		return m.UpdatedAt()
 	}
@@ -297,6 +460,34 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetRowVersion(v)
 		return nil
+	case FieldDayKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDayKey(v)
+		return nil
+	case FieldWordNewToday:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWordNewToday(v)
+		return nil
+	case FieldCompositionNewToday:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCompositionNewToday(v)
+		return nil
+	case FieldInflectionNewToday:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInflectionNewToday(v)
+		return nil
 	case FieldUpdatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -318,6 +509,15 @@ func (m *Mutation) AddedFields() []string {
 	if m.addrow_version != nil {
 		fields = append(fields, FieldRowVersion)
 	}
+	if m.addword_new_today != nil {
+		fields = append(fields, FieldWordNewToday)
+	}
+	if m.addcomposition_new_today != nil {
+		fields = append(fields, FieldCompositionNewToday)
+	}
+	if m.addinflection_new_today != nil {
+		fields = append(fields, FieldInflectionNewToday)
+	}
 	return fields
 }
 
@@ -330,6 +530,12 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedCodecVersion()
 	case FieldRowVersion:
 		return m.AddedRowVersion()
+	case FieldWordNewToday:
+		return m.AddedWordNewToday()
+	case FieldCompositionNewToday:
+		return m.AddedCompositionNewToday()
+	case FieldInflectionNewToday:
+		return m.AddedInflectionNewToday()
 	}
 	return nil, false
 }
@@ -352,6 +558,27 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddRowVersion(v)
+		return nil
+	case FieldWordNewToday:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddWordNewToday(v)
+		return nil
+	case FieldCompositionNewToday:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCompositionNewToday(v)
+		return nil
+	case FieldInflectionNewToday:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddInflectionNewToday(v)
 		return nil
 	}
 	return fmt.Errorf("unknown UserProgress numeric field %s", name)
@@ -388,6 +615,18 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldRowVersion:
 		m.ResetRowVersion()
+		return nil
+	case FieldDayKey:
+		m.ResetDayKey()
+		return nil
+	case FieldWordNewToday:
+		m.ResetWordNewToday()
+		return nil
+	case FieldCompositionNewToday:
+		m.ResetCompositionNewToday()
+		return nil
+	case FieldInflectionNewToday:
+		m.ResetInflectionNewToday()
 		return nil
 	case FieldUpdatedAt:
 		m.ResetUpdatedAt()

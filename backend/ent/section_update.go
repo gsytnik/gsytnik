@@ -77,6 +77,26 @@ func (_u *SectionUpdate) AddSectionOrder(v int) *SectionUpdate {
 	return _u
 }
 
+// SetKind sets the "kind" field.
+func (_u *SectionUpdate) SetKind(v section.Kind) *SectionUpdate {
+	_u.mutation.SetKind(v)
+	return _u
+}
+
+// SetNillableKind sets the "kind" field if the given value is not nil.
+func (_u *SectionUpdate) SetNillableKind(v *section.Kind) *SectionUpdate {
+	if v != nil {
+		_u.SetKind(*v)
+	}
+	return _u
+}
+
+// ClearKind clears the value of the "kind" field.
+func (_u *SectionUpdate) ClearKind() *SectionUpdate {
+	_u.mutation.ClearKind()
+	return _u
+}
+
 // AddChildIDs adds the "children" edge to the Section entity by IDs.
 func (_u *SectionUpdate) AddChildIDs(ids ...int) *SectionUpdate {
 	_u.mutation.AddChildIDs(ids...)
@@ -218,6 +238,11 @@ func (_u *SectionUpdate) check() error {
 			return &ValidationError{Name: "title", err: fmt.Errorf(`ent: validator failed for field "Section.title": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.Kind(); ok {
+		if err := section.KindValidator(v); err != nil {
+			return &ValidationError{Name: "kind", err: fmt.Errorf(`ent: validator failed for field "Section.kind": %w`, err)}
+		}
+	}
 	return nil
 }
 
@@ -244,6 +269,12 @@ func (_u *SectionUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.AddedSectionOrder(); ok {
 		_spec.AddField(section.FieldSectionOrder, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.Kind(); ok {
+		_spec.SetField(section.FieldKind, field.TypeEnum, value)
+	}
+	if _u.mutation.KindCleared() {
+		_spec.ClearField(section.FieldKind, field.TypeEnum)
 	}
 	if _u.mutation.ChildrenCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -433,6 +464,26 @@ func (_u *SectionUpdateOne) AddSectionOrder(v int) *SectionUpdateOne {
 	return _u
 }
 
+// SetKind sets the "kind" field.
+func (_u *SectionUpdateOne) SetKind(v section.Kind) *SectionUpdateOne {
+	_u.mutation.SetKind(v)
+	return _u
+}
+
+// SetNillableKind sets the "kind" field if the given value is not nil.
+func (_u *SectionUpdateOne) SetNillableKind(v *section.Kind) *SectionUpdateOne {
+	if v != nil {
+		_u.SetKind(*v)
+	}
+	return _u
+}
+
+// ClearKind clears the value of the "kind" field.
+func (_u *SectionUpdateOne) ClearKind() *SectionUpdateOne {
+	_u.mutation.ClearKind()
+	return _u
+}
+
 // AddChildIDs adds the "children" edge to the Section entity by IDs.
 func (_u *SectionUpdateOne) AddChildIDs(ids ...int) *SectionUpdateOne {
 	_u.mutation.AddChildIDs(ids...)
@@ -587,6 +638,11 @@ func (_u *SectionUpdateOne) check() error {
 			return &ValidationError{Name: "title", err: fmt.Errorf(`ent: validator failed for field "Section.title": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.Kind(); ok {
+		if err := section.KindValidator(v); err != nil {
+			return &ValidationError{Name: "kind", err: fmt.Errorf(`ent: validator failed for field "Section.kind": %w`, err)}
+		}
+	}
 	return nil
 }
 
@@ -630,6 +686,12 @@ func (_u *SectionUpdateOne) sqlSave(ctx context.Context) (_node *Section, err er
 	}
 	if value, ok := _u.mutation.AddedSectionOrder(); ok {
 		_spec.AddField(section.FieldSectionOrder, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.Kind(); ok {
+		_spec.SetField(section.FieldKind, field.TypeEnum, value)
+	}
+	if _u.mutation.KindCleared() {
+		_spec.ClearField(section.FieldKind, field.TypeEnum)
 	}
 	if _u.mutation.ChildrenCleared() {
 		edge := &sqlgraph.EdgeSpec{

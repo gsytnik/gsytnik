@@ -77,6 +77,83 @@ func (_u *UserProgressUpdate) AddRowVersion(v int) *UserProgressUpdate {
 	return _u
 }
 
+// SetDayKey sets the "day_key" field.
+func (_u *UserProgressUpdate) SetDayKey(v string) *UserProgressUpdate {
+	_u.mutation.SetDayKey(v)
+	return _u
+}
+
+// SetNillableDayKey sets the "day_key" field if the given value is not nil.
+func (_u *UserProgressUpdate) SetNillableDayKey(v *string) *UserProgressUpdate {
+	if v != nil {
+		_u.SetDayKey(*v)
+	}
+	return _u
+}
+
+// SetWordNewToday sets the "word_new_today" field.
+func (_u *UserProgressUpdate) SetWordNewToday(v int) *UserProgressUpdate {
+	_u.mutation.ResetWordNewToday()
+	_u.mutation.SetWordNewToday(v)
+	return _u
+}
+
+// SetNillableWordNewToday sets the "word_new_today" field if the given value is not nil.
+func (_u *UserProgressUpdate) SetNillableWordNewToday(v *int) *UserProgressUpdate {
+	if v != nil {
+		_u.SetWordNewToday(*v)
+	}
+	return _u
+}
+
+// AddWordNewToday adds value to the "word_new_today" field.
+func (_u *UserProgressUpdate) AddWordNewToday(v int) *UserProgressUpdate {
+	_u.mutation.AddWordNewToday(v)
+	return _u
+}
+
+// SetCompositionNewToday sets the "composition_new_today" field.
+func (_u *UserProgressUpdate) SetCompositionNewToday(v int) *UserProgressUpdate {
+	_u.mutation.ResetCompositionNewToday()
+	_u.mutation.SetCompositionNewToday(v)
+	return _u
+}
+
+// SetNillableCompositionNewToday sets the "composition_new_today" field if the given value is not nil.
+func (_u *UserProgressUpdate) SetNillableCompositionNewToday(v *int) *UserProgressUpdate {
+	if v != nil {
+		_u.SetCompositionNewToday(*v)
+	}
+	return _u
+}
+
+// AddCompositionNewToday adds value to the "composition_new_today" field.
+func (_u *UserProgressUpdate) AddCompositionNewToday(v int) *UserProgressUpdate {
+	_u.mutation.AddCompositionNewToday(v)
+	return _u
+}
+
+// SetInflectionNewToday sets the "inflection_new_today" field.
+func (_u *UserProgressUpdate) SetInflectionNewToday(v int) *UserProgressUpdate {
+	_u.mutation.ResetInflectionNewToday()
+	_u.mutation.SetInflectionNewToday(v)
+	return _u
+}
+
+// SetNillableInflectionNewToday sets the "inflection_new_today" field if the given value is not nil.
+func (_u *UserProgressUpdate) SetNillableInflectionNewToday(v *int) *UserProgressUpdate {
+	if v != nil {
+		_u.SetInflectionNewToday(*v)
+	}
+	return _u
+}
+
+// AddInflectionNewToday adds value to the "inflection_new_today" field.
+func (_u *UserProgressUpdate) AddInflectionNewToday(v int) *UserProgressUpdate {
+	_u.mutation.AddInflectionNewToday(v)
+	return _u
+}
+
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *UserProgressUpdate) SetUpdatedAt(v time.Time) *UserProgressUpdate {
 	_u.mutation.SetUpdatedAt(v)
@@ -153,6 +230,21 @@ func (_u *UserProgressUpdate) check() error {
 			return &ValidationError{Name: "row_version", err: fmt.Errorf(`ent: validator failed for field "UserProgress.row_version": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.WordNewToday(); ok {
+		if err := userprogress.WordNewTodayValidator(v); err != nil {
+			return &ValidationError{Name: "word_new_today", err: fmt.Errorf(`ent: validator failed for field "UserProgress.word_new_today": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.CompositionNewToday(); ok {
+		if err := userprogress.CompositionNewTodayValidator(v); err != nil {
+			return &ValidationError{Name: "composition_new_today", err: fmt.Errorf(`ent: validator failed for field "UserProgress.composition_new_today": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.InflectionNewToday(); ok {
+		if err := userprogress.InflectionNewTodayValidator(v); err != nil {
+			return &ValidationError{Name: "inflection_new_today", err: fmt.Errorf(`ent: validator failed for field "UserProgress.inflection_new_today": %w`, err)}
+		}
+	}
 	if _u.mutation.AccountCleared() && len(_u.mutation.AccountIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "UserProgress.account"`)
 	}
@@ -185,6 +277,27 @@ func (_u *UserProgressUpdate) sqlSave(ctx context.Context) (_node int, err error
 	}
 	if value, ok := _u.mutation.AddedRowVersion(); ok {
 		_spec.AddField(userprogress.FieldRowVersion, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.DayKey(); ok {
+		_spec.SetField(userprogress.FieldDayKey, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.WordNewToday(); ok {
+		_spec.SetField(userprogress.FieldWordNewToday, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedWordNewToday(); ok {
+		_spec.AddField(userprogress.FieldWordNewToday, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.CompositionNewToday(); ok {
+		_spec.SetField(userprogress.FieldCompositionNewToday, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedCompositionNewToday(); ok {
+		_spec.AddField(userprogress.FieldCompositionNewToday, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.InflectionNewToday(); ok {
+		_spec.SetField(userprogress.FieldInflectionNewToday, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedInflectionNewToday(); ok {
+		_spec.AddField(userprogress.FieldInflectionNewToday, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(userprogress.FieldUpdatedAt, field.TypeTime, value)
@@ -286,6 +399,83 @@ func (_u *UserProgressUpdateOne) AddRowVersion(v int) *UserProgressUpdateOne {
 	return _u
 }
 
+// SetDayKey sets the "day_key" field.
+func (_u *UserProgressUpdateOne) SetDayKey(v string) *UserProgressUpdateOne {
+	_u.mutation.SetDayKey(v)
+	return _u
+}
+
+// SetNillableDayKey sets the "day_key" field if the given value is not nil.
+func (_u *UserProgressUpdateOne) SetNillableDayKey(v *string) *UserProgressUpdateOne {
+	if v != nil {
+		_u.SetDayKey(*v)
+	}
+	return _u
+}
+
+// SetWordNewToday sets the "word_new_today" field.
+func (_u *UserProgressUpdateOne) SetWordNewToday(v int) *UserProgressUpdateOne {
+	_u.mutation.ResetWordNewToday()
+	_u.mutation.SetWordNewToday(v)
+	return _u
+}
+
+// SetNillableWordNewToday sets the "word_new_today" field if the given value is not nil.
+func (_u *UserProgressUpdateOne) SetNillableWordNewToday(v *int) *UserProgressUpdateOne {
+	if v != nil {
+		_u.SetWordNewToday(*v)
+	}
+	return _u
+}
+
+// AddWordNewToday adds value to the "word_new_today" field.
+func (_u *UserProgressUpdateOne) AddWordNewToday(v int) *UserProgressUpdateOne {
+	_u.mutation.AddWordNewToday(v)
+	return _u
+}
+
+// SetCompositionNewToday sets the "composition_new_today" field.
+func (_u *UserProgressUpdateOne) SetCompositionNewToday(v int) *UserProgressUpdateOne {
+	_u.mutation.ResetCompositionNewToday()
+	_u.mutation.SetCompositionNewToday(v)
+	return _u
+}
+
+// SetNillableCompositionNewToday sets the "composition_new_today" field if the given value is not nil.
+func (_u *UserProgressUpdateOne) SetNillableCompositionNewToday(v *int) *UserProgressUpdateOne {
+	if v != nil {
+		_u.SetCompositionNewToday(*v)
+	}
+	return _u
+}
+
+// AddCompositionNewToday adds value to the "composition_new_today" field.
+func (_u *UserProgressUpdateOne) AddCompositionNewToday(v int) *UserProgressUpdateOne {
+	_u.mutation.AddCompositionNewToday(v)
+	return _u
+}
+
+// SetInflectionNewToday sets the "inflection_new_today" field.
+func (_u *UserProgressUpdateOne) SetInflectionNewToday(v int) *UserProgressUpdateOne {
+	_u.mutation.ResetInflectionNewToday()
+	_u.mutation.SetInflectionNewToday(v)
+	return _u
+}
+
+// SetNillableInflectionNewToday sets the "inflection_new_today" field if the given value is not nil.
+func (_u *UserProgressUpdateOne) SetNillableInflectionNewToday(v *int) *UserProgressUpdateOne {
+	if v != nil {
+		_u.SetInflectionNewToday(*v)
+	}
+	return _u
+}
+
+// AddInflectionNewToday adds value to the "inflection_new_today" field.
+func (_u *UserProgressUpdateOne) AddInflectionNewToday(v int) *UserProgressUpdateOne {
+	_u.mutation.AddInflectionNewToday(v)
+	return _u
+}
+
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *UserProgressUpdateOne) SetUpdatedAt(v time.Time) *UserProgressUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
@@ -375,6 +565,21 @@ func (_u *UserProgressUpdateOne) check() error {
 			return &ValidationError{Name: "row_version", err: fmt.Errorf(`ent: validator failed for field "UserProgress.row_version": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.WordNewToday(); ok {
+		if err := userprogress.WordNewTodayValidator(v); err != nil {
+			return &ValidationError{Name: "word_new_today", err: fmt.Errorf(`ent: validator failed for field "UserProgress.word_new_today": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.CompositionNewToday(); ok {
+		if err := userprogress.CompositionNewTodayValidator(v); err != nil {
+			return &ValidationError{Name: "composition_new_today", err: fmt.Errorf(`ent: validator failed for field "UserProgress.composition_new_today": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.InflectionNewToday(); ok {
+		if err := userprogress.InflectionNewTodayValidator(v); err != nil {
+			return &ValidationError{Name: "inflection_new_today", err: fmt.Errorf(`ent: validator failed for field "UserProgress.inflection_new_today": %w`, err)}
+		}
+	}
 	if _u.mutation.AccountCleared() && len(_u.mutation.AccountIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "UserProgress.account"`)
 	}
@@ -424,6 +629,27 @@ func (_u *UserProgressUpdateOne) sqlSave(ctx context.Context) (_node *UserProgre
 	}
 	if value, ok := _u.mutation.AddedRowVersion(); ok {
 		_spec.AddField(userprogress.FieldRowVersion, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.DayKey(); ok {
+		_spec.SetField(userprogress.FieldDayKey, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.WordNewToday(); ok {
+		_spec.SetField(userprogress.FieldWordNewToday, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedWordNewToday(); ok {
+		_spec.AddField(userprogress.FieldWordNewToday, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.CompositionNewToday(); ok {
+		_spec.SetField(userprogress.FieldCompositionNewToday, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedCompositionNewToday(); ok {
+		_spec.AddField(userprogress.FieldCompositionNewToday, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.InflectionNewToday(); ok {
+		_spec.SetField(userprogress.FieldInflectionNewToday, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedInflectionNewToday(); ok {
+		_spec.AddField(userprogress.FieldInflectionNewToday, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(userprogress.FieldUpdatedAt, field.TypeTime, value)

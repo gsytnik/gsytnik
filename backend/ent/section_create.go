@@ -40,6 +40,20 @@ func (_c *SectionCreate) SetSectionOrder(v int) *SectionCreate {
 	return _c
 }
 
+// SetKind sets the "kind" field.
+func (_c *SectionCreate) SetKind(v section.Kind) *SectionCreate {
+	_c.mutation.SetKind(v)
+	return _c
+}
+
+// SetNillableKind sets the "kind" field if the given value is not nil.
+func (_c *SectionCreate) SetNillableKind(v *section.Kind) *SectionCreate {
+	if v != nil {
+		_c.SetKind(*v)
+	}
+	return _c
+}
+
 // AddChildIDs adds the "children" edge to the Section entity by IDs.
 func (_c *SectionCreate) AddChildIDs(ids ...int) *SectionCreate {
 	_c.mutation.AddChildIDs(ids...)
@@ -142,6 +156,11 @@ func (_c *SectionCreate) check() error {
 	if _, ok := _c.mutation.SectionOrder(); !ok {
 		return &ValidationError{Name: "section_order", err: errors.New(`ent: missing required field "Section.section_order"`)}
 	}
+	if v, ok := _c.mutation.Kind(); ok {
+		if err := section.KindValidator(v); err != nil {
+			return &ValidationError{Name: "kind", err: fmt.Errorf(`ent: validator failed for field "Section.kind": %w`, err)}
+		}
+	}
 	return nil
 }
 
@@ -180,6 +199,10 @@ func (_c *SectionCreate) createSpec() (*Section, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.SectionOrder(); ok {
 		_spec.SetField(section.FieldSectionOrder, field.TypeInt, value)
 		_node.SectionOrder = value
+	}
+	if value, ok := _c.mutation.Kind(); ok {
+		_spec.SetField(section.FieldKind, field.TypeEnum, value)
+		_node.Kind = value
 	}
 	if nodes := _c.mutation.ChildrenIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -324,6 +347,24 @@ func (u *SectionUpsert) AddSectionOrder(v int) *SectionUpsert {
 	return u
 }
 
+// SetKind sets the "kind" field.
+func (u *SectionUpsert) SetKind(v section.Kind) *SectionUpsert {
+	u.Set(section.FieldKind, v)
+	return u
+}
+
+// UpdateKind sets the "kind" field to the value that was provided on create.
+func (u *SectionUpsert) UpdateKind() *SectionUpsert {
+	u.SetExcluded(section.FieldKind)
+	return u
+}
+
+// ClearKind clears the value of the "kind" field.
+func (u *SectionUpsert) ClearKind() *SectionUpsert {
+	u.SetNull(section.FieldKind)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create.
 // Using this option is equivalent to using:
 //
@@ -410,6 +451,27 @@ func (u *SectionUpsertOne) AddSectionOrder(v int) *SectionUpsertOne {
 func (u *SectionUpsertOne) UpdateSectionOrder() *SectionUpsertOne {
 	return u.Update(func(s *SectionUpsert) {
 		s.UpdateSectionOrder()
+	})
+}
+
+// SetKind sets the "kind" field.
+func (u *SectionUpsertOne) SetKind(v section.Kind) *SectionUpsertOne {
+	return u.Update(func(s *SectionUpsert) {
+		s.SetKind(v)
+	})
+}
+
+// UpdateKind sets the "kind" field to the value that was provided on create.
+func (u *SectionUpsertOne) UpdateKind() *SectionUpsertOne {
+	return u.Update(func(s *SectionUpsert) {
+		s.UpdateKind()
+	})
+}
+
+// ClearKind clears the value of the "kind" field.
+func (u *SectionUpsertOne) ClearKind() *SectionUpsertOne {
+	return u.Update(func(s *SectionUpsert) {
+		s.ClearKind()
 	})
 }
 
@@ -662,6 +724,27 @@ func (u *SectionUpsertBulk) AddSectionOrder(v int) *SectionUpsertBulk {
 func (u *SectionUpsertBulk) UpdateSectionOrder() *SectionUpsertBulk {
 	return u.Update(func(s *SectionUpsert) {
 		s.UpdateSectionOrder()
+	})
+}
+
+// SetKind sets the "kind" field.
+func (u *SectionUpsertBulk) SetKind(v section.Kind) *SectionUpsertBulk {
+	return u.Update(func(s *SectionUpsert) {
+		s.SetKind(v)
+	})
+}
+
+// UpdateKind sets the "kind" field to the value that was provided on create.
+func (u *SectionUpsertBulk) UpdateKind() *SectionUpsertBulk {
+	return u.Update(func(s *SectionUpsert) {
+		s.UpdateKind()
+	})
+}
+
+// ClearKind clears the value of the "kind" field.
+func (u *SectionUpsertBulk) ClearKind() *SectionUpsertBulk {
+	return u.Update(func(s *SectionUpsert) {
+		s.ClearKind()
 	})
 }
 
