@@ -23,8 +23,8 @@ func TestEncodeDecodeProgressRoundTrip(t *testing.T) {
 	}
 
 	blob := encodeProgress(in)
-	if len(blob) != progressRecordSize {
-		t.Fatalf("encodeProgress len = %d, want %d", len(blob), progressRecordSize)
+	if len(blob) != progressBlobSize {
+		t.Fatalf("encodeProgress len = %d, want %d", len(blob), progressBlobSize)
 	}
 
 	out, err := decodeProgress(blob)
@@ -46,10 +46,10 @@ func TestDecodeProgressRejectsBadLength(t *testing.T) {
 	if _, err := decodeProgress(nil); err == nil {
 		t.Fatal("decodeProgress(nil) expected error")
 	}
-	if _, err := decodeProgress(make([]byte, progressRecordSize-1)); err == nil {
+	if _, err := decodeProgress(make([]byte, progressBlobSize-1)); err == nil {
 		t.Fatal("decodeProgress(short) expected error")
 	}
-	if _, err := decodeProgress(make([]byte, progressRecordSize+1)); err == nil {
+	if _, err := decodeProgress(make([]byte, progressBlobSize+1)); err == nil {
 		t.Fatal("decodeProgress(long) expected error")
 	}
 }
@@ -94,8 +94,8 @@ func TestEncodeDecodeUserProgressRoundTrip(t *testing.T) {
 	}
 
 	blob := encodeUserProgress(in)
-	if len(blob) != progressRecordSize*len(in) {
-		t.Fatalf("encodeUserProgress len = %d, want %d", len(blob), progressRecordSize*len(in))
+	if len(blob) != progressBlobSize*len(in) {
+		t.Fatalf("encodeUserProgress len = %d, want %d", len(blob), progressBlobSize*len(in))
 	}
 
 	out, err := decodeUserProgress(blob)
@@ -130,7 +130,7 @@ func TestDecodeUserProgressRejectsBadLength(t *testing.T) {
 	if _, err := decodeUserProgress(make([]byte, 1)); err == nil {
 		t.Fatal("decodeUserProgress(1 byte) expected error")
 	}
-	if _, err := decodeUserProgress(make([]byte, progressRecordSize+1)); err == nil {
+	if _, err := decodeUserProgress(make([]byte, progressBlobSize+1)); err == nil {
 		t.Fatal("decodeUserProgress(record+1) expected error")
 	}
 }

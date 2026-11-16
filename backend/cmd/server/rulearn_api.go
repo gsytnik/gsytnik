@@ -156,6 +156,8 @@ func (a *RulearnAPI) startSession(w http.ResponseWriter, r *http.Request) {
 		switch {
 		case errors.Is(err, rulearn.ErrNotLeafSection):
 			http.Error(w, "Bad request", http.StatusBadRequest)
+		case ent.IsNotFound(err):
+			http.Error(w, "Not found", http.StatusNotFound)
 		default:
 			http.Error(w, "Internal server error", http.StatusInternalServerError)
 		}
