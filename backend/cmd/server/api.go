@@ -38,6 +38,8 @@ func (a *API) routes() http.Handler {
 	mux.HandleFunc("POST /rulearn/grade", a.Rulearn.gradeCard)
 	mux.HandleFunc("GET /rulearn/settings", a.Rulearn.getSettings)
 	mux.HandleFunc("PUT /rulearn/settings", a.Rulearn.putSettings)
+	mux.HandleFunc("POST /rulearn/start-session", a.Rulearn.startSession)
+	mux.HandleFunc("GET /rulearn/sections", a.Rulearn.getSections)
 
 	return mux
 }

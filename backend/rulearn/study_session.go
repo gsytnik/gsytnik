@@ -16,6 +16,9 @@ type sectionItem struct {
 	cardIDs []uint32
 }
 
+// ErrNotLeafSection is returned when StartSession is called for a section with children.
+var ErrNotLeafSection = errors.New("start session requires a leaf section")
+
 func (p *ProgressStore) StartSession(accountID int, sectionID int) ([]uint32, error) {
 	ctx := context.Background()
 	sec, err := p.client.Section.Query().
@@ -28,7 +31,7 @@ func (p *ProgressStore) StartSession(accountID int, sectionID int) ([]uint32, er
 	}
 
 	if len(sec.Edges.Children) > 0 {
-		return nil, errors.New("StartSession: can only start session for leaf sections")
+		return nil, ErrNotLeafSection
 	}
 
 	sectionKind := resolveSectionKind(sec)
