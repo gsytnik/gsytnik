@@ -135,6 +135,28 @@ func (a *RulearnAPI) putSettings(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+func (a *RulearnAPI) startSession(w http.ResponseWriter, r *http.Request) {
+	accountID, ok := a.requireAccount(w, r)
+	if !ok {
+		return
+	}
+
+	var req StartSessionRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		http.Error(w, "Invalid request body", http.StatusBadRequest)
+		return
+	}
+
+	cardIDs, err := a.Progress.StartSession(accountID, req.SectionID)
+	if err != nil {
+		http.Error(w, "Internal server error", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	_ = json.NewEncoder(w).Encode(cardIDs)
+}
+
 func validateSettings(req Settings) error {
 	if req.WordCardsDaily < 0 || req.CompositionCardsDaily < 0 || req.InflectionCardsDaily < 0 {
 		return errors.New("daily card counts must be non-negative")

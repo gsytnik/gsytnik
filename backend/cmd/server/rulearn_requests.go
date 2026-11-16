@@ -11,3 +11,7 @@ type Settings struct {
 	InflectionCardsDaily  int    `json:"inflectionCardsDaily"`
 	Voice                 string `json:"voice"`
 }
+
+type StartSessionRequest struct {
+	SectionID int `json:"sectionId"`
+}

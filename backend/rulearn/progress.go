@@ -105,7 +105,7 @@ func (p *ProgressStore) UpdateProgress(accountID int, cardID uint32, rating fsrs
 	cardBlob := encodeProgress(progressFromFsrs(cardID, info.Card))
 	entry.blob = applyCard(entry.blob, cardID, cardBlob, idx)
 
-	saved, err := p.upsertProgress(accountID, entry, []cardWrite{{cardID, cardBlob}})
+	saved, err := p.upsertProgress(accountID, entry, []cardWrite{{cardID: cardID, cardBlob: cardBlob}})
 	if err != nil {
 		return err
 	}
@@ -184,7 +184,7 @@ func (p *ProgressStore) GetOrCreate(accountID int) (progressCacheEntry, error) {
 	return progress, nil
 }
 
-func (p *ProgressStore) upsertProgress(accountID int, entry progressCacheEntry, cards []cardWrite) (progressCacheEntry, error) {
+func (p *ProgressStore) upsertProgress(accountID int, entry progressCacheEntry, writes []cardWrite) (progressCacheEntry, error) {
 	ctx := context.Background()
 	n, err := p.client.UserProgress.Update().
 		Where(
@@ -219,7 +219,7 @@ func (p *ProgressStore) upsertProgress(accountID int, entry progressCacheEntry, 
 	}
 
 	fresh.blob = append([]byte(nil), fresh.blob...)
-	for _, c := range cards {
+	for _, c := range writes {
 		fresh.blob = applyCard(fresh.blob, c.cardID, c.cardBlob, getCardIdx(fresh.blob, c.cardID))
 	}
 	// Keep counter updates from the caller; conflict reload only refreshes blob base.
