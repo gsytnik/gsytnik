@@ -1,6 +1,6 @@
 module github.com/gsytnik/gsytnik/backend
 
-go 1.27.3
+go 1.27.4
 
 require (
 	entgo.io/ent v0.14.7-0.20261014065818-8037bc89bcab
