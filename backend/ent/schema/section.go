@@ -23,6 +23,7 @@ func (Section) Fields() []ent.Field {
 		field.String("slug").NotEmpty().Unique(),
 		field.String("title").NotEmpty(),
 		field.Int("section_order"),
+		field.Enum("kind").Values(SectionTypeWord, SectionTypeComposition, SectionTypeInflection).Optional(),
 	}
 }
 

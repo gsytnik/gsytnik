@@ -19,6 +19,7 @@ type API struct {
 	Sessions       auth.SessionStore
 	CookieSettings cookieSettings
 	ResumePDF      *ResumePDFStore
+	Rulearn        *RulearnAPI
 }
 
 func (a *API) routes() http.Handler {
@@ -34,6 +35,11 @@ func (a *API) routes() http.Handler {
 	mux.HandleFunc("GET /username/available", a.usernameAvailable)
 	mux.HandleFunc("POST /logout", a.logout)
 	mux.HandleFunc("GET /resume", a.downloadResume)
+	mux.HandleFunc("POST /rulearn/grade", a.Rulearn.gradeCard)
+	mux.HandleFunc("GET /rulearn/settings", a.Rulearn.getSettings)
+	mux.HandleFunc("PUT /rulearn/settings", a.Rulearn.putSettings)
+	mux.HandleFunc("POST /rulearn/start-session", a.Rulearn.startSession)
+	mux.HandleFunc("GET /rulearn/sections", a.Rulearn.getSections)
 
 	return mux
 }
@@ -73,7 +79,7 @@ func (a *API) login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	username, err := a.Auth.Login(loginRequest.Username, loginRequest.Password)
+	accountID, err := a.Auth.Login(loginRequest.Username, loginRequest.Password)
 	if err != nil {
 		switch {
 		case errors.Is(err, auth.ErrInvalidCredentials):
@@ -89,7 +95,7 @@ func (a *API) login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	token, err := a.Sessions.Create(username, auth.DefaultSessionTTL)
+	token, err := a.Sessions.Create(accountID, auth.DefaultSessionTTL)
 	if err != nil {
 		http.Error(w, "Failed to create session", http.StatusInternalServerError)
 		return
@@ -107,7 +113,7 @@ func (a *API) me(w http.ResponseWriter, r *http.Request) {
 	}
 
 	token := cookie.Value
-	username, err := a.Sessions.Restore(token)
+	_, username, err := a.Sessions.Restore(token)
 	if err != nil {
 		switch {
 		case errors.Is(err, auth.ErrSessionNotFound):

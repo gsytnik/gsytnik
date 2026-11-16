@@ -20,6 +20,14 @@ const (
 	FieldCodecVersion = "codec_version"
 	// FieldRowVersion holds the string denoting the row_version field in the database.
 	FieldRowVersion = "row_version"
+	// FieldDayKey holds the string denoting the day_key field in the database.
+	FieldDayKey = "day_key"
+	// FieldWordNewToday holds the string denoting the word_new_today field in the database.
+	FieldWordNewToday = "word_new_today"
+	// FieldCompositionNewToday holds the string denoting the composition_new_today field in the database.
+	FieldCompositionNewToday = "composition_new_today"
+	// FieldInflectionNewToday holds the string denoting the inflection_new_today field in the database.
+	FieldInflectionNewToday = "inflection_new_today"
 	// FieldUpdatedAt holds the string denoting the updated_at field in the database.
 	FieldUpdatedAt = "updated_at"
 	// EdgeAccount holds the string denoting the account edge name in mutations.
@@ -41,6 +49,10 @@ var Columns = []string{
 	FieldBlob,
 	FieldCodecVersion,
 	FieldRowVersion,
+	FieldDayKey,
+	FieldWordNewToday,
+	FieldCompositionNewToday,
+	FieldInflectionNewToday,
 	FieldUpdatedAt,
 }
 
@@ -76,6 +88,20 @@ var (
 	DefaultRowVersion int
 	// RowVersionValidator is a validator for the "row_version" field. It is called by the builders before save.
 	RowVersionValidator func(int) error
+	// DefaultDayKey holds the default value on creation for the "day_key" field.
+	DefaultDayKey string
+	// DefaultWordNewToday holds the default value on creation for the "word_new_today" field.
+	DefaultWordNewToday int
+	// WordNewTodayValidator is a validator for the "word_new_today" field. It is called by the builders before save.
+	WordNewTodayValidator func(int) error
+	// DefaultCompositionNewToday holds the default value on creation for the "composition_new_today" field.
+	DefaultCompositionNewToday int
+	// CompositionNewTodayValidator is a validator for the "composition_new_today" field. It is called by the builders before save.
+	CompositionNewTodayValidator func(int) error
+	// DefaultInflectionNewToday holds the default value on creation for the "inflection_new_today" field.
+	DefaultInflectionNewToday int
+	// InflectionNewTodayValidator is a validator for the "inflection_new_today" field. It is called by the builders before save.
+	InflectionNewTodayValidator func(int) error
 	// DefaultUpdatedAt holds the default value on creation for the "updated_at" field.
 	DefaultUpdatedAt func() time.Time
 	// UpdateDefaultUpdatedAt holds the default value on update for the "updated_at" field.
@@ -98,6 +124,26 @@ func ByCodecVersion(opts ...sql.OrderTermOption) OrderOption {
 // ByRowVersion orders the results by the row_version field.
 func ByRowVersion(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldRowVersion, opts...).ToFunc()
+}
+
+// ByDayKey orders the results by the day_key field.
+func ByDayKey(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldDayKey, opts...).ToFunc()
+}
+
+// ByWordNewToday orders the results by the word_new_today field.
+func ByWordNewToday(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldWordNewToday, opts...).ToFunc()
+}
+
+// ByCompositionNewToday orders the results by the composition_new_today field.
+func ByCompositionNewToday(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCompositionNewToday, opts...).ToFunc()
+}
+
+// ByInflectionNewToday orders the results by the inflection_new_today field.
+func ByInflectionNewToday(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldInflectionNewToday, opts...).ToFunc()
 }
 
 // ByUpdatedAt orders the results by the updated_at field.

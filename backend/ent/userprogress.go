@@ -24,6 +24,14 @@ type UserProgress struct {
 	CodecVersion int `json:"codec_version,omitempty"`
 	// RowVersion holds the value of the "row_version" field.
 	RowVersion int `json:"row_version,omitempty"`
+	// DayKey holds the value of the "day_key" field.
+	DayKey string `json:"day_key,omitempty"`
+	// WordNewToday holds the value of the "word_new_today" field.
+	WordNewToday int `json:"word_new_today,omitempty"`
+	// CompositionNewToday holds the value of the "composition_new_today" field.
+	CompositionNewToday int `json:"composition_new_today,omitempty"`
+	// InflectionNewToday holds the value of the "inflection_new_today" field.
+	InflectionNewToday int `json:"inflection_new_today,omitempty"`
 	// UpdatedAt holds the value of the "updated_at" field.
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -60,8 +68,10 @@ func (*UserProgress) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case userprogress.FieldBlob:
 			values[i] = new([]byte)
-		case userprogress.FieldID, userprogress.FieldCodecVersion, userprogress.FieldRowVersion:
+		case userprogress.FieldID, userprogress.FieldCodecVersion, userprogress.FieldRowVersion, userprogress.FieldWordNewToday, userprogress.FieldCompositionNewToday, userprogress.FieldInflectionNewToday:
 			values[i] = new(sql.NullInt64)
+		case userprogress.FieldDayKey:
+			values[i] = new(sql.NullString)
 		case userprogress.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
 		case userprogress.ForeignKeys[0]: // account_progress
@@ -104,6 +114,30 @@ func (_m *UserProgress) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field row_version", values[i])
 			} else if value.Valid {
 				_m.RowVersion = int(value.Int64)
+			}
+		case userprogress.FieldDayKey:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field day_key", values[i])
+			} else if value.Valid {
+				_m.DayKey = value.String
+			}
+		case userprogress.FieldWordNewToday:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field word_new_today", values[i])
+			} else if value.Valid {
+				_m.WordNewToday = int(value.Int64)
+			}
+		case userprogress.FieldCompositionNewToday:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field composition_new_today", values[i])
+			} else if value.Valid {
+				_m.CompositionNewToday = int(value.Int64)
+			}
+		case userprogress.FieldInflectionNewToday:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field inflection_new_today", values[i])
+			} else if value.Valid {
+				_m.InflectionNewToday = int(value.Int64)
 			}
 		case userprogress.FieldUpdatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -167,6 +201,18 @@ func (_m *UserProgress) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("row_version=")
 	builder.WriteString(fmt.Sprintf("%v", _m.RowVersion))
+	builder.WriteString(", ")
+	builder.WriteString("day_key=")
+	builder.WriteString(_m.DayKey)
+	builder.WriteString(", ")
+	builder.WriteString("word_new_today=")
+	builder.WriteString(fmt.Sprintf("%v", _m.WordNewToday))
+	builder.WriteString(", ")
+	builder.WriteString("composition_new_today=")
+	builder.WriteString(fmt.Sprintf("%v", _m.CompositionNewToday))
+	builder.WriteString(", ")
+	builder.WriteString("inflection_new_today=")
+	builder.WriteString(fmt.Sprintf("%v", _m.InflectionNewToday))
 	builder.WriteString(", ")
 	builder.WriteString("updated_at=")
 	builder.WriteString(_m.UpdatedAt.Format(time.ANSIC))

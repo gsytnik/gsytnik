@@ -1248,6 +1248,23 @@ func (m *SectionMutation) OldSectionOrder(ctx context.Context) (v int, err error
 	return oldValue.SectionOrder, nil
 }
 
+// OldKind returns the old "kind" field's value of the Section entity.
+// If the Section object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SectionMutation) OldKind(ctx context.Context) (v section.Kind, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldKind is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKind: %w", err)
+	}
+	return oldValue.Kind, nil
+}
+
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
@@ -1259,6 +1276,8 @@ func (m *SectionMutation) OldField(ctx context.Context, name string) (ent.Value,
 		return m.OldTitle(ctx)
 	case section.FieldSectionOrder:
 		return m.OldSectionOrder(ctx)
+	case section.FieldKind:
+		return m.OldKind(ctx)
 	}
 	return nil, fmt.Errorf("unknown Section field %s", name)
 }
@@ -1818,6 +1837,74 @@ func (m *UserProgressMutation) OldRowVersion(ctx context.Context) (v int, err er
 	return oldValue.RowVersion, nil
 }
 
+// OldDayKey returns the old "day_key" field's value of the UserProgress entity.
+// If the UserProgress object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserProgressMutation) OldDayKey(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldDayKey is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldDayKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDayKey: %w", err)
+	}
+	return oldValue.DayKey, nil
+}
+
+// OldWordNewToday returns the old "word_new_today" field's value of the UserProgress entity.
+// If the UserProgress object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserProgressMutation) OldWordNewToday(ctx context.Context) (v int, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWordNewToday is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWordNewToday requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWordNewToday: %w", err)
+	}
+	return oldValue.WordNewToday, nil
+}
+
+// OldCompositionNewToday returns the old "composition_new_today" field's value of the UserProgress entity.
+// If the UserProgress object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserProgressMutation) OldCompositionNewToday(ctx context.Context) (v int, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCompositionNewToday is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCompositionNewToday requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCompositionNewToday: %w", err)
+	}
+	return oldValue.CompositionNewToday, nil
+}
+
+// OldInflectionNewToday returns the old "inflection_new_today" field's value of the UserProgress entity.
+// If the UserProgress object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserProgressMutation) OldInflectionNewToday(ctx context.Context) (v int, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldInflectionNewToday is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldInflectionNewToday requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInflectionNewToday: %w", err)
+	}
+	return oldValue.InflectionNewToday, nil
+}
+
 // OldUpdatedAt returns the old "updated_at" field's value of the UserProgress entity.
 // If the UserProgress object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -1846,6 +1933,14 @@ func (m *UserProgressMutation) OldField(ctx context.Context, name string) (ent.V
 		return m.OldCodecVersion(ctx)
 	case userprogress.FieldRowVersion:
 		return m.OldRowVersion(ctx)
+	case userprogress.FieldDayKey:
+		return m.OldDayKey(ctx)
+	case userprogress.FieldWordNewToday:
+		return m.OldWordNewToday(ctx)
+	case userprogress.FieldCompositionNewToday:
+		return m.OldCompositionNewToday(ctx)
+	case userprogress.FieldInflectionNewToday:
+		return m.OldInflectionNewToday(ctx)
 	case userprogress.FieldUpdatedAt:
 		return m.OldUpdatedAt(ctx)
 	}

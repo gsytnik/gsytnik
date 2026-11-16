@@ -3,6 +3,8 @@
 package section
 
 import (
+	"fmt"
+
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 )
@@ -18,6 +20,8 @@ const (
 	FieldTitle = "title"
 	// FieldSectionOrder holds the string denoting the section_order field in the database.
 	FieldSectionOrder = "section_order"
+	// FieldKind holds the string denoting the kind field in the database.
+	FieldKind = "kind"
 	// EdgeChildren holds the string denoting the children edge name in mutations.
 	EdgeChildren = "children"
 	// EdgeParent holds the string denoting the parent edge name in mutations.
@@ -49,6 +53,7 @@ var Columns = []string{
 	FieldSlug,
 	FieldTitle,
 	FieldSectionOrder,
+	FieldKind,
 }
 
 // ForeignKeys holds the SQL foreign-keys that are owned by the "sections"
@@ -79,6 +84,30 @@ var (
 	TitleValidator func(string) error
 )
 
+// Kind defines the type for the "kind" enum field.
+type Kind string
+
+// Kind values.
+const (
+	KindWord        Kind = "word"
+	KindComposition Kind = "composition"
+	KindInflection  Kind = "inflection"
+)
+
+func (k Kind) String() string {
+	return string(k)
+}
+
+// KindValidator is a validator for the "kind" field enum values. It is called by the builders before save.
+func KindValidator(k Kind) error {
+	switch k {
+	case KindWord, KindComposition, KindInflection:
+		return nil
+	default:
+		return fmt.Errorf("section: invalid enum value for kind field: %q", k)
+	}
+}
+
 // OrderOption defines the ordering options for the Section queries.
 type OrderOption func(*sql.Selector)
 
@@ -100,6 +129,11 @@ func ByTitle(opts ...sql.OrderTermOption) OrderOption {
 // BySectionOrder orders the results by the section_order field.
 func BySectionOrder(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSectionOrder, opts...).ToFunc()
+}
+
+// ByKind orders the results by the kind field.
+func ByKind(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldKind, opts...).ToFunc()
 }
 
 // ByChildrenCount orders the results by children count.

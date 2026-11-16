@@ -30,15 +30,13 @@ func hashSessionToken(token string) string {
 	return hash
 }
 
-func (store *EntSessionStore) Create(username string, ttl time.Duration) (token string, err error) {
-	canonical, err := normalizeUsername(username)
-	assert.That(err == nil && canonical == username, "Create: username must be canonical")
+func (store *EntSessionStore) Create(accountID int, ttl time.Duration) (token string, err error) {
 	assert.That(ttl > 0, "Create: ttl must be positive")
 
 	ctx := context.Background()
 
 	acc, err := store.client.Account.Query().
-		Where(account.UsernameEQ(username)).
+		Where(account.IDEQ(accountID)).
 		Only(ctx)
 	if err != nil {
 		if ent.IsNotFound(err) {
@@ -85,9 +83,9 @@ func (store *EntSessionStore) Create(username string, ttl time.Duration) (token 
 	return token, nil
 }
 
-func (store *EntSessionStore) Restore(token string) (string, error) {
+func (store *EntSessionStore) Restore(token string) (int, string, error) {
 	if token == "" {
-		return "", ErrSessionNotFound
+		return 0, "", ErrSessionNotFound
 	}
 
 	ctx := context.Background()
@@ -97,18 +95,18 @@ func (store *EntSessionStore) Restore(token string) (string, error) {
 		Only(ctx)
 	if err != nil {
 		if ent.IsNotFound(err) {
-			return "", ErrSessionNotFound
+			return 0, "", ErrSessionNotFound
 		}
-		return "", err
+		return 0, "", err
 	}
 
 	if !time.Now().Before(row.ExpiresAt) {
-		return "", ErrSessionNotFound
+		return 0, "", ErrSessionNotFound
 	}
 
 	acc := row.Edges.Account
 	assert.That(acc != nil, "Restore: session missing account edge")
-	return acc.Username, nil
+	return acc.ID, acc.Username, nil
 }
 
 func (store *EntSessionStore) Delete(token string) error {

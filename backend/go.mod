@@ -1,6 +1,6 @@
 module github.com/gsytnik/gsytnik/backend
 
-go 1.27.3
+go 1.27.4
 
 require (
 	entgo.io/ent v0.14.7-0.20261014065818-8037bc89bcab
@@ -22,6 +22,7 @@ require (
 	github.com/joho/godotenv v1.5.1 // indirect
 	github.com/lib/pq v1.12.3 // indirect
 	github.com/mitchellh/go-wordwrap v1.0.1 // indirect
+	github.com/open-spaced-repetition/go-fsrs/v4 v4.0.0 // indirect
 	github.com/rogpeppe/go-internal v1.16.0 // indirect
 	github.com/zclconf/go-cty v1.14.4 // indirect
 	github.com/zclconf/go-cty-yaml v1.1.0 // indirect

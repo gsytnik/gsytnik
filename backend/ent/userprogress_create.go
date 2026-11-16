@@ -57,6 +57,62 @@ func (_c *UserProgressCreate) SetNillableRowVersion(v *int) *UserProgressCreate 
 	return _c
 }
 
+// SetDayKey sets the "day_key" field.
+func (_c *UserProgressCreate) SetDayKey(v string) *UserProgressCreate {
+	_c.mutation.SetDayKey(v)
+	return _c
+}
+
+// SetNillableDayKey sets the "day_key" field if the given value is not nil.
+func (_c *UserProgressCreate) SetNillableDayKey(v *string) *UserProgressCreate {
+	if v != nil {
+		_c.SetDayKey(*v)
+	}
+	return _c
+}
+
+// SetWordNewToday sets the "word_new_today" field.
+func (_c *UserProgressCreate) SetWordNewToday(v int) *UserProgressCreate {
+	_c.mutation.SetWordNewToday(v)
+	return _c
+}
+
+// SetNillableWordNewToday sets the "word_new_today" field if the given value is not nil.
+func (_c *UserProgressCreate) SetNillableWordNewToday(v *int) *UserProgressCreate {
+	if v != nil {
+		_c.SetWordNewToday(*v)
+	}
+	return _c
+}
+
+// SetCompositionNewToday sets the "composition_new_today" field.
+func (_c *UserProgressCreate) SetCompositionNewToday(v int) *UserProgressCreate {
+	_c.mutation.SetCompositionNewToday(v)
+	return _c
+}
+
+// SetNillableCompositionNewToday sets the "composition_new_today" field if the given value is not nil.
+func (_c *UserProgressCreate) SetNillableCompositionNewToday(v *int) *UserProgressCreate {
+	if v != nil {
+		_c.SetCompositionNewToday(*v)
+	}
+	return _c
+}
+
+// SetInflectionNewToday sets the "inflection_new_today" field.
+func (_c *UserProgressCreate) SetInflectionNewToday(v int) *UserProgressCreate {
+	_c.mutation.SetInflectionNewToday(v)
+	return _c
+}
+
+// SetNillableInflectionNewToday sets the "inflection_new_today" field if the given value is not nil.
+func (_c *UserProgressCreate) SetNillableInflectionNewToday(v *int) *UserProgressCreate {
+	if v != nil {
+		_c.SetInflectionNewToday(*v)
+	}
+	return _c
+}
+
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *UserProgressCreate) SetUpdatedAt(v time.Time) *UserProgressCreate {
 	_c.mutation.SetUpdatedAt(v)
@@ -129,6 +185,22 @@ func (_c *UserProgressCreate) defaults() {
 		v := userprogress.DefaultRowVersion
 		_c.mutation.SetRowVersion(v)
 	}
+	if _, ok := _c.mutation.DayKey(); !ok {
+		v := userprogress.DefaultDayKey
+		_c.mutation.SetDayKey(v)
+	}
+	if _, ok := _c.mutation.WordNewToday(); !ok {
+		v := userprogress.DefaultWordNewToday
+		_c.mutation.SetWordNewToday(v)
+	}
+	if _, ok := _c.mutation.CompositionNewToday(); !ok {
+		v := userprogress.DefaultCompositionNewToday
+		_c.mutation.SetCompositionNewToday(v)
+	}
+	if _, ok := _c.mutation.InflectionNewToday(); !ok {
+		v := userprogress.DefaultInflectionNewToday
+		_c.mutation.SetInflectionNewToday(v)
+	}
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
 		v := userprogress.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
@@ -154,6 +226,33 @@ func (_c *UserProgressCreate) check() error {
 	if v, ok := _c.mutation.RowVersion(); ok {
 		if err := userprogress.RowVersionValidator(v); err != nil {
 			return &ValidationError{Name: "row_version", err: fmt.Errorf(`ent: validator failed for field "UserProgress.row_version": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.DayKey(); !ok {
+		return &ValidationError{Name: "day_key", err: errors.New(`ent: missing required field "UserProgress.day_key"`)}
+	}
+	if _, ok := _c.mutation.WordNewToday(); !ok {
+		return &ValidationError{Name: "word_new_today", err: errors.New(`ent: missing required field "UserProgress.word_new_today"`)}
+	}
+	if v, ok := _c.mutation.WordNewToday(); ok {
+		if err := userprogress.WordNewTodayValidator(v); err != nil {
+			return &ValidationError{Name: "word_new_today", err: fmt.Errorf(`ent: validator failed for field "UserProgress.word_new_today": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.CompositionNewToday(); !ok {
+		return &ValidationError{Name: "composition_new_today", err: errors.New(`ent: missing required field "UserProgress.composition_new_today"`)}
+	}
+	if v, ok := _c.mutation.CompositionNewToday(); ok {
+		if err := userprogress.CompositionNewTodayValidator(v); err != nil {
+			return &ValidationError{Name: "composition_new_today", err: fmt.Errorf(`ent: validator failed for field "UserProgress.composition_new_today": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.InflectionNewToday(); !ok {
+		return &ValidationError{Name: "inflection_new_today", err: errors.New(`ent: missing required field "UserProgress.inflection_new_today"`)}
+	}
+	if v, ok := _c.mutation.InflectionNewToday(); ok {
+		if err := userprogress.InflectionNewTodayValidator(v); err != nil {
+			return &ValidationError{Name: "inflection_new_today", err: fmt.Errorf(`ent: validator failed for field "UserProgress.inflection_new_today": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
@@ -200,6 +299,22 @@ func (_c *UserProgressCreate) createSpec() (*UserProgress, *sqlgraph.CreateSpec)
 	if value, ok := _c.mutation.RowVersion(); ok {
 		_spec.SetField(userprogress.FieldRowVersion, field.TypeInt, value)
 		_node.RowVersion = value
+	}
+	if value, ok := _c.mutation.DayKey(); ok {
+		_spec.SetField(userprogress.FieldDayKey, field.TypeString, value)
+		_node.DayKey = value
+	}
+	if value, ok := _c.mutation.WordNewToday(); ok {
+		_spec.SetField(userprogress.FieldWordNewToday, field.TypeInt, value)
+		_node.WordNewToday = value
+	}
+	if value, ok := _c.mutation.CompositionNewToday(); ok {
+		_spec.SetField(userprogress.FieldCompositionNewToday, field.TypeInt, value)
+		_node.CompositionNewToday = value
+	}
+	if value, ok := _c.mutation.InflectionNewToday(); ok {
+		_spec.SetField(userprogress.FieldInflectionNewToday, field.TypeInt, value)
+		_node.InflectionNewToday = value
 	}
 	if value, ok := _c.mutation.UpdatedAt(); ok {
 		_spec.SetField(userprogress.FieldUpdatedAt, field.TypeTime, value)
@@ -322,6 +437,72 @@ func (u *UserProgressUpsert) AddRowVersion(v int) *UserProgressUpsert {
 	return u
 }
 
+// SetDayKey sets the "day_key" field.
+func (u *UserProgressUpsert) SetDayKey(v string) *UserProgressUpsert {
+	u.Set(userprogress.FieldDayKey, v)
+	return u
+}
+
+// UpdateDayKey sets the "day_key" field to the value that was provided on create.
+func (u *UserProgressUpsert) UpdateDayKey() *UserProgressUpsert {
+	u.SetExcluded(userprogress.FieldDayKey)
+	return u
+}
+
+// SetWordNewToday sets the "word_new_today" field.
+func (u *UserProgressUpsert) SetWordNewToday(v int) *UserProgressUpsert {
+	u.Set(userprogress.FieldWordNewToday, v)
+	return u
+}
+
+// UpdateWordNewToday sets the "word_new_today" field to the value that was provided on create.
+func (u *UserProgressUpsert) UpdateWordNewToday() *UserProgressUpsert {
+	u.SetExcluded(userprogress.FieldWordNewToday)
+	return u
+}
+
+// AddWordNewToday adds v to the "word_new_today" field.
+func (u *UserProgressUpsert) AddWordNewToday(v int) *UserProgressUpsert {
+	u.Add(userprogress.FieldWordNewToday, v)
+	return u
+}
+
+// SetCompositionNewToday sets the "composition_new_today" field.
+func (u *UserProgressUpsert) SetCompositionNewToday(v int) *UserProgressUpsert {
+	u.Set(userprogress.FieldCompositionNewToday, v)
+	return u
+}
+
+// UpdateCompositionNewToday sets the "composition_new_today" field to the value that was provided on create.
+func (u *UserProgressUpsert) UpdateCompositionNewToday() *UserProgressUpsert {
+	u.SetExcluded(userprogress.FieldCompositionNewToday)
+	return u
+}
+
+// AddCompositionNewToday adds v to the "composition_new_today" field.
+func (u *UserProgressUpsert) AddCompositionNewToday(v int) *UserProgressUpsert {
+	u.Add(userprogress.FieldCompositionNewToday, v)
+	return u
+}
+
+// SetInflectionNewToday sets the "inflection_new_today" field.
+func (u *UserProgressUpsert) SetInflectionNewToday(v int) *UserProgressUpsert {
+	u.Set(userprogress.FieldInflectionNewToday, v)
+	return u
+}
+
+// UpdateInflectionNewToday sets the "inflection_new_today" field to the value that was provided on create.
+func (u *UserProgressUpsert) UpdateInflectionNewToday() *UserProgressUpsert {
+	u.SetExcluded(userprogress.FieldInflectionNewToday)
+	return u
+}
+
+// AddInflectionNewToday adds v to the "inflection_new_today" field.
+func (u *UserProgressUpsert) AddInflectionNewToday(v int) *UserProgressUpsert {
+	u.Add(userprogress.FieldInflectionNewToday, v)
+	return u
+}
+
 // SetUpdatedAt sets the "updated_at" field.
 func (u *UserProgressUpsert) SetUpdatedAt(v time.Time) *UserProgressUpsert {
 	u.Set(userprogress.FieldUpdatedAt, v)
@@ -427,6 +608,83 @@ func (u *UserProgressUpsertOne) AddRowVersion(v int) *UserProgressUpsertOne {
 func (u *UserProgressUpsertOne) UpdateRowVersion() *UserProgressUpsertOne {
 	return u.Update(func(s *UserProgressUpsert) {
 		s.UpdateRowVersion()
+	})
+}
+
+// SetDayKey sets the "day_key" field.
+func (u *UserProgressUpsertOne) SetDayKey(v string) *UserProgressUpsertOne {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.SetDayKey(v)
+	})
+}
+
+// UpdateDayKey sets the "day_key" field to the value that was provided on create.
+func (u *UserProgressUpsertOne) UpdateDayKey() *UserProgressUpsertOne {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.UpdateDayKey()
+	})
+}
+
+// SetWordNewToday sets the "word_new_today" field.
+func (u *UserProgressUpsertOne) SetWordNewToday(v int) *UserProgressUpsertOne {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.SetWordNewToday(v)
+	})
+}
+
+// AddWordNewToday adds v to the "word_new_today" field.
+func (u *UserProgressUpsertOne) AddWordNewToday(v int) *UserProgressUpsertOne {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.AddWordNewToday(v)
+	})
+}
+
+// UpdateWordNewToday sets the "word_new_today" field to the value that was provided on create.
+func (u *UserProgressUpsertOne) UpdateWordNewToday() *UserProgressUpsertOne {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.UpdateWordNewToday()
+	})
+}
+
+// SetCompositionNewToday sets the "composition_new_today" field.
+func (u *UserProgressUpsertOne) SetCompositionNewToday(v int) *UserProgressUpsertOne {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.SetCompositionNewToday(v)
+	})
+}
+
+// AddCompositionNewToday adds v to the "composition_new_today" field.
+func (u *UserProgressUpsertOne) AddCompositionNewToday(v int) *UserProgressUpsertOne {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.AddCompositionNewToday(v)
+	})
+}
+
+// UpdateCompositionNewToday sets the "composition_new_today" field to the value that was provided on create.
+func (u *UserProgressUpsertOne) UpdateCompositionNewToday() *UserProgressUpsertOne {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.UpdateCompositionNewToday()
+	})
+}
+
+// SetInflectionNewToday sets the "inflection_new_today" field.
+func (u *UserProgressUpsertOne) SetInflectionNewToday(v int) *UserProgressUpsertOne {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.SetInflectionNewToday(v)
+	})
+}
+
+// AddInflectionNewToday adds v to the "inflection_new_today" field.
+func (u *UserProgressUpsertOne) AddInflectionNewToday(v int) *UserProgressUpsertOne {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.AddInflectionNewToday(v)
+	})
+}
+
+// UpdateInflectionNewToday sets the "inflection_new_today" field to the value that was provided on create.
+func (u *UserProgressUpsertOne) UpdateInflectionNewToday() *UserProgressUpsertOne {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.UpdateInflectionNewToday()
 	})
 }
 
@@ -701,6 +959,83 @@ func (u *UserProgressUpsertBulk) AddRowVersion(v int) *UserProgressUpsertBulk {
 func (u *UserProgressUpsertBulk) UpdateRowVersion() *UserProgressUpsertBulk {
 	return u.Update(func(s *UserProgressUpsert) {
 		s.UpdateRowVersion()
+	})
+}
+
+// SetDayKey sets the "day_key" field.
+func (u *UserProgressUpsertBulk) SetDayKey(v string) *UserProgressUpsertBulk {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.SetDayKey(v)
+	})
+}
+
+// UpdateDayKey sets the "day_key" field to the value that was provided on create.
+func (u *UserProgressUpsertBulk) UpdateDayKey() *UserProgressUpsertBulk {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.UpdateDayKey()
+	})
+}
+
+// SetWordNewToday sets the "word_new_today" field.
+func (u *UserProgressUpsertBulk) SetWordNewToday(v int) *UserProgressUpsertBulk {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.SetWordNewToday(v)
+	})
+}
+
+// AddWordNewToday adds v to the "word_new_today" field.
+func (u *UserProgressUpsertBulk) AddWordNewToday(v int) *UserProgressUpsertBulk {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.AddWordNewToday(v)
+	})
+}
+
+// UpdateWordNewToday sets the "word_new_today" field to the value that was provided on create.
+func (u *UserProgressUpsertBulk) UpdateWordNewToday() *UserProgressUpsertBulk {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.UpdateWordNewToday()
+	})
+}
+
+// SetCompositionNewToday sets the "composition_new_today" field.
+func (u *UserProgressUpsertBulk) SetCompositionNewToday(v int) *UserProgressUpsertBulk {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.SetCompositionNewToday(v)
+	})
+}
+
+// AddCompositionNewToday adds v to the "composition_new_today" field.
+func (u *UserProgressUpsertBulk) AddCompositionNewToday(v int) *UserProgressUpsertBulk {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.AddCompositionNewToday(v)
+	})
+}
+
+// UpdateCompositionNewToday sets the "composition_new_today" field to the value that was provided on create.
+func (u *UserProgressUpsertBulk) UpdateCompositionNewToday() *UserProgressUpsertBulk {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.UpdateCompositionNewToday()
+	})
+}
+
+// SetInflectionNewToday sets the "inflection_new_today" field.
+func (u *UserProgressUpsertBulk) SetInflectionNewToday(v int) *UserProgressUpsertBulk {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.SetInflectionNewToday(v)
+	})
+}
+
+// AddInflectionNewToday adds v to the "inflection_new_today" field.
+func (u *UserProgressUpsertBulk) AddInflectionNewToday(v int) *UserProgressUpsertBulk {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.AddInflectionNewToday(v)
+	})
+}
+
+// UpdateInflectionNewToday sets the "inflection_new_today" field to the value that was provided on create.
+func (u *UserProgressUpsertBulk) UpdateInflectionNewToday() *UserProgressUpsertBulk {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.UpdateInflectionNewToday()
 	})
 }
 
