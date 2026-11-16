@@ -169,3 +169,19 @@ func TestProgressToFsrsZeroLastReview(t *testing.T) {
 		t.Fatalf("LastReview = %v, want zero time", card.LastReview)
 	}
 }
+
+func TestGetCardIdxRequiresPresentCard(t *testing.T) {
+	blob := encodeUserProgress([]*Progress{
+		{CardID: 10, Due: 1},
+		{CardID: 20, Due: 2},
+	})
+	if got := getCardIdx(blob, 20); got != 1 {
+		t.Fatalf("getCardIdx(20) = %d, want 1", got)
+	}
+	if got := getCardIdx(blob, 99); got != -1 {
+		t.Fatalf("getCardIdx(99) = %d, want -1", got)
+	}
+	if got := getCardIdx(nil, 10); got != -1 {
+		t.Fatalf("getCardIdx(nil) = %d, want -1", got)
+	}
+}

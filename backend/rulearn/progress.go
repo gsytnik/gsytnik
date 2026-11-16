@@ -10,10 +10,17 @@ import (
 
 	"github.com/gsytnik/gsytnik/backend/ent"
 	"github.com/gsytnik/gsytnik/backend/ent/account"
+	"github.com/gsytnik/gsytnik/backend/ent/studycard"
 	"github.com/gsytnik/gsytnik/backend/ent/userprogress"
 	"github.com/gsytnik/gsytnik/backend/internal/assert"
 	fsrs "github.com/open-spaced-repetition/go-fsrs/v4"
 )
+
+// ErrUnknownStudyCard is returned when grading a card ID that is not in the catalogue.
+var ErrUnknownStudyCard = errors.New("study card not found")
+
+// ErrCardNotInProgress is returned when grading a card that has not been introduced into the user's progress blob.
+var ErrCardNotInProgress = errors.New("card not in user progress")
 
 type ProgressStore struct {
 	client *ent.Client
@@ -78,6 +85,17 @@ type cardWrite struct {
 }
 
 func (p *ProgressStore) UpdateProgress(accountID int, cardID uint32, rating fsrs.Rating) error {
+	ctx := context.Background()
+	exists, err := p.client.StudyCard.Query().
+		Where(studycard.IDEQ(int(cardID))).
+		Exist(ctx)
+	if err != nil {
+		return err
+	}
+	if !exists {
+		return ErrUnknownStudyCard
+	}
+
 	lock := lockAccountProgress(accountID)
 	defer lock.Unlock()
 	entry, err := p.GetOrCreate(accountID)
@@ -86,18 +104,18 @@ func (p *ProgressStore) UpdateProgress(accountID int, cardID uint32, rating fsrs
 	}
 	entry.blob = append([]byte(nil), entry.blob...)
 
-	now := time.Now()
 	idx := getCardIdx(entry.blob, cardID)
-	currentFsrs := fsrs.NewCard(now)
-	if idx >= 0 {
-		start := idx * progressBlobSize
-		decoded, err := decodeProgress(entry.blob[start : start+progressBlobSize])
-		if err != nil {
-			return err
-		}
-		currentFsrs = progressToFsrs(decoded)
+	if idx < 0 {
+		return ErrCardNotInProgress
 	}
-	info, err := scheduler.Next(currentFsrs, now, rating)
+
+	start := idx * progressBlobSize
+	decoded, err := decodeProgress(entry.blob[start : start+progressBlobSize])
+	if err != nil {
+		return err
+	}
+	now := time.Now()
+	info, err := scheduler.Next(progressToFsrs(decoded), now, rating)
 	if err != nil {
 		return err
 	}
