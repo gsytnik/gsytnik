@@ -61,7 +61,14 @@ func (a *RulearnAPI) gradeCard(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := a.Progress.UpdateProgress(accountID, gradeRequest.CardID, fsrs.Rating(gradeRequest.Rating)); err != nil {
-		http.Error(w, "Internal server error", http.StatusInternalServerError)
+		switch {
+		case errors.Is(err, rulearn.ErrUnknownStudyCard):
+			http.Error(w, "Not found", http.StatusNotFound)
+		case errors.Is(err, rulearn.ErrCardNotInProgress):
+			http.Error(w, "Bad request", http.StatusBadRequest)
+		default:
+			http.Error(w, "Internal server error", http.StatusInternalServerError)
+		}
 		return
 	}
 
