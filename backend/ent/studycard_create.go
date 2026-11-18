@@ -56,6 +56,20 @@ func (_c *StudyCardCreate) SetNillableSentence(v *string) *StudyCardCreate {
 	return _c
 }
 
+// SetSentenceEn sets the "sentence_en" field.
+func (_c *StudyCardCreate) SetSentenceEn(v string) *StudyCardCreate {
+	_c.mutation.SetSentenceEn(v)
+	return _c
+}
+
+// SetNillableSentenceEn sets the "sentence_en" field if the given value is not nil.
+func (_c *StudyCardCreate) SetNillableSentenceEn(v *string) *StudyCardCreate {
+	if v != nil {
+		_c.SetSentenceEn(*v)
+	}
+	return _c
+}
+
 // SetGloss sets the "gloss" field.
 func (_c *StudyCardCreate) SetGloss(v string) *StudyCardCreate {
 	_c.mutation.SetGloss(v)
@@ -80,6 +94,34 @@ func (_c *StudyCardCreate) SetAssistEn(v string) *StudyCardCreate {
 func (_c *StudyCardCreate) SetNillableAssistEn(v *string) *StudyCardCreate {
 	if v != nil {
 		_c.SetAssistEn(*v)
+	}
+	return _c
+}
+
+// SetExample sets the "example" field.
+func (_c *StudyCardCreate) SetExample(v string) *StudyCardCreate {
+	_c.mutation.SetExample(v)
+	return _c
+}
+
+// SetNillableExample sets the "example" field if the given value is not nil.
+func (_c *StudyCardCreate) SetNillableExample(v *string) *StudyCardCreate {
+	if v != nil {
+		_c.SetExample(*v)
+	}
+	return _c
+}
+
+// SetExampleRevealOnly sets the "example_reveal_only" field.
+func (_c *StudyCardCreate) SetExampleRevealOnly(v bool) *StudyCardCreate {
+	_c.mutation.SetExampleRevealOnly(v)
+	return _c
+}
+
+// SetNillableExampleRevealOnly sets the "example_reveal_only" field if the given value is not nil.
+func (_c *StudyCardCreate) SetNillableExampleRevealOnly(v *bool) *StudyCardCreate {
+	if v != nil {
+		_c.SetExampleRevealOnly(*v)
 	}
 	return _c
 }
@@ -136,6 +178,7 @@ func (_c *StudyCardCreate) Mutation() *StudyCardMutation {
 
 // Save creates the StudyCard in the database.
 func (_c *StudyCardCreate) Save(ctx context.Context) (*StudyCard, error) {
+	_c.defaults()
 	return withHooks(ctx, _c.sqlSave, _c.mutation, _c.hooks)
 }
 
@@ -158,6 +201,14 @@ func (_c *StudyCardCreate) Exec(ctx context.Context) error {
 func (_c *StudyCardCreate) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
 		panic(err)
+	}
+}
+
+// defaults sets the default values of the builder before save.
+func (_c *StudyCardCreate) defaults() {
+	if _, ok := _c.mutation.ExampleRevealOnly(); !ok {
+		v := studycard.DefaultExampleRevealOnly
+		_c.mutation.SetExampleRevealOnly(v)
 	}
 }
 
@@ -186,6 +237,9 @@ func (_c *StudyCardCreate) check() error {
 		if err := studycard.BackValidator(v); err != nil {
 			return &ValidationError{Name: "back", err: fmt.Errorf(`ent: validator failed for field "StudyCard.back": %w`, err)}
 		}
+	}
+	if _, ok := _c.mutation.ExampleRevealOnly(); !ok {
+		return &ValidationError{Name: "example_reveal_only", err: errors.New(`ent: missing required field "StudyCard.example_reveal_only"`)}
 	}
 	if len(_c.mutation.ItemIDs()) == 0 {
 		return &ValidationError{Name: "item", err: errors.New(`ent: missing required edge "StudyCard.item"`)}
@@ -233,6 +287,10 @@ func (_c *StudyCardCreate) createSpec() (*StudyCard, *sqlgraph.CreateSpec) {
 		_spec.SetField(studycard.FieldSentence, field.TypeString, value)
 		_node.Sentence = value
 	}
+	if value, ok := _c.mutation.SentenceEn(); ok {
+		_spec.SetField(studycard.FieldSentenceEn, field.TypeString, value)
+		_node.SentenceEn = value
+	}
 	if value, ok := _c.mutation.Gloss(); ok {
 		_spec.SetField(studycard.FieldGloss, field.TypeString, value)
 		_node.Gloss = value
@@ -240,6 +298,14 @@ func (_c *StudyCardCreate) createSpec() (*StudyCard, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.AssistEn(); ok {
 		_spec.SetField(studycard.FieldAssistEn, field.TypeString, value)
 		_node.AssistEn = value
+	}
+	if value, ok := _c.mutation.Example(); ok {
+		_spec.SetField(studycard.FieldExample, field.TypeString, value)
+		_node.Example = value
+	}
+	if value, ok := _c.mutation.ExampleRevealOnly(); ok {
+		_spec.SetField(studycard.FieldExampleRevealOnly, field.TypeBool, value)
+		_node.ExampleRevealOnly = value
 	}
 	if nodes := _c.mutation.ItemIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -396,6 +462,24 @@ func (u *StudyCardUpsert) ClearSentence() *StudyCardUpsert {
 	return u
 }
 
+// SetSentenceEn sets the "sentence_en" field.
+func (u *StudyCardUpsert) SetSentenceEn(v string) *StudyCardUpsert {
+	u.Set(studycard.FieldSentenceEn, v)
+	return u
+}
+
+// UpdateSentenceEn sets the "sentence_en" field to the value that was provided on create.
+func (u *StudyCardUpsert) UpdateSentenceEn() *StudyCardUpsert {
+	u.SetExcluded(studycard.FieldSentenceEn)
+	return u
+}
+
+// ClearSentenceEn clears the value of the "sentence_en" field.
+func (u *StudyCardUpsert) ClearSentenceEn() *StudyCardUpsert {
+	u.SetNull(studycard.FieldSentenceEn)
+	return u
+}
+
 // SetGloss sets the "gloss" field.
 func (u *StudyCardUpsert) SetGloss(v string) *StudyCardUpsert {
 	u.Set(studycard.FieldGloss, v)
@@ -429,6 +513,36 @@ func (u *StudyCardUpsert) UpdateAssistEn() *StudyCardUpsert {
 // ClearAssistEn clears the value of the "assist_en" field.
 func (u *StudyCardUpsert) ClearAssistEn() *StudyCardUpsert {
 	u.SetNull(studycard.FieldAssistEn)
+	return u
+}
+
+// SetExample sets the "example" field.
+func (u *StudyCardUpsert) SetExample(v string) *StudyCardUpsert {
+	u.Set(studycard.FieldExample, v)
+	return u
+}
+
+// UpdateExample sets the "example" field to the value that was provided on create.
+func (u *StudyCardUpsert) UpdateExample() *StudyCardUpsert {
+	u.SetExcluded(studycard.FieldExample)
+	return u
+}
+
+// ClearExample clears the value of the "example" field.
+func (u *StudyCardUpsert) ClearExample() *StudyCardUpsert {
+	u.SetNull(studycard.FieldExample)
+	return u
+}
+
+// SetExampleRevealOnly sets the "example_reveal_only" field.
+func (u *StudyCardUpsert) SetExampleRevealOnly(v bool) *StudyCardUpsert {
+	u.Set(studycard.FieldExampleRevealOnly, v)
+	return u
+}
+
+// UpdateExampleRevealOnly sets the "example_reveal_only" field to the value that was provided on create.
+func (u *StudyCardUpsert) UpdateExampleRevealOnly() *StudyCardUpsert {
+	u.SetExcluded(studycard.FieldExampleRevealOnly)
 	return u
 }
 
@@ -535,6 +649,27 @@ func (u *StudyCardUpsertOne) ClearSentence() *StudyCardUpsertOne {
 	})
 }
 
+// SetSentenceEn sets the "sentence_en" field.
+func (u *StudyCardUpsertOne) SetSentenceEn(v string) *StudyCardUpsertOne {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.SetSentenceEn(v)
+	})
+}
+
+// UpdateSentenceEn sets the "sentence_en" field to the value that was provided on create.
+func (u *StudyCardUpsertOne) UpdateSentenceEn() *StudyCardUpsertOne {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.UpdateSentenceEn()
+	})
+}
+
+// ClearSentenceEn clears the value of the "sentence_en" field.
+func (u *StudyCardUpsertOne) ClearSentenceEn() *StudyCardUpsertOne {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.ClearSentenceEn()
+	})
+}
+
 // SetGloss sets the "gloss" field.
 func (u *StudyCardUpsertOne) SetGloss(v string) *StudyCardUpsertOne {
 	return u.Update(func(s *StudyCardUpsert) {
@@ -574,6 +709,41 @@ func (u *StudyCardUpsertOne) UpdateAssistEn() *StudyCardUpsertOne {
 func (u *StudyCardUpsertOne) ClearAssistEn() *StudyCardUpsertOne {
 	return u.Update(func(s *StudyCardUpsert) {
 		s.ClearAssistEn()
+	})
+}
+
+// SetExample sets the "example" field.
+func (u *StudyCardUpsertOne) SetExample(v string) *StudyCardUpsertOne {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.SetExample(v)
+	})
+}
+
+// UpdateExample sets the "example" field to the value that was provided on create.
+func (u *StudyCardUpsertOne) UpdateExample() *StudyCardUpsertOne {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.UpdateExample()
+	})
+}
+
+// ClearExample clears the value of the "example" field.
+func (u *StudyCardUpsertOne) ClearExample() *StudyCardUpsertOne {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.ClearExample()
+	})
+}
+
+// SetExampleRevealOnly sets the "example_reveal_only" field.
+func (u *StudyCardUpsertOne) SetExampleRevealOnly(v bool) *StudyCardUpsertOne {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.SetExampleRevealOnly(v)
+	})
+}
+
+// UpdateExampleRevealOnly sets the "example_reveal_only" field to the value that was provided on create.
+func (u *StudyCardUpsertOne) UpdateExampleRevealOnly() *StudyCardUpsertOne {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.UpdateExampleRevealOnly()
 	})
 }
 
@@ -629,6 +799,7 @@ func (_c *StudyCardCreateBulk) Save(ctx context.Context) ([]*StudyCard, error) {
 	for i := range _c.builders {
 		func(i int, root context.Context) {
 			builder := _c.builders[i]
+			builder.defaults()
 			var mut Mutator = MutateFunc(func(ctx context.Context, m Mutation) (Value, error) {
 				mutation, ok := m.(*StudyCardMutation)
 				if !ok {
@@ -843,6 +1014,27 @@ func (u *StudyCardUpsertBulk) ClearSentence() *StudyCardUpsertBulk {
 	})
 }
 
+// SetSentenceEn sets the "sentence_en" field.
+func (u *StudyCardUpsertBulk) SetSentenceEn(v string) *StudyCardUpsertBulk {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.SetSentenceEn(v)
+	})
+}
+
+// UpdateSentenceEn sets the "sentence_en" field to the value that was provided on create.
+func (u *StudyCardUpsertBulk) UpdateSentenceEn() *StudyCardUpsertBulk {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.UpdateSentenceEn()
+	})
+}
+
+// ClearSentenceEn clears the value of the "sentence_en" field.
+func (u *StudyCardUpsertBulk) ClearSentenceEn() *StudyCardUpsertBulk {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.ClearSentenceEn()
+	})
+}
+
 // SetGloss sets the "gloss" field.
 func (u *StudyCardUpsertBulk) SetGloss(v string) *StudyCardUpsertBulk {
 	return u.Update(func(s *StudyCardUpsert) {
@@ -882,6 +1074,41 @@ func (u *StudyCardUpsertBulk) UpdateAssistEn() *StudyCardUpsertBulk {
 func (u *StudyCardUpsertBulk) ClearAssistEn() *StudyCardUpsertBulk {
 	return u.Update(func(s *StudyCardUpsert) {
 		s.ClearAssistEn()
+	})
+}
+
+// SetExample sets the "example" field.
+func (u *StudyCardUpsertBulk) SetExample(v string) *StudyCardUpsertBulk {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.SetExample(v)
+	})
+}
+
+// UpdateExample sets the "example" field to the value that was provided on create.
+func (u *StudyCardUpsertBulk) UpdateExample() *StudyCardUpsertBulk {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.UpdateExample()
+	})
+}
+
+// ClearExample clears the value of the "example" field.
+func (u *StudyCardUpsertBulk) ClearExample() *StudyCardUpsertBulk {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.ClearExample()
+	})
+}
+
+// SetExampleRevealOnly sets the "example_reveal_only" field.
+func (u *StudyCardUpsertBulk) SetExampleRevealOnly(v bool) *StudyCardUpsertBulk {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.SetExampleRevealOnly(v)
+	})
+}
+
+// UpdateExampleRevealOnly sets the "example_reveal_only" field to the value that was provided on create.
+func (u *StudyCardUpsertBulk) UpdateExampleRevealOnly() *StudyCardUpsertBulk {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.UpdateExampleRevealOnly()
 	})
 }
 

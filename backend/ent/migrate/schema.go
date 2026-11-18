@@ -192,8 +192,11 @@ var (
 		{Name: "front", Type: field.TypeString},
 		{Name: "back", Type: field.TypeString},
 		{Name: "sentence", Type: field.TypeString, Nullable: true},
+		{Name: "sentence_en", Type: field.TypeString, Nullable: true},
 		{Name: "gloss", Type: field.TypeString, Nullable: true},
 		{Name: "assist_en", Type: field.TypeString, Nullable: true},
+		{Name: "example", Type: field.TypeString, Nullable: true},
+		{Name: "example_reveal_only", Type: field.TypeBool, Default: false},
 		{Name: "catalogue_item_cards", Type: field.TypeInt},
 	}
 	// StudyCardsTable holds the schema information for the "study_cards" table.
@@ -204,7 +207,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "study_cards_catalogue_items_cards",
-				Columns:    []*schema.Column{StudyCardsColumns[7]},
+				Columns:    []*schema.Column{StudyCardsColumns[10]},
 				RefColumns: []*schema.Column{CatalogueItemsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -213,7 +216,7 @@ var (
 			{
 				Name:    "studycard_direction_catalogue_item_cards",
 				Unique:  true,
-				Columns: []*schema.Column{StudyCardsColumns[1], StudyCardsColumns[7]},
+				Columns: []*schema.Column{StudyCardsColumns[1], StudyCardsColumns[10]},
 			},
 		},
 	}

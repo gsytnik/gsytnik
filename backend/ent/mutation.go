@@ -1626,6 +1626,23 @@ func (m *StudyCardMutation) OldSentence(ctx context.Context) (v string, err erro
 	return oldValue.Sentence, nil
 }
 
+// OldSentenceEn returns the old "sentence_en" field's value of the StudyCard entity.
+// If the StudyCard object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StudyCardMutation) OldSentenceEn(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldSentenceEn is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldSentenceEn requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSentenceEn: %w", err)
+	}
+	return oldValue.SentenceEn, nil
+}
+
 // OldGloss returns the old "gloss" field's value of the StudyCard entity.
 // If the StudyCard object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -1660,6 +1677,40 @@ func (m *StudyCardMutation) OldAssistEn(ctx context.Context) (v string, err erro
 	return oldValue.AssistEn, nil
 }
 
+// OldExample returns the old "example" field's value of the StudyCard entity.
+// If the StudyCard object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StudyCardMutation) OldExample(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldExample is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldExample requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExample: %w", err)
+	}
+	return oldValue.Example, nil
+}
+
+// OldExampleRevealOnly returns the old "example_reveal_only" field's value of the StudyCard entity.
+// If the StudyCard object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StudyCardMutation) OldExampleRevealOnly(ctx context.Context) (v bool, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldExampleRevealOnly is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldExampleRevealOnly requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExampleRevealOnly: %w", err)
+	}
+	return oldValue.ExampleRevealOnly, nil
+}
+
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
@@ -1673,10 +1724,16 @@ func (m *StudyCardMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldBack(ctx)
 	case studycard.FieldSentence:
 		return m.OldSentence(ctx)
+	case studycard.FieldSentenceEn:
+		return m.OldSentenceEn(ctx)
 	case studycard.FieldGloss:
 		return m.OldGloss(ctx)
 	case studycard.FieldAssistEn:
 		return m.OldAssistEn(ctx)
+	case studycard.FieldExample:
+		return m.OldExample(ctx)
+	case studycard.FieldExampleRevealOnly:
+		return m.OldExampleRevealOnly(ctx)
 	}
 	return nil, fmt.Errorf("unknown StudyCard field %s", name)
 }

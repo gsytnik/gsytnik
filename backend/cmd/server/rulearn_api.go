@@ -209,13 +209,16 @@ func (a *RulearnAPI) loadSessionCards(ctx context.Context, cardIDs []uint32) ([]
 			return nil, fmt.Errorf("loadSessionCards: missing study card %d", id)
 		}
 		out = append(out, SessionCard{
-			ID:        id,
-			Direction: row.Direction,
-			Front:     row.Front,
-			Back:      row.Back,
-			Sentence:  row.Sentence,
-			Gloss:     row.Gloss,
-			AssistEn:  row.AssistEn,
+			ID:                id,
+			Direction:         row.Direction,
+			Front:             row.Front,
+			Back:              row.Back,
+			Sentence:          row.Sentence,
+			SentenceEn:        row.SentenceEn,
+			Gloss:             row.Gloss,
+			AssistEn:          row.AssistEn,
+			Example:           row.Example,
+			ExampleRevealOnly: row.ExampleRevealOnly,
 		})
 	}
 	return out, nil

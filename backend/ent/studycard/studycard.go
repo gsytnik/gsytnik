@@ -20,10 +20,16 @@ const (
 	FieldBack = "back"
 	// FieldSentence holds the string denoting the sentence field in the database.
 	FieldSentence = "sentence"
+	// FieldSentenceEn holds the string denoting the sentence_en field in the database.
+	FieldSentenceEn = "sentence_en"
 	// FieldGloss holds the string denoting the gloss field in the database.
 	FieldGloss = "gloss"
 	// FieldAssistEn holds the string denoting the assist_en field in the database.
 	FieldAssistEn = "assist_en"
+	// FieldExample holds the string denoting the example field in the database.
+	FieldExample = "example"
+	// FieldExampleRevealOnly holds the string denoting the example_reveal_only field in the database.
+	FieldExampleRevealOnly = "example_reveal_only"
 	// EdgeItem holds the string denoting the item edge name in mutations.
 	EdgeItem = "item"
 	// EdgeFlags holds the string denoting the flags edge name in mutations.
@@ -62,8 +68,11 @@ var Columns = []string{
 	FieldFront,
 	FieldBack,
 	FieldSentence,
+	FieldSentenceEn,
 	FieldGloss,
 	FieldAssistEn,
+	FieldExample,
+	FieldExampleRevealOnly,
 }
 
 // ForeignKeys holds the SQL foreign-keys that are owned by the "study_cards"
@@ -94,6 +103,8 @@ var (
 	FrontValidator func(string) error
 	// BackValidator is a validator for the "back" field. It is called by the builders before save.
 	BackValidator func(string) error
+	// DefaultExampleRevealOnly holds the default value on creation for the "example_reveal_only" field.
+	DefaultExampleRevealOnly bool
 )
 
 // OrderOption defines the ordering options for the StudyCard queries.
@@ -124,6 +135,11 @@ func BySentence(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSentence, opts...).ToFunc()
 }
 
+// BySentenceEn orders the results by the sentence_en field.
+func BySentenceEn(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSentenceEn, opts...).ToFunc()
+}
+
 // ByGloss orders the results by the gloss field.
 func ByGloss(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldGloss, opts...).ToFunc()
@@ -132,6 +148,16 @@ func ByGloss(opts ...sql.OrderTermOption) OrderOption {
 // ByAssistEn orders the results by the assist_en field.
 func ByAssistEn(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAssistEn, opts...).ToFunc()
+}
+
+// ByExample orders the results by the example field.
+func ByExample(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldExample, opts...).ToFunc()
+}
+
+// ByExampleRevealOnly orders the results by the example_reveal_only field.
+func ByExampleRevealOnly(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldExampleRevealOnly, opts...).ToFunc()
 }
 
 // ByItemField orders the results by item field.

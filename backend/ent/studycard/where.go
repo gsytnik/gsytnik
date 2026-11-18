@@ -73,6 +73,11 @@ func Sentence(v string) predicate.StudyCard {
 	return predicate.StudyCard(sql.FieldEQ(FieldSentence, v))
 }
 
+// SentenceEn applies equality check predicate on the "sentence_en" field. It's identical to SentenceEnEQ.
+func SentenceEn(v string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldEQ(FieldSentenceEn, v))
+}
+
 // Gloss applies equality check predicate on the "gloss" field. It's identical to GlossEQ.
 func Gloss(v string) predicate.StudyCard {
 	return predicate.StudyCard(sql.FieldEQ(FieldGloss, v))
@@ -81,6 +86,16 @@ func Gloss(v string) predicate.StudyCard {
 // AssistEn applies equality check predicate on the "assist_en" field. It's identical to AssistEnEQ.
 func AssistEn(v string) predicate.StudyCard {
 	return predicate.StudyCard(sql.FieldEQ(FieldAssistEn, v))
+}
+
+// Example applies equality check predicate on the "example" field. It's identical to ExampleEQ.
+func Example(v string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldEQ(FieldExample, v))
+}
+
+// ExampleRevealOnly applies equality check predicate on the "example_reveal_only" field. It's identical to ExampleRevealOnlyEQ.
+func ExampleRevealOnly(v bool) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldEQ(FieldExampleRevealOnly, v))
 }
 
 // DirectionEQ applies the EQ predicate on the "direction" field.
@@ -353,6 +368,81 @@ func SentenceContainsFold(v string) predicate.StudyCard {
 	return predicate.StudyCard(sql.FieldContainsFold(FieldSentence, v))
 }
 
+// SentenceEnEQ applies the EQ predicate on the "sentence_en" field.
+func SentenceEnEQ(v string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldEQ(FieldSentenceEn, v))
+}
+
+// SentenceEnNEQ applies the NEQ predicate on the "sentence_en" field.
+func SentenceEnNEQ(v string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldNEQ(FieldSentenceEn, v))
+}
+
+// SentenceEnIn applies the In predicate on the "sentence_en" field.
+func SentenceEnIn(vs ...string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldIn(FieldSentenceEn, vs...))
+}
+
+// SentenceEnNotIn applies the NotIn predicate on the "sentence_en" field.
+func SentenceEnNotIn(vs ...string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldNotIn(FieldSentenceEn, vs...))
+}
+
+// SentenceEnGT applies the GT predicate on the "sentence_en" field.
+func SentenceEnGT(v string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldGT(FieldSentenceEn, v))
+}
+
+// SentenceEnGTE applies the GTE predicate on the "sentence_en" field.
+func SentenceEnGTE(v string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldGTE(FieldSentenceEn, v))
+}
+
+// SentenceEnLT applies the LT predicate on the "sentence_en" field.
+func SentenceEnLT(v string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldLT(FieldSentenceEn, v))
+}
+
+// SentenceEnLTE applies the LTE predicate on the "sentence_en" field.
+func SentenceEnLTE(v string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldLTE(FieldSentenceEn, v))
+}
+
+// SentenceEnContains applies the Contains predicate on the "sentence_en" field.
+func SentenceEnContains(v string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldContains(FieldSentenceEn, v))
+}
+
+// SentenceEnHasPrefix applies the HasPrefix predicate on the "sentence_en" field.
+func SentenceEnHasPrefix(v string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldHasPrefix(FieldSentenceEn, v))
+}
+
+// SentenceEnHasSuffix applies the HasSuffix predicate on the "sentence_en" field.
+func SentenceEnHasSuffix(v string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldHasSuffix(FieldSentenceEn, v))
+}
+
+// SentenceEnIsNil applies the IsNil predicate on the "sentence_en" field.
+func SentenceEnIsNil() predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldIsNull(FieldSentenceEn))
+}
+
+// SentenceEnNotNil applies the NotNil predicate on the "sentence_en" field.
+func SentenceEnNotNil() predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldNotNull(FieldSentenceEn))
+}
+
+// SentenceEnEqualFold applies the EqualFold predicate on the "sentence_en" field.
+func SentenceEnEqualFold(v string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldEqualFold(FieldSentenceEn, v))
+}
+
+// SentenceEnContainsFold applies the ContainsFold predicate on the "sentence_en" field.
+func SentenceEnContainsFold(v string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldContainsFold(FieldSentenceEn, v))
+}
+
 // GlossEQ applies the EQ predicate on the "gloss" field.
 func GlossEQ(v string) predicate.StudyCard {
 	return predicate.StudyCard(sql.FieldEQ(FieldGloss, v))
@@ -501,6 +591,91 @@ func AssistEnEqualFold(v string) predicate.StudyCard {
 // AssistEnContainsFold applies the ContainsFold predicate on the "assist_en" field.
 func AssistEnContainsFold(v string) predicate.StudyCard {
 	return predicate.StudyCard(sql.FieldContainsFold(FieldAssistEn, v))
+}
+
+// ExampleEQ applies the EQ predicate on the "example" field.
+func ExampleEQ(v string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldEQ(FieldExample, v))
+}
+
+// ExampleNEQ applies the NEQ predicate on the "example" field.
+func ExampleNEQ(v string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldNEQ(FieldExample, v))
+}
+
+// ExampleIn applies the In predicate on the "example" field.
+func ExampleIn(vs ...string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldIn(FieldExample, vs...))
+}
+
+// ExampleNotIn applies the NotIn predicate on the "example" field.
+func ExampleNotIn(vs ...string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldNotIn(FieldExample, vs...))
+}
+
+// ExampleGT applies the GT predicate on the "example" field.
+func ExampleGT(v string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldGT(FieldExample, v))
+}
+
+// ExampleGTE applies the GTE predicate on the "example" field.
+func ExampleGTE(v string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldGTE(FieldExample, v))
+}
+
+// ExampleLT applies the LT predicate on the "example" field.
+func ExampleLT(v string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldLT(FieldExample, v))
+}
+
+// ExampleLTE applies the LTE predicate on the "example" field.
+func ExampleLTE(v string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldLTE(FieldExample, v))
+}
+
+// ExampleContains applies the Contains predicate on the "example" field.
+func ExampleContains(v string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldContains(FieldExample, v))
+}
+
+// ExampleHasPrefix applies the HasPrefix predicate on the "example" field.
+func ExampleHasPrefix(v string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldHasPrefix(FieldExample, v))
+}
+
+// ExampleHasSuffix applies the HasSuffix predicate on the "example" field.
+func ExampleHasSuffix(v string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldHasSuffix(FieldExample, v))
+}
+
+// ExampleIsNil applies the IsNil predicate on the "example" field.
+func ExampleIsNil() predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldIsNull(FieldExample))
+}
+
+// ExampleNotNil applies the NotNil predicate on the "example" field.
+func ExampleNotNil() predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldNotNull(FieldExample))
+}
+
+// ExampleEqualFold applies the EqualFold predicate on the "example" field.
+func ExampleEqualFold(v string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldEqualFold(FieldExample, v))
+}
+
+// ExampleContainsFold applies the ContainsFold predicate on the "example" field.
+func ExampleContainsFold(v string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldContainsFold(FieldExample, v))
+}
+
+// ExampleRevealOnlyEQ applies the EQ predicate on the "example_reveal_only" field.
+func ExampleRevealOnlyEQ(v bool) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldEQ(FieldExampleRevealOnly, v))
+}
+
+// ExampleRevealOnlyNEQ applies the NEQ predicate on the "example_reveal_only" field.
+func ExampleRevealOnlyNEQ(v bool) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldNEQ(FieldExampleRevealOnly, v))
 }
 
 // HasItem applies the HasEdge predicate on the "item" edge.

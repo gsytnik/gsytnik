@@ -17,13 +17,16 @@ type StartSessionRequest struct {
 }
 
 type SessionCard struct {
-	ID        uint32 `json:"id"`
-	Direction string `json:"direction"`
-	Front     string `json:"front"`
-	Back      string `json:"back"`
-	Sentence  string `json:"sentence,omitempty"`
-	Gloss     string `json:"gloss,omitempty"`
-	AssistEn  string `json:"assistEn,omitempty"`
+	ID                 uint32 `json:"id"`
+	Direction          string `json:"direction"`
+	Front              string `json:"front"`
+	Back               string `json:"back"`
+	Sentence           string `json:"sentence,omitempty"`
+	SentenceEn         string `json:"sentenceEn,omitempty"`
+	Gloss              string `json:"gloss,omitempty"`
+	AssistEn           string `json:"assistEn,omitempty"`
+	Example            string `json:"example,omitempty"`
+	ExampleRevealOnly  bool   `json:"exampleRevealOnly,omitempty"`
 }
 
 type SectionTree struct {

@@ -19,8 +19,11 @@ func (StudyCard) Fields() []ent.Field {
 		field.String("front").NotEmpty(),
 		field.String("back").NotEmpty(),
 		field.String("sentence").Optional(),
+		field.String("sentence_en").Optional(),
 		field.String("gloss").Optional(),
 		field.String("assist_en").Optional(),
+		field.String("example").Optional(),
+		field.Bool("example_reveal_only").Default(false),
 	}
 }
 

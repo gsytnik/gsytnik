@@ -146,6 +146,10 @@ func init() {
 	studycardDescBack := studycardFields[2].Descriptor()
 	// studycard.BackValidator is a validator for the "back" field. It is called by the builders before save.
 	studycard.BackValidator = studycardDescBack.Validators[0].(func(string) error)
+	// studycardDescExampleRevealOnly is the schema descriptor for example_reveal_only field.
+	studycardDescExampleRevealOnly := studycardFields[8].Descriptor()
+	// studycard.DefaultExampleRevealOnly holds the default value on creation for the example_reveal_only field.
+	studycard.DefaultExampleRevealOnly = studycardDescExampleRevealOnly.Default.(bool)
 	userprogressFields := schema.UserProgress{}.Fields()
 	_ = userprogressFields
 	// userprogressDescBlob is the schema descriptor for blob field.

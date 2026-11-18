@@ -19,8 +19,11 @@ type Mutation struct {
 	front                *string
 	back                 *string
 	sentence             *string
+	sentence_en          *string
 	gloss                *string
 	assist_en            *string
+	example              *string
+	example_reveal_only  *bool
 	clearedFields        map[string]struct{}
 	item                 *int
 	cleareditem          bool
@@ -135,6 +138,38 @@ func (m *Mutation) ResetSentence() {
 	delete(m.clearedFields, FieldSentence)
 }
 
+// SetSentenceEn sets the "sentence_en" field.
+func (m *Mutation) SetSentenceEn(s string) {
+	m.sentence_en = &s
+}
+
+// SentenceEn returns the value of the "sentence_en" field in the mutation.
+func (m *Mutation) SentenceEn() (r string, exists bool) {
+	v := m.sentence_en
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearSentenceEn clears the value of the "sentence_en" field.
+func (m *Mutation) ClearSentenceEn() {
+	m.sentence_en = nil
+	m.clearedFields[FieldSentenceEn] = struct{}{}
+}
+
+// SentenceEnCleared returns if the "sentence_en" field was cleared in this mutation.
+func (m *Mutation) SentenceEnCleared() bool {
+	_, ok := m.clearedFields[FieldSentenceEn]
+	return ok
+}
+
+// ResetSentenceEn resets all changes to the "sentence_en" field.
+func (m *Mutation) ResetSentenceEn() {
+	m.sentence_en = nil
+	delete(m.clearedFields, FieldSentenceEn)
+}
+
 // SetGloss sets the "gloss" field.
 func (m *Mutation) SetGloss(s string) {
 	m.gloss = &s
@@ -197,6 +232,57 @@ func (m *Mutation) AssistEnCleared() bool {
 func (m *Mutation) ResetAssistEn() {
 	m.assist_en = nil
 	delete(m.clearedFields, FieldAssistEn)
+}
+
+// SetExample sets the "example" field.
+func (m *Mutation) SetExample(s string) {
+	m.example = &s
+}
+
+// Example returns the value of the "example" field in the mutation.
+func (m *Mutation) Example() (r string, exists bool) {
+	v := m.example
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearExample clears the value of the "example" field.
+func (m *Mutation) ClearExample() {
+	m.example = nil
+	m.clearedFields[FieldExample] = struct{}{}
+}
+
+// ExampleCleared returns if the "example" field was cleared in this mutation.
+func (m *Mutation) ExampleCleared() bool {
+	_, ok := m.clearedFields[FieldExample]
+	return ok
+}
+
+// ResetExample resets all changes to the "example" field.
+func (m *Mutation) ResetExample() {
+	m.example = nil
+	delete(m.clearedFields, FieldExample)
+}
+
+// SetExampleRevealOnly sets the "example_reveal_only" field.
+func (m *Mutation) SetExampleRevealOnly(b bool) {
+	m.example_reveal_only = &b
+}
+
+// ExampleRevealOnly returns the value of the "example_reveal_only" field in the mutation.
+func (m *Mutation) ExampleRevealOnly() (r bool, exists bool) {
+	v := m.example_reveal_only
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetExampleRevealOnly resets all changes to the "example_reveal_only" field.
+func (m *Mutation) ResetExampleRevealOnly() {
+	m.example_reveal_only = nil
 }
 
 // SetItemID sets the "item" edge to the CatalogueItem entity by id.
@@ -365,7 +451,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 6)
+	fields := make([]string, 0, 9)
 	if m.direction != nil {
 		fields = append(fields, FieldDirection)
 	}
@@ -378,11 +464,20 @@ func (m *Mutation) Fields() []string {
 	if m.sentence != nil {
 		fields = append(fields, FieldSentence)
 	}
+	if m.sentence_en != nil {
+		fields = append(fields, FieldSentenceEn)
+	}
 	if m.gloss != nil {
 		fields = append(fields, FieldGloss)
 	}
 	if m.assist_en != nil {
 		fields = append(fields, FieldAssistEn)
+	}
+	if m.example != nil {
+		fields = append(fields, FieldExample)
+	}
+	if m.example_reveal_only != nil {
+		fields = append(fields, FieldExampleRevealOnly)
 	}
 	return fields
 }
@@ -400,10 +495,16 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Back()
 	case FieldSentence:
 		return m.Sentence()
+	case FieldSentenceEn:
+		return m.SentenceEn()
 	case FieldGloss:
 		return m.Gloss()
 	case FieldAssistEn:
 		return m.AssistEn()
+	case FieldExample:
+		return m.Example()
+	case FieldExampleRevealOnly:
+		return m.ExampleRevealOnly()
 	}
 	return nil, false
 }
@@ -448,6 +549,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetSentence(v)
 		return nil
+	case FieldSentenceEn:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSentenceEn(v)
+		return nil
 	case FieldGloss:
 		v, ok := value.(string)
 		if !ok {
@@ -461,6 +569,20 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetAssistEn(v)
+		return nil
+	case FieldExample:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExample(v)
+		return nil
+	case FieldExampleRevealOnly:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExampleRevealOnly(v)
 		return nil
 	}
 	return fmt.Errorf("unknown StudyCard field %s", name)
@@ -495,11 +617,17 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldSentence) {
 		fields = append(fields, FieldSentence)
 	}
+	if m.FieldCleared(FieldSentenceEn) {
+		fields = append(fields, FieldSentenceEn)
+	}
 	if m.FieldCleared(FieldGloss) {
 		fields = append(fields, FieldGloss)
 	}
 	if m.FieldCleared(FieldAssistEn) {
 		fields = append(fields, FieldAssistEn)
+	}
+	if m.FieldCleared(FieldExample) {
+		fields = append(fields, FieldExample)
 	}
 	return fields
 }
@@ -518,11 +646,17 @@ func (m *Mutation) ClearField(name string) error {
 	case FieldSentence:
 		m.ClearSentence()
 		return nil
+	case FieldSentenceEn:
+		m.ClearSentenceEn()
+		return nil
 	case FieldGloss:
 		m.ClearGloss()
 		return nil
 	case FieldAssistEn:
 		m.ClearAssistEn()
+		return nil
+	case FieldExample:
+		m.ClearExample()
 		return nil
 	}
 	return fmt.Errorf("unknown StudyCard nullable field %s", name)
@@ -544,11 +678,20 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldSentence:
 		m.ResetSentence()
 		return nil
+	case FieldSentenceEn:
+		m.ResetSentenceEn()
+		return nil
 	case FieldGloss:
 		m.ResetGloss()
 		return nil
 	case FieldAssistEn:
 		m.ResetAssistEn()
+		return nil
+	case FieldExample:
+		m.ResetExample()
+		return nil
+	case FieldExampleRevealOnly:
+		m.ResetExampleRevealOnly()
 		return nil
 	}
 	return fmt.Errorf("unknown StudyCard field %s", name)

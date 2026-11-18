@@ -92,6 +92,26 @@ func (_u *StudyCardUpdate) ClearSentence() *StudyCardUpdate {
 	return _u
 }
 
+// SetSentenceEn sets the "sentence_en" field.
+func (_u *StudyCardUpdate) SetSentenceEn(v string) *StudyCardUpdate {
+	_u.mutation.SetSentenceEn(v)
+	return _u
+}
+
+// SetNillableSentenceEn sets the "sentence_en" field if the given value is not nil.
+func (_u *StudyCardUpdate) SetNillableSentenceEn(v *string) *StudyCardUpdate {
+	if v != nil {
+		_u.SetSentenceEn(*v)
+	}
+	return _u
+}
+
+// ClearSentenceEn clears the value of the "sentence_en" field.
+func (_u *StudyCardUpdate) ClearSentenceEn() *StudyCardUpdate {
+	_u.mutation.ClearSentenceEn()
+	return _u
+}
+
 // SetGloss sets the "gloss" field.
 func (_u *StudyCardUpdate) SetGloss(v string) *StudyCardUpdate {
 	_u.mutation.SetGloss(v)
@@ -129,6 +149,40 @@ func (_u *StudyCardUpdate) SetNillableAssistEn(v *string) *StudyCardUpdate {
 // ClearAssistEn clears the value of the "assist_en" field.
 func (_u *StudyCardUpdate) ClearAssistEn() *StudyCardUpdate {
 	_u.mutation.ClearAssistEn()
+	return _u
+}
+
+// SetExample sets the "example" field.
+func (_u *StudyCardUpdate) SetExample(v string) *StudyCardUpdate {
+	_u.mutation.SetExample(v)
+	return _u
+}
+
+// SetNillableExample sets the "example" field if the given value is not nil.
+func (_u *StudyCardUpdate) SetNillableExample(v *string) *StudyCardUpdate {
+	if v != nil {
+		_u.SetExample(*v)
+	}
+	return _u
+}
+
+// ClearExample clears the value of the "example" field.
+func (_u *StudyCardUpdate) ClearExample() *StudyCardUpdate {
+	_u.mutation.ClearExample()
+	return _u
+}
+
+// SetExampleRevealOnly sets the "example_reveal_only" field.
+func (_u *StudyCardUpdate) SetExampleRevealOnly(v bool) *StudyCardUpdate {
+	_u.mutation.SetExampleRevealOnly(v)
+	return _u
+}
+
+// SetNillableExampleRevealOnly sets the "example_reveal_only" field if the given value is not nil.
+func (_u *StudyCardUpdate) SetNillableExampleRevealOnly(v *bool) *StudyCardUpdate {
+	if v != nil {
+		_u.SetExampleRevealOnly(*v)
+	}
 	return _u
 }
 
@@ -292,6 +346,12 @@ func (_u *StudyCardUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.SentenceCleared() {
 		_spec.ClearField(studycard.FieldSentence, field.TypeString)
 	}
+	if value, ok := _u.mutation.SentenceEn(); ok {
+		_spec.SetField(studycard.FieldSentenceEn, field.TypeString, value)
+	}
+	if _u.mutation.SentenceEnCleared() {
+		_spec.ClearField(studycard.FieldSentenceEn, field.TypeString)
+	}
 	if value, ok := _u.mutation.Gloss(); ok {
 		_spec.SetField(studycard.FieldGloss, field.TypeString, value)
 	}
@@ -303,6 +363,15 @@ func (_u *StudyCardUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.AssistEnCleared() {
 		_spec.ClearField(studycard.FieldAssistEn, field.TypeString)
+	}
+	if value, ok := _u.mutation.Example(); ok {
+		_spec.SetField(studycard.FieldExample, field.TypeString, value)
+	}
+	if _u.mutation.ExampleCleared() {
+		_spec.ClearField(studycard.FieldExample, field.TypeString)
+	}
+	if value, ok := _u.mutation.ExampleRevealOnly(); ok {
+		_spec.SetField(studycard.FieldExampleRevealOnly, field.TypeBool, value)
 	}
 	if _u.mutation.ItemCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -489,6 +558,26 @@ func (_u *StudyCardUpdateOne) ClearSentence() *StudyCardUpdateOne {
 	return _u
 }
 
+// SetSentenceEn sets the "sentence_en" field.
+func (_u *StudyCardUpdateOne) SetSentenceEn(v string) *StudyCardUpdateOne {
+	_u.mutation.SetSentenceEn(v)
+	return _u
+}
+
+// SetNillableSentenceEn sets the "sentence_en" field if the given value is not nil.
+func (_u *StudyCardUpdateOne) SetNillableSentenceEn(v *string) *StudyCardUpdateOne {
+	if v != nil {
+		_u.SetSentenceEn(*v)
+	}
+	return _u
+}
+
+// ClearSentenceEn clears the value of the "sentence_en" field.
+func (_u *StudyCardUpdateOne) ClearSentenceEn() *StudyCardUpdateOne {
+	_u.mutation.ClearSentenceEn()
+	return _u
+}
+
 // SetGloss sets the "gloss" field.
 func (_u *StudyCardUpdateOne) SetGloss(v string) *StudyCardUpdateOne {
 	_u.mutation.SetGloss(v)
@@ -526,6 +615,40 @@ func (_u *StudyCardUpdateOne) SetNillableAssistEn(v *string) *StudyCardUpdateOne
 // ClearAssistEn clears the value of the "assist_en" field.
 func (_u *StudyCardUpdateOne) ClearAssistEn() *StudyCardUpdateOne {
 	_u.mutation.ClearAssistEn()
+	return _u
+}
+
+// SetExample sets the "example" field.
+func (_u *StudyCardUpdateOne) SetExample(v string) *StudyCardUpdateOne {
+	_u.mutation.SetExample(v)
+	return _u
+}
+
+// SetNillableExample sets the "example" field if the given value is not nil.
+func (_u *StudyCardUpdateOne) SetNillableExample(v *string) *StudyCardUpdateOne {
+	if v != nil {
+		_u.SetExample(*v)
+	}
+	return _u
+}
+
+// ClearExample clears the value of the "example" field.
+func (_u *StudyCardUpdateOne) ClearExample() *StudyCardUpdateOne {
+	_u.mutation.ClearExample()
+	return _u
+}
+
+// SetExampleRevealOnly sets the "example_reveal_only" field.
+func (_u *StudyCardUpdateOne) SetExampleRevealOnly(v bool) *StudyCardUpdateOne {
+	_u.mutation.SetExampleRevealOnly(v)
+	return _u
+}
+
+// SetNillableExampleRevealOnly sets the "example_reveal_only" field if the given value is not nil.
+func (_u *StudyCardUpdateOne) SetNillableExampleRevealOnly(v *bool) *StudyCardUpdateOne {
+	if v != nil {
+		_u.SetExampleRevealOnly(*v)
+	}
 	return _u
 }
 
@@ -719,6 +842,12 @@ func (_u *StudyCardUpdateOne) sqlSave(ctx context.Context) (_node *StudyCard, er
 	if _u.mutation.SentenceCleared() {
 		_spec.ClearField(studycard.FieldSentence, field.TypeString)
 	}
+	if value, ok := _u.mutation.SentenceEn(); ok {
+		_spec.SetField(studycard.FieldSentenceEn, field.TypeString, value)
+	}
+	if _u.mutation.SentenceEnCleared() {
+		_spec.ClearField(studycard.FieldSentenceEn, field.TypeString)
+	}
 	if value, ok := _u.mutation.Gloss(); ok {
 		_spec.SetField(studycard.FieldGloss, field.TypeString, value)
 	}
@@ -730,6 +859,15 @@ func (_u *StudyCardUpdateOne) sqlSave(ctx context.Context) (_node *StudyCard, er
 	}
 	if _u.mutation.AssistEnCleared() {
 		_spec.ClearField(studycard.FieldAssistEn, field.TypeString)
+	}
+	if value, ok := _u.mutation.Example(); ok {
+		_spec.SetField(studycard.FieldExample, field.TypeString, value)
+	}
+	if _u.mutation.ExampleCleared() {
+		_spec.ClearField(studycard.FieldExample, field.TypeString)
+	}
+	if value, ok := _u.mutation.ExampleRevealOnly(); ok {
+		_spec.SetField(studycard.FieldExampleRevealOnly, field.TypeBool, value)
 	}
 	if _u.mutation.ItemCleared() {
 		edge := &sqlgraph.EdgeSpec{
