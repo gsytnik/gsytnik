@@ -17,6 +17,9 @@ type Mutation struct {
 	op             ent.Op
 	typ            string
 	created_at     *time.Time
+	updated_at     *time.Time
+	category       *Category
+	note           *string
 	clearedFields  map[string]struct{}
 	card           *int
 	clearedcard    bool
@@ -58,6 +61,25 @@ func (m *Mutation) ResetCreatedAt() {
 	m.created_at = nil
 }
 
+// SetUpdatedAt sets the "updated_at" field.
+func (m *Mutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *Mutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *Mutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
 // SetCardID sets the "card_id" field.
 func (m *Mutation) SetCardID(i int) {
 	m.card = &i
@@ -94,6 +116,57 @@ func (m *Mutation) AccountID() (r int, exists bool) {
 // ResetAccountID resets all changes to the "account_id" field.
 func (m *Mutation) ResetAccountID() {
 	m.account = nil
+}
+
+// SetCategory sets the "category" field.
+func (m *Mutation) SetCategory(c Category) {
+	m.category = &c
+}
+
+// Category returns the value of the "category" field in the mutation.
+func (m *Mutation) Category() (r Category, exists bool) {
+	v := m.category
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCategory resets all changes to the "category" field.
+func (m *Mutation) ResetCategory() {
+	m.category = nil
+}
+
+// SetNote sets the "note" field.
+func (m *Mutation) SetNote(s string) {
+	m.note = &s
+}
+
+// Note returns the value of the "note" field in the mutation.
+func (m *Mutation) Note() (r string, exists bool) {
+	v := m.note
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearNote clears the value of the "note" field.
+func (m *Mutation) ClearNote() {
+	m.note = nil
+	m.clearedFields[FieldNote] = struct{}{}
+}
+
+// NoteCleared returns if the "note" field was cleared in this mutation.
+func (m *Mutation) NoteCleared() bool {
+	_, ok := m.clearedFields[FieldNote]
+	return ok
+}
+
+// ResetNote resets all changes to the "note" field.
+func (m *Mutation) ResetNote() {
+	m.note = nil
+	delete(m.clearedFields, FieldNote)
 }
 
 // ClearCard clears the "card" edge to the StudyCard entity.
@@ -184,15 +257,24 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 3)
+	fields := make([]string, 0, 6)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, FieldUpdatedAt)
 	}
 	if m.card != nil {
 		fields = append(fields, FieldCardID)
 	}
 	if m.account != nil {
 		fields = append(fields, FieldAccountID)
+	}
+	if m.category != nil {
+		fields = append(fields, FieldCategory)
+	}
+	if m.note != nil {
+		fields = append(fields, FieldNote)
 	}
 	return fields
 }
@@ -204,10 +286,16 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 	switch name {
 	case FieldCreatedAt:
 		return m.CreatedAt()
+	case FieldUpdatedAt:
+		return m.UpdatedAt()
 	case FieldCardID:
 		return m.CardID()
 	case FieldAccountID:
 		return m.AccountID()
+	case FieldCategory:
+		return m.Category()
+	case FieldNote:
+		return m.Note()
 	}
 	return nil, false
 }
@@ -231,6 +319,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetCreatedAt(v)
 		return nil
+	case FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
 	case FieldCardID:
 		v, ok := value.(int)
 		if !ok {
@@ -244,6 +339,20 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetAccountID(v)
+		return nil
+	case FieldCategory:
+		v, ok := value.(Category)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCategory(v)
+		return nil
+	case FieldNote:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNote(v)
 		return nil
 	}
 	return fmt.Errorf("unknown CardFlag field %s", name)
@@ -277,7 +386,11 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *Mutation) ClearedFields() []string {
-	return nil
+	var fields []string
+	if m.FieldCleared(FieldNote) {
+		fields = append(fields, FieldNote)
+	}
+	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -290,6 +403,11 @@ func (m *Mutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *Mutation) ClearField(name string) error {
+	switch name {
+	case FieldNote:
+		m.ClearNote()
+		return nil
+	}
 	return fmt.Errorf("unknown CardFlag nullable field %s", name)
 }
 
@@ -300,11 +418,20 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldCreatedAt:
 		m.ResetCreatedAt()
 		return nil
+	case FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
 	case FieldCardID:
 		m.ResetCardID()
 		return nil
 	case FieldAccountID:
 		m.ResetAccountID()
+		return nil
+	case FieldCategory:
+		m.ResetCategory()
+		return nil
+	case FieldNote:
+		m.ResetNote()
 		return nil
 	}
 	return fmt.Errorf("unknown CardFlag field %s", name)

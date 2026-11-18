@@ -60,6 +60,11 @@ func CreatedAt(v time.Time) predicate.CardFlag {
 	return predicate.CardFlag(sql.FieldEQ(FieldCreatedAt, v))
 }
 
+// UpdatedAt applies equality check predicate on the "updated_at" field. It's identical to UpdatedAtEQ.
+func UpdatedAt(v time.Time) predicate.CardFlag {
+	return predicate.CardFlag(sql.FieldEQ(FieldUpdatedAt, v))
+}
+
 // CardID applies equality check predicate on the "card_id" field. It's identical to CardIDEQ.
 func CardID(v int) predicate.CardFlag {
 	return predicate.CardFlag(sql.FieldEQ(FieldCardID, v))
@@ -68,6 +73,11 @@ func CardID(v int) predicate.CardFlag {
 // AccountID applies equality check predicate on the "account_id" field. It's identical to AccountIDEQ.
 func AccountID(v int) predicate.CardFlag {
 	return predicate.CardFlag(sql.FieldEQ(FieldAccountID, v))
+}
+
+// Note applies equality check predicate on the "note" field. It's identical to NoteEQ.
+func Note(v string) predicate.CardFlag {
+	return predicate.CardFlag(sql.FieldEQ(FieldNote, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -110,6 +120,46 @@ func CreatedAtLTE(v time.Time) predicate.CardFlag {
 	return predicate.CardFlag(sql.FieldLTE(FieldCreatedAt, v))
 }
 
+// UpdatedAtEQ applies the EQ predicate on the "updated_at" field.
+func UpdatedAtEQ(v time.Time) predicate.CardFlag {
+	return predicate.CardFlag(sql.FieldEQ(FieldUpdatedAt, v))
+}
+
+// UpdatedAtNEQ applies the NEQ predicate on the "updated_at" field.
+func UpdatedAtNEQ(v time.Time) predicate.CardFlag {
+	return predicate.CardFlag(sql.FieldNEQ(FieldUpdatedAt, v))
+}
+
+// UpdatedAtIn applies the In predicate on the "updated_at" field.
+func UpdatedAtIn(vs ...time.Time) predicate.CardFlag {
+	return predicate.CardFlag(sql.FieldIn(FieldUpdatedAt, vs...))
+}
+
+// UpdatedAtNotIn applies the NotIn predicate on the "updated_at" field.
+func UpdatedAtNotIn(vs ...time.Time) predicate.CardFlag {
+	return predicate.CardFlag(sql.FieldNotIn(FieldUpdatedAt, vs...))
+}
+
+// UpdatedAtGT applies the GT predicate on the "updated_at" field.
+func UpdatedAtGT(v time.Time) predicate.CardFlag {
+	return predicate.CardFlag(sql.FieldGT(FieldUpdatedAt, v))
+}
+
+// UpdatedAtGTE applies the GTE predicate on the "updated_at" field.
+func UpdatedAtGTE(v time.Time) predicate.CardFlag {
+	return predicate.CardFlag(sql.FieldGTE(FieldUpdatedAt, v))
+}
+
+// UpdatedAtLT applies the LT predicate on the "updated_at" field.
+func UpdatedAtLT(v time.Time) predicate.CardFlag {
+	return predicate.CardFlag(sql.FieldLT(FieldUpdatedAt, v))
+}
+
+// UpdatedAtLTE applies the LTE predicate on the "updated_at" field.
+func UpdatedAtLTE(v time.Time) predicate.CardFlag {
+	return predicate.CardFlag(sql.FieldLTE(FieldUpdatedAt, v))
+}
+
 // CardIDEQ applies the EQ predicate on the "card_id" field.
 func CardIDEQ(v int) predicate.CardFlag {
 	return predicate.CardFlag(sql.FieldEQ(FieldCardID, v))
@@ -148,6 +198,101 @@ func AccountIDIn(vs ...int) predicate.CardFlag {
 // AccountIDNotIn applies the NotIn predicate on the "account_id" field.
 func AccountIDNotIn(vs ...int) predicate.CardFlag {
 	return predicate.CardFlag(sql.FieldNotIn(FieldAccountID, vs...))
+}
+
+// CategoryEQ applies the EQ predicate on the "category" field.
+func CategoryEQ(v Category) predicate.CardFlag {
+	return predicate.CardFlag(sql.FieldEQ(FieldCategory, v))
+}
+
+// CategoryNEQ applies the NEQ predicate on the "category" field.
+func CategoryNEQ(v Category) predicate.CardFlag {
+	return predicate.CardFlag(sql.FieldNEQ(FieldCategory, v))
+}
+
+// CategoryIn applies the In predicate on the "category" field.
+func CategoryIn(vs ...Category) predicate.CardFlag {
+	return predicate.CardFlag(sql.FieldIn(FieldCategory, vs...))
+}
+
+// CategoryNotIn applies the NotIn predicate on the "category" field.
+func CategoryNotIn(vs ...Category) predicate.CardFlag {
+	return predicate.CardFlag(sql.FieldNotIn(FieldCategory, vs...))
+}
+
+// NoteEQ applies the EQ predicate on the "note" field.
+func NoteEQ(v string) predicate.CardFlag {
+	return predicate.CardFlag(sql.FieldEQ(FieldNote, v))
+}
+
+// NoteNEQ applies the NEQ predicate on the "note" field.
+func NoteNEQ(v string) predicate.CardFlag {
+	return predicate.CardFlag(sql.FieldNEQ(FieldNote, v))
+}
+
+// NoteIn applies the In predicate on the "note" field.
+func NoteIn(vs ...string) predicate.CardFlag {
+	return predicate.CardFlag(sql.FieldIn(FieldNote, vs...))
+}
+
+// NoteNotIn applies the NotIn predicate on the "note" field.
+func NoteNotIn(vs ...string) predicate.CardFlag {
+	return predicate.CardFlag(sql.FieldNotIn(FieldNote, vs...))
+}
+
+// NoteGT applies the GT predicate on the "note" field.
+func NoteGT(v string) predicate.CardFlag {
+	return predicate.CardFlag(sql.FieldGT(FieldNote, v))
+}
+
+// NoteGTE applies the GTE predicate on the "note" field.
+func NoteGTE(v string) predicate.CardFlag {
+	return predicate.CardFlag(sql.FieldGTE(FieldNote, v))
+}
+
+// NoteLT applies the LT predicate on the "note" field.
+func NoteLT(v string) predicate.CardFlag {
+	return predicate.CardFlag(sql.FieldLT(FieldNote, v))
+}
+
+// NoteLTE applies the LTE predicate on the "note" field.
+func NoteLTE(v string) predicate.CardFlag {
+	return predicate.CardFlag(sql.FieldLTE(FieldNote, v))
+}
+
+// NoteContains applies the Contains predicate on the "note" field.
+func NoteContains(v string) predicate.CardFlag {
+	return predicate.CardFlag(sql.FieldContains(FieldNote, v))
+}
+
+// NoteHasPrefix applies the HasPrefix predicate on the "note" field.
+func NoteHasPrefix(v string) predicate.CardFlag {
+	return predicate.CardFlag(sql.FieldHasPrefix(FieldNote, v))
+}
+
+// NoteHasSuffix applies the HasSuffix predicate on the "note" field.
+func NoteHasSuffix(v string) predicate.CardFlag {
+	return predicate.CardFlag(sql.FieldHasSuffix(FieldNote, v))
+}
+
+// NoteIsNil applies the IsNil predicate on the "note" field.
+func NoteIsNil() predicate.CardFlag {
+	return predicate.CardFlag(sql.FieldIsNull(FieldNote))
+}
+
+// NoteNotNil applies the NotNil predicate on the "note" field.
+func NoteNotNil() predicate.CardFlag {
+	return predicate.CardFlag(sql.FieldNotNull(FieldNote))
+}
+
+// NoteEqualFold applies the EqualFold predicate on the "note" field.
+func NoteEqualFold(v string) predicate.CardFlag {
+	return predicate.CardFlag(sql.FieldEqualFold(FieldNote, v))
+}
+
+// NoteContainsFold applies the ContainsFold predicate on the "note" field.
+func NoteContainsFold(v string) predicate.CardFlag {
+	return predicate.CardFlag(sql.FieldContainsFold(FieldNote, v))
 }
 
 // HasCard applies the HasEdge predicate on the "card" edge.

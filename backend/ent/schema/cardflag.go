@@ -18,8 +18,17 @@ type CardFlag struct {
 func (CardFlag) Fields() []ent.Field {
 	return []ent.Field{
 		field.Time("created_at").Default(time.Now).Immutable(),
+		field.Time("updated_at").
+			Default(time.Now).
+			UpdateDefault(time.Now),
 		field.Int("card_id"),
 		field.Int("account_id"),
+		field.Enum("category").
+			Values("text", "audio", "other"),
+		field.String("note").
+			Optional().
+			Nillable().
+			MaxLen(150),
 	}
 }
 

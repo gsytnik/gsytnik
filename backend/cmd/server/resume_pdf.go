@@ -2,8 +2,6 @@ package main
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"fmt"
 	"sync"
 	"time"
@@ -11,6 +9,7 @@ import (
 	"github.com/chromedp/chromedp"
 	"github.com/gsytnik/gsytnik/backend/ent"
 	"github.com/gsytnik/gsytnik/backend/internal/assert"
+	"github.com/gsytnik/gsytnik/backend/internal/digest"
 )
 
 type ResumePDFStore struct {
@@ -30,9 +29,7 @@ var (
 )
 
 func resumeCacheKey(pageURL, phone string) string {
-	sum := sha256.Sum256([]byte(pageURL + "\x00" + phone + "\x00" + resumePDFVersion))
-	hash := hex.EncodeToString(sum[:])
-	return hash
+	return digest.HexSHA256(pageURL + "\x00" + phone + "\x00" + resumePDFVersion)
 }
 
 func renderResumePDF(ctx context.Context, pageURL, phone string) ([]byte, error) {

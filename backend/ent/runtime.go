@@ -80,6 +80,16 @@ func init() {
 	cardflagDescCreatedAt := cardflagFields[0].Descriptor()
 	// cardflag.DefaultCreatedAt holds the default value on creation for the created_at field.
 	cardflag.DefaultCreatedAt = cardflagDescCreatedAt.Default.(func() time.Time)
+	// cardflagDescUpdatedAt is the schema descriptor for updated_at field.
+	cardflagDescUpdatedAt := cardflagFields[1].Descriptor()
+	// cardflag.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	cardflag.DefaultUpdatedAt = cardflagDescUpdatedAt.Default.(func() time.Time)
+	// cardflag.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	cardflag.UpdateDefaultUpdatedAt = cardflagDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// cardflagDescNote is the schema descriptor for note field.
+	cardflagDescNote := cardflagFields[5].Descriptor()
+	// cardflag.NoteValidator is a validator for the "note" field. It is called by the builders before save.
+	cardflag.NoteValidator = cardflagDescNote.Validators[0].(func(string) error)
 	catalogueitemFields := schema.CatalogueItem{}.Fields()
 	_ = catalogueitemFields
 	// catalogueitemDescKind is the schema descriptor for kind field.
