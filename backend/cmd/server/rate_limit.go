@@ -11,11 +11,11 @@ import (
 )
 
 const (
-	serverExpectedTTL 		 = 15 * time.Minute
-	ipAuthLimitPerMinute     = 20
-	ipRulearnLimitPerMinute = 500
-	concurrentUsers          = 100
-	serverAuthLimitPerMinute = ipAuthLimitPerMinute * concurrentUsers
+	serverExpectedTTL           = 15 * time.Minute
+	ipAuthLimitPerMinute        = 20
+	ipRulearnLimitPerMinute     = 500
+	concurrentUsers             = 100
+	serverAuthLimitPerMinute    = ipAuthLimitPerMinute * concurrentUsers
 	serverRulearnLimitPerMinute = ipRulearnLimitPerMinute * concurrentUsers
 
 	rateLimitIP     = 0

@@ -343,6 +343,11 @@ func (a *RulearnAPI) resolveAudio(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Internal server error", http.StatusInternalServerError)
 			return
 		}
+
+		assert.That(row.ObjectKey != "", "resolveAudio: audio asset object key is empty")
+		assert.That(row.Voice == userVoice, "resolveAudio: audio asset voice mismatch")
+		assert.That(row.TextHash == rulearn.TextHash(text), "resolveAudio: audio asset text hash mismatch")
+
 		url, err := a.Audio.PresignGet(r.Context(), row.ObjectKey, serverExpectedTTL)
 		if err != nil {
 			http.Error(w, "Internal server error", http.StatusInternalServerError)
@@ -350,13 +355,13 @@ func (a *RulearnAPI) resolveAudio(w http.ResponseWriter, r *http.Request) {
 		}
 		assets[text] = AudioLocation{
 			ObjectKey: row.ObjectKey,
-			URL: url,
+			URL:       url,
 		}
 	}
 
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(AudioResponse{
-		Voice: userVoice,
+		Voice:  userVoice,
 		Assets: assets,
 	})
 }
@@ -384,8 +389,8 @@ func (a *RulearnAPI) putCardFlag(w http.ResponseWriter, r *http.Request) {
 	}
 
 	exists, err := a.client.StudyCard.Query().
-			Where(studycard.IDEQ(req.CardID)).
-			Exist(r.Context())
+		Where(studycard.IDEQ(req.CardID)).
+		Exist(r.Context())
 	if err != nil {
 		http.Error(w, "Internal server error", http.StatusInternalServerError)
 		return
@@ -394,7 +399,7 @@ func (a *RulearnAPI) putCardFlag(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Not found", http.StatusNotFound)
 		return
 	}
-	
+
 	row, err := a.client.CardFlag.Query().
 		Where(
 			cardflag.CardIDEQ(req.CardID),
@@ -421,11 +426,10 @@ func (a *RulearnAPI) putCardFlag(w http.ResponseWriter, r *http.Request) {
 		return
 	default:
 		_, err = a.client.CardFlag.UpdateOne(row).
-				SetCategory(cardflag.Category(req.Category)).
-				SetNote(req.Note).
-				Save(r.Context())
-		
-		
+			SetCategory(cardflag.Category(req.Category)).
+			SetNote(req.Note).
+			Save(r.Context())
+
 		if err != nil {
 			http.Error(w, "Internal server error", http.StatusInternalServerError)
 			return

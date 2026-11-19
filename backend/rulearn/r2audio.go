@@ -8,6 +8,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/gsytnik/gsytnik/backend/internal/assert"
+
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/credentials"
@@ -82,6 +84,7 @@ func (a *R2Audio) PresignGet(ctx context.Context, objectKey string, ttl time.Dur
 	if err != nil {
 		return "", fmt.Errorf("rulearn: presign get %q: %w", objectKey, err)
 	}
+	assert.That(out.URL != "", "r2audio: presigned URL is empty")
 	return out.URL, nil
 }
 

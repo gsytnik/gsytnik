@@ -46,8 +46,8 @@ func main() {
 		Sessions:       sessions,
 		CookieSettings: cookieSettings,
 		Progress:       rulearnProgress,
-		client:       client,
-		Audio:        audio,
+		client:         client,
+		Audio:          audio,
 	}
 
 	api := &API{

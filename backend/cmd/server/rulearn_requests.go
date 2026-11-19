@@ -17,20 +17,20 @@ type StartSessionRequest struct {
 }
 
 type SessionCard struct {
-	ID                uint32 `json:"id"`
-	Direction         string `json:"direction"`
-	Front             string `json:"front"`
-	Back              string `json:"back"`
-	Sentence          string `json:"sentence,omitempty"`
-	SentenceEn        string `json:"sentenceEn,omitempty"`
-	Gloss             string `json:"gloss,omitempty"`
-	AssistEn          string `json:"assistEn,omitempty"`
-	Example           string `json:"example,omitempty"`
-	ExampleRevealOnly bool   `json:"exampleRevealOnly,omitempty"`
-	MainTTS           string   `json:"mainTts,omitempty"`
-	ExampleTTS        []string `json:"exampleTts,omitempty"`
-	ExtraTTS          []string `json:"extraTts,omitempty"`
-	Payload           map[string]any   `json:"payload,omitempty"`
+	ID                uint32         `json:"id"`
+	Direction         string         `json:"direction"`
+	Front             string         `json:"front"`
+	Back              string         `json:"back"`
+	Sentence          string         `json:"sentence,omitempty"`
+	SentenceEn        string         `json:"sentenceEn,omitempty"`
+	Gloss             string         `json:"gloss,omitempty"`
+	AssistEn          string         `json:"assistEn,omitempty"`
+	Example           string         `json:"example,omitempty"`
+	ExampleRevealOnly bool           `json:"exampleRevealOnly,omitempty"`
+	MainTTS           string         `json:"mainTts,omitempty"`
+	ExampleTTS        []string       `json:"exampleTts,omitempty"`
+	ExtraTTS          []string       `json:"extraTts,omitempty"`
+	Payload           map[string]any `json:"payload,omitempty"`
 }
 
 type SectionTree struct {
@@ -46,17 +46,17 @@ type AudioRequest struct {
 }
 
 type AudioResponse struct {
-	Voice string `json:"voice"`
+	Voice  string                   `json:"voice"`
 	Assets map[string]AudioLocation `json:"assets"`
 }
 
 type AudioLocation struct {
 	ObjectKey string `json:"objectKey"`
-	URL string `json:"url"`
+	URL       string `json:"url"`
 }
 
 type CardFlagRequest struct {
-	CardID int `json:"cardId"`
+	CardID   int    `json:"cardId"`
 	Category string `json:"category"`
-	Note string `json:"note"`
+	Note     string `json:"note"`
 }
