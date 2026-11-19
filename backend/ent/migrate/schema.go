@@ -200,9 +200,9 @@ var (
 		{Name: "assist_en", Type: field.TypeString, Nullable: true},
 		{Name: "example", Type: field.TypeString, Nullable: true},
 		{Name: "example_reveal_only", Type: field.TypeBool, Default: false},
-		{Name: "tts_text", Type: field.TypeString, Nullable: true},
+		{Name: "main_tts", Type: field.TypeString, Nullable: true},
 		{Name: "example_tts", Type: field.TypeJSON, Nullable: true},
-		{Name: "example_lemmas", Type: field.TypeJSON, Nullable: true},
+		{Name: "extra_tts", Type: field.TypeJSON, Nullable: true},
 		{Name: "catalogue_item_cards", Type: field.TypeInt},
 	}
 	// StudyCardsTable holds the schema information for the "study_cards" table.

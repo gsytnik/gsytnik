@@ -24,11 +24,11 @@ type Mutation struct {
 	assist_en            *string
 	example              *string
 	example_reveal_only  *bool
-	tts_text             *string
+	main_tts             *string
 	example_tts          *[]string
 	appendexample_tts    []string
-	example_lemmas       *[]string
-	appendexample_lemmas []string
+	extra_tts            *[]string
+	appendextra_tts      []string
 	clearedFields        map[string]struct{}
 	item                 *int
 	cleareditem          bool
@@ -290,36 +290,36 @@ func (m *Mutation) ResetExampleRevealOnly() {
 	m.example_reveal_only = nil
 }
 
-// SetTtsText sets the "tts_text" field.
-func (m *Mutation) SetTtsText(s string) {
-	m.tts_text = &s
+// SetMainTts sets the "main_tts" field.
+func (m *Mutation) SetMainTts(s string) {
+	m.main_tts = &s
 }
 
-// TtsText returns the value of the "tts_text" field in the mutation.
-func (m *Mutation) TtsText() (r string, exists bool) {
-	v := m.tts_text
+// MainTts returns the value of the "main_tts" field in the mutation.
+func (m *Mutation) MainTts() (r string, exists bool) {
+	v := m.main_tts
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ClearTtsText clears the value of the "tts_text" field.
-func (m *Mutation) ClearTtsText() {
-	m.tts_text = nil
-	m.clearedFields[FieldTtsText] = struct{}{}
+// ClearMainTts clears the value of the "main_tts" field.
+func (m *Mutation) ClearMainTts() {
+	m.main_tts = nil
+	m.clearedFields[FieldMainTts] = struct{}{}
 }
 
-// TtsTextCleared returns if the "tts_text" field was cleared in this mutation.
-func (m *Mutation) TtsTextCleared() bool {
-	_, ok := m.clearedFields[FieldTtsText]
+// MainTtsCleared returns if the "main_tts" field was cleared in this mutation.
+func (m *Mutation) MainTtsCleared() bool {
+	_, ok := m.clearedFields[FieldMainTts]
 	return ok
 }
 
-// ResetTtsText resets all changes to the "tts_text" field.
-func (m *Mutation) ResetTtsText() {
-	m.tts_text = nil
-	delete(m.clearedFields, FieldTtsText)
+// ResetMainTts resets all changes to the "main_tts" field.
+func (m *Mutation) ResetMainTts() {
+	m.main_tts = nil
+	delete(m.clearedFields, FieldMainTts)
 }
 
 // SetExampleTts sets the "example_tts" field.
@@ -370,52 +370,52 @@ func (m *Mutation) ResetExampleTts() {
 	delete(m.clearedFields, FieldExampleTts)
 }
 
-// SetExampleLemmas sets the "example_lemmas" field.
-func (m *Mutation) SetExampleLemmas(s []string) {
-	m.example_lemmas = &s
-	m.appendexample_lemmas = nil
+// SetExtraTts sets the "extra_tts" field.
+func (m *Mutation) SetExtraTts(s []string) {
+	m.extra_tts = &s
+	m.appendextra_tts = nil
 }
 
-// ExampleLemmas returns the value of the "example_lemmas" field in the mutation.
-func (m *Mutation) ExampleLemmas() (r []string, exists bool) {
-	v := m.example_lemmas
+// ExtraTts returns the value of the "extra_tts" field in the mutation.
+func (m *Mutation) ExtraTts() (r []string, exists bool) {
+	v := m.extra_tts
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// AppendExampleLemmas adds s to the "example_lemmas" field.
-func (m *Mutation) AppendExampleLemmas(s []string) {
-	m.appendexample_lemmas = append(m.appendexample_lemmas, s...)
+// AppendExtraTts adds s to the "extra_tts" field.
+func (m *Mutation) AppendExtraTts(s []string) {
+	m.appendextra_tts = append(m.appendextra_tts, s...)
 }
 
-// AppendedExampleLemmas returns the list of values that were appended to the "example_lemmas" field in this mutation.
-func (m *Mutation) AppendedExampleLemmas() ([]string, bool) {
-	if len(m.appendexample_lemmas) == 0 {
+// AppendedExtraTts returns the list of values that were appended to the "extra_tts" field in this mutation.
+func (m *Mutation) AppendedExtraTts() ([]string, bool) {
+	if len(m.appendextra_tts) == 0 {
 		return nil, false
 	}
-	return m.appendexample_lemmas, true
+	return m.appendextra_tts, true
 }
 
-// ClearExampleLemmas clears the value of the "example_lemmas" field.
-func (m *Mutation) ClearExampleLemmas() {
-	m.example_lemmas = nil
-	m.appendexample_lemmas = nil
-	m.clearedFields[FieldExampleLemmas] = struct{}{}
+// ClearExtraTts clears the value of the "extra_tts" field.
+func (m *Mutation) ClearExtraTts() {
+	m.extra_tts = nil
+	m.appendextra_tts = nil
+	m.clearedFields[FieldExtraTts] = struct{}{}
 }
 
-// ExampleLemmasCleared returns if the "example_lemmas" field was cleared in this mutation.
-func (m *Mutation) ExampleLemmasCleared() bool {
-	_, ok := m.clearedFields[FieldExampleLemmas]
+// ExtraTtsCleared returns if the "extra_tts" field was cleared in this mutation.
+func (m *Mutation) ExtraTtsCleared() bool {
+	_, ok := m.clearedFields[FieldExtraTts]
 	return ok
 }
 
-// ResetExampleLemmas resets all changes to the "example_lemmas" field.
-func (m *Mutation) ResetExampleLemmas() {
-	m.example_lemmas = nil
-	m.appendexample_lemmas = nil
-	delete(m.clearedFields, FieldExampleLemmas)
+// ResetExtraTts resets all changes to the "extra_tts" field.
+func (m *Mutation) ResetExtraTts() {
+	m.extra_tts = nil
+	m.appendextra_tts = nil
+	delete(m.clearedFields, FieldExtraTts)
 }
 
 // SetItemID sets the "item" edge to the CatalogueItem entity by id.
@@ -612,14 +612,14 @@ func (m *Mutation) Fields() []string {
 	if m.example_reveal_only != nil {
 		fields = append(fields, FieldExampleRevealOnly)
 	}
-	if m.tts_text != nil {
-		fields = append(fields, FieldTtsText)
+	if m.main_tts != nil {
+		fields = append(fields, FieldMainTts)
 	}
 	if m.example_tts != nil {
 		fields = append(fields, FieldExampleTts)
 	}
-	if m.example_lemmas != nil {
-		fields = append(fields, FieldExampleLemmas)
+	if m.extra_tts != nil {
+		fields = append(fields, FieldExtraTts)
 	}
 	return fields
 }
@@ -647,12 +647,12 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Example()
 	case FieldExampleRevealOnly:
 		return m.ExampleRevealOnly()
-	case FieldTtsText:
-		return m.TtsText()
+	case FieldMainTts:
+		return m.MainTts()
 	case FieldExampleTts:
 		return m.ExampleTts()
-	case FieldExampleLemmas:
-		return m.ExampleLemmas()
+	case FieldExtraTts:
+		return m.ExtraTts()
 	}
 	return nil, false
 }
@@ -732,12 +732,12 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetExampleRevealOnly(v)
 		return nil
-	case FieldTtsText:
+	case FieldMainTts:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetTtsText(v)
+		m.SetMainTts(v)
 		return nil
 	case FieldExampleTts:
 		v, ok := value.([]string)
@@ -746,12 +746,12 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetExampleTts(v)
 		return nil
-	case FieldExampleLemmas:
+	case FieldExtraTts:
 		v, ok := value.([]string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetExampleLemmas(v)
+		m.SetExtraTts(v)
 		return nil
 	}
 	return fmt.Errorf("unknown StudyCard field %s", name)
@@ -798,14 +798,14 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldExample) {
 		fields = append(fields, FieldExample)
 	}
-	if m.FieldCleared(FieldTtsText) {
-		fields = append(fields, FieldTtsText)
+	if m.FieldCleared(FieldMainTts) {
+		fields = append(fields, FieldMainTts)
 	}
 	if m.FieldCleared(FieldExampleTts) {
 		fields = append(fields, FieldExampleTts)
 	}
-	if m.FieldCleared(FieldExampleLemmas) {
-		fields = append(fields, FieldExampleLemmas)
+	if m.FieldCleared(FieldExtraTts) {
+		fields = append(fields, FieldExtraTts)
 	}
 	return fields
 }
@@ -836,14 +836,14 @@ func (m *Mutation) ClearField(name string) error {
 	case FieldExample:
 		m.ClearExample()
 		return nil
-	case FieldTtsText:
-		m.ClearTtsText()
+	case FieldMainTts:
+		m.ClearMainTts()
 		return nil
 	case FieldExampleTts:
 		m.ClearExampleTts()
 		return nil
-	case FieldExampleLemmas:
-		m.ClearExampleLemmas()
+	case FieldExtraTts:
+		m.ClearExtraTts()
 		return nil
 	}
 	return fmt.Errorf("unknown StudyCard nullable field %s", name)
@@ -880,14 +880,14 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldExampleRevealOnly:
 		m.ResetExampleRevealOnly()
 		return nil
-	case FieldTtsText:
-		m.ResetTtsText()
+	case FieldMainTts:
+		m.ResetMainTts()
 		return nil
 	case FieldExampleTts:
 		m.ResetExampleTts()
 		return nil
-	case FieldExampleLemmas:
-		m.ResetExampleLemmas()
+	case FieldExtraTts:
+		m.ResetExtraTts()
 		return nil
 	}
 	return fmt.Errorf("unknown StudyCard field %s", name)

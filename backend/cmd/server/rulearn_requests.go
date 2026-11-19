@@ -27,9 +27,9 @@ type SessionCard struct {
 	AssistEn          string `json:"assistEn,omitempty"`
 	Example           string `json:"example,omitempty"`
 	ExampleRevealOnly bool   `json:"exampleRevealOnly,omitempty"`
-	TTSText           string `json:"ttsText,omitempty"`
-	ExampleTTS        []string `json:"exampleTTS,omitempty"`
-	ExampleLemmas     []string `json:"exampleLemmas,omitempty"`
+	MainTTS           string   `json:"mainTts,omitempty"`
+	ExampleTTS        []string `json:"exampleTts,omitempty"`
+	ExtraTTS          []string `json:"extraTts,omitempty"`
 }
 
 type SectionTree struct {
