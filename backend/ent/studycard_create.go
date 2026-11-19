@@ -126,6 +126,32 @@ func (_c *StudyCardCreate) SetNillableExampleRevealOnly(v *bool) *StudyCardCreat
 	return _c
 }
 
+// SetTtsText sets the "tts_text" field.
+func (_c *StudyCardCreate) SetTtsText(v string) *StudyCardCreate {
+	_c.mutation.SetTtsText(v)
+	return _c
+}
+
+// SetNillableTtsText sets the "tts_text" field if the given value is not nil.
+func (_c *StudyCardCreate) SetNillableTtsText(v *string) *StudyCardCreate {
+	if v != nil {
+		_c.SetTtsText(*v)
+	}
+	return _c
+}
+
+// SetExampleTts sets the "example_tts" field.
+func (_c *StudyCardCreate) SetExampleTts(v []string) *StudyCardCreate {
+	_c.mutation.SetExampleTts(v)
+	return _c
+}
+
+// SetExampleLemmas sets the "example_lemmas" field.
+func (_c *StudyCardCreate) SetExampleLemmas(v []string) *StudyCardCreate {
+	_c.mutation.SetExampleLemmas(v)
+	return _c
+}
+
 // SetItemID sets the "item" edge to the CatalogueItem entity by ID.
 func (_c *StudyCardCreate) SetItemID(id int) *StudyCardCreate {
 	_c.mutation.SetItemID(id)
@@ -306,6 +332,18 @@ func (_c *StudyCardCreate) createSpec() (*StudyCard, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.ExampleRevealOnly(); ok {
 		_spec.SetField(studycard.FieldExampleRevealOnly, field.TypeBool, value)
 		_node.ExampleRevealOnly = value
+	}
+	if value, ok := _c.mutation.TtsText(); ok {
+		_spec.SetField(studycard.FieldTtsText, field.TypeString, value)
+		_node.TtsText = value
+	}
+	if value, ok := _c.mutation.ExampleTts(); ok {
+		_spec.SetField(studycard.FieldExampleTts, field.TypeJSON, value)
+		_node.ExampleTts = value
+	}
+	if value, ok := _c.mutation.ExampleLemmas(); ok {
+		_spec.SetField(studycard.FieldExampleLemmas, field.TypeJSON, value)
+		_node.ExampleLemmas = value
 	}
 	if nodes := _c.mutation.ItemIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -546,6 +584,60 @@ func (u *StudyCardUpsert) UpdateExampleRevealOnly() *StudyCardUpsert {
 	return u
 }
 
+// SetTtsText sets the "tts_text" field.
+func (u *StudyCardUpsert) SetTtsText(v string) *StudyCardUpsert {
+	u.Set(studycard.FieldTtsText, v)
+	return u
+}
+
+// UpdateTtsText sets the "tts_text" field to the value that was provided on create.
+func (u *StudyCardUpsert) UpdateTtsText() *StudyCardUpsert {
+	u.SetExcluded(studycard.FieldTtsText)
+	return u
+}
+
+// ClearTtsText clears the value of the "tts_text" field.
+func (u *StudyCardUpsert) ClearTtsText() *StudyCardUpsert {
+	u.SetNull(studycard.FieldTtsText)
+	return u
+}
+
+// SetExampleTts sets the "example_tts" field.
+func (u *StudyCardUpsert) SetExampleTts(v []string) *StudyCardUpsert {
+	u.Set(studycard.FieldExampleTts, v)
+	return u
+}
+
+// UpdateExampleTts sets the "example_tts" field to the value that was provided on create.
+func (u *StudyCardUpsert) UpdateExampleTts() *StudyCardUpsert {
+	u.SetExcluded(studycard.FieldExampleTts)
+	return u
+}
+
+// ClearExampleTts clears the value of the "example_tts" field.
+func (u *StudyCardUpsert) ClearExampleTts() *StudyCardUpsert {
+	u.SetNull(studycard.FieldExampleTts)
+	return u
+}
+
+// SetExampleLemmas sets the "example_lemmas" field.
+func (u *StudyCardUpsert) SetExampleLemmas(v []string) *StudyCardUpsert {
+	u.Set(studycard.FieldExampleLemmas, v)
+	return u
+}
+
+// UpdateExampleLemmas sets the "example_lemmas" field to the value that was provided on create.
+func (u *StudyCardUpsert) UpdateExampleLemmas() *StudyCardUpsert {
+	u.SetExcluded(studycard.FieldExampleLemmas)
+	return u
+}
+
+// ClearExampleLemmas clears the value of the "example_lemmas" field.
+func (u *StudyCardUpsert) ClearExampleLemmas() *StudyCardUpsert {
+	u.SetNull(studycard.FieldExampleLemmas)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create.
 // Using this option is equivalent to using:
 //
@@ -744,6 +836,69 @@ func (u *StudyCardUpsertOne) SetExampleRevealOnly(v bool) *StudyCardUpsertOne {
 func (u *StudyCardUpsertOne) UpdateExampleRevealOnly() *StudyCardUpsertOne {
 	return u.Update(func(s *StudyCardUpsert) {
 		s.UpdateExampleRevealOnly()
+	})
+}
+
+// SetTtsText sets the "tts_text" field.
+func (u *StudyCardUpsertOne) SetTtsText(v string) *StudyCardUpsertOne {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.SetTtsText(v)
+	})
+}
+
+// UpdateTtsText sets the "tts_text" field to the value that was provided on create.
+func (u *StudyCardUpsertOne) UpdateTtsText() *StudyCardUpsertOne {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.UpdateTtsText()
+	})
+}
+
+// ClearTtsText clears the value of the "tts_text" field.
+func (u *StudyCardUpsertOne) ClearTtsText() *StudyCardUpsertOne {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.ClearTtsText()
+	})
+}
+
+// SetExampleTts sets the "example_tts" field.
+func (u *StudyCardUpsertOne) SetExampleTts(v []string) *StudyCardUpsertOne {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.SetExampleTts(v)
+	})
+}
+
+// UpdateExampleTts sets the "example_tts" field to the value that was provided on create.
+func (u *StudyCardUpsertOne) UpdateExampleTts() *StudyCardUpsertOne {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.UpdateExampleTts()
+	})
+}
+
+// ClearExampleTts clears the value of the "example_tts" field.
+func (u *StudyCardUpsertOne) ClearExampleTts() *StudyCardUpsertOne {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.ClearExampleTts()
+	})
+}
+
+// SetExampleLemmas sets the "example_lemmas" field.
+func (u *StudyCardUpsertOne) SetExampleLemmas(v []string) *StudyCardUpsertOne {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.SetExampleLemmas(v)
+	})
+}
+
+// UpdateExampleLemmas sets the "example_lemmas" field to the value that was provided on create.
+func (u *StudyCardUpsertOne) UpdateExampleLemmas() *StudyCardUpsertOne {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.UpdateExampleLemmas()
+	})
+}
+
+// ClearExampleLemmas clears the value of the "example_lemmas" field.
+func (u *StudyCardUpsertOne) ClearExampleLemmas() *StudyCardUpsertOne {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.ClearExampleLemmas()
 	})
 }
 
@@ -1109,6 +1264,69 @@ func (u *StudyCardUpsertBulk) SetExampleRevealOnly(v bool) *StudyCardUpsertBulk 
 func (u *StudyCardUpsertBulk) UpdateExampleRevealOnly() *StudyCardUpsertBulk {
 	return u.Update(func(s *StudyCardUpsert) {
 		s.UpdateExampleRevealOnly()
+	})
+}
+
+// SetTtsText sets the "tts_text" field.
+func (u *StudyCardUpsertBulk) SetTtsText(v string) *StudyCardUpsertBulk {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.SetTtsText(v)
+	})
+}
+
+// UpdateTtsText sets the "tts_text" field to the value that was provided on create.
+func (u *StudyCardUpsertBulk) UpdateTtsText() *StudyCardUpsertBulk {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.UpdateTtsText()
+	})
+}
+
+// ClearTtsText clears the value of the "tts_text" field.
+func (u *StudyCardUpsertBulk) ClearTtsText() *StudyCardUpsertBulk {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.ClearTtsText()
+	})
+}
+
+// SetExampleTts sets the "example_tts" field.
+func (u *StudyCardUpsertBulk) SetExampleTts(v []string) *StudyCardUpsertBulk {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.SetExampleTts(v)
+	})
+}
+
+// UpdateExampleTts sets the "example_tts" field to the value that was provided on create.
+func (u *StudyCardUpsertBulk) UpdateExampleTts() *StudyCardUpsertBulk {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.UpdateExampleTts()
+	})
+}
+
+// ClearExampleTts clears the value of the "example_tts" field.
+func (u *StudyCardUpsertBulk) ClearExampleTts() *StudyCardUpsertBulk {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.ClearExampleTts()
+	})
+}
+
+// SetExampleLemmas sets the "example_lemmas" field.
+func (u *StudyCardUpsertBulk) SetExampleLemmas(v []string) *StudyCardUpsertBulk {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.SetExampleLemmas(v)
+	})
+}
+
+// UpdateExampleLemmas sets the "example_lemmas" field to the value that was provided on create.
+func (u *StudyCardUpsertBulk) UpdateExampleLemmas() *StudyCardUpsertBulk {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.UpdateExampleLemmas()
+	})
+}
+
+// ClearExampleLemmas clears the value of the "example_lemmas" field.
+func (u *StudyCardUpsertBulk) ClearExampleLemmas() *StudyCardUpsertBulk {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.ClearExampleLemmas()
 	})
 }
 

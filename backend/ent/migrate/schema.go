@@ -200,6 +200,9 @@ var (
 		{Name: "assist_en", Type: field.TypeString, Nullable: true},
 		{Name: "example", Type: field.TypeString, Nullable: true},
 		{Name: "example_reveal_only", Type: field.TypeBool, Default: false},
+		{Name: "tts_text", Type: field.TypeString, Nullable: true},
+		{Name: "example_tts", Type: field.TypeJSON, Nullable: true},
+		{Name: "example_lemmas", Type: field.TypeJSON, Nullable: true},
 		{Name: "catalogue_item_cards", Type: field.TypeInt},
 	}
 	// StudyCardsTable holds the schema information for the "study_cards" table.
@@ -210,7 +213,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "study_cards_catalogue_items_cards",
-				Columns:    []*schema.Column{StudyCardsColumns[10]},
+				Columns:    []*schema.Column{StudyCardsColumns[13]},
 				RefColumns: []*schema.Column{CatalogueItemsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -219,7 +222,7 @@ var (
 			{
 				Name:    "studycard_direction_catalogue_item_cards",
 				Unique:  true,
-				Columns: []*schema.Column{StudyCardsColumns[1], StudyCardsColumns[10]},
+				Columns: []*schema.Column{StudyCardsColumns[1], StudyCardsColumns[13]},
 			},
 		},
 	}

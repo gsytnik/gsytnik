@@ -3,6 +3,7 @@
 package ent
 
 import (
+	"encoding/json"
 	"fmt"
 	"strings"
 
@@ -36,6 +37,12 @@ type StudyCard struct {
 	Example string `json:"example,omitempty"`
 	// ExampleRevealOnly holds the value of the "example_reveal_only" field.
 	ExampleRevealOnly bool `json:"example_reveal_only,omitempty"`
+	// TtsText holds the value of the "tts_text" field.
+	TtsText string `json:"tts_text,omitempty"`
+	// ExampleTts holds the value of the "example_tts" field.
+	ExampleTts []string `json:"example_tts,omitempty"`
+	// ExampleLemmas holds the value of the "example_lemmas" field.
+	ExampleLemmas []string `json:"example_lemmas,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the StudyCardQuery when eager-loading is set.
 	Edges                StudyCardEdges `json:"edges"`
@@ -92,11 +99,13 @@ func (*StudyCard) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case studycard.FieldExampleTts, studycard.FieldExampleLemmas:
+			values[i] = new([]byte)
 		case studycard.FieldExampleRevealOnly:
 			values[i] = new(sql.NullBool)
 		case studycard.FieldID:
 			values[i] = new(sql.NullInt64)
-		case studycard.FieldDirection, studycard.FieldFront, studycard.FieldBack, studycard.FieldSentence, studycard.FieldSentenceEn, studycard.FieldGloss, studycard.FieldAssistEn, studycard.FieldExample:
+		case studycard.FieldDirection, studycard.FieldFront, studycard.FieldBack, studycard.FieldSentence, studycard.FieldSentenceEn, studycard.FieldGloss, studycard.FieldAssistEn, studycard.FieldExample, studycard.FieldTtsText:
 			values[i] = new(sql.NullString)
 		case studycard.ForeignKeys[0]: // catalogue_item_cards
 			values[i] = new(sql.NullInt64)
@@ -174,6 +183,28 @@ func (_m *StudyCard) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field example_reveal_only", values[i])
 			} else if value.Valid {
 				_m.ExampleRevealOnly = value.Bool
+			}
+		case studycard.FieldTtsText:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field tts_text", values[i])
+			} else if value.Valid {
+				_m.TtsText = value.String
+			}
+		case studycard.FieldExampleTts:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field example_tts", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.ExampleTts); err != nil {
+					return fmt.Errorf("unmarshal field example_tts: %w", err)
+				}
+			}
+		case studycard.FieldExampleLemmas:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field example_lemmas", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.ExampleLemmas); err != nil {
+					return fmt.Errorf("unmarshal field example_lemmas: %w", err)
+				}
 			}
 		case studycard.ForeignKeys[0]:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -259,6 +290,15 @@ func (_m *StudyCard) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("example_reveal_only=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ExampleRevealOnly))
+	builder.WriteString(", ")
+	builder.WriteString("tts_text=")
+	builder.WriteString(_m.TtsText)
+	builder.WriteString(", ")
+	builder.WriteString("example_tts=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ExampleTts))
+	builder.WriteString(", ")
+	builder.WriteString("example_lemmas=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ExampleLemmas))
 	builder.WriteByte(')')
 	return builder.String()
 }
