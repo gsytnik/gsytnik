@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"unicode/utf8"
 
 	"github.com/gsytnik/gsytnik/backend/auth"
 	"github.com/gsytnik/gsytnik/backend/ent"
@@ -15,6 +16,7 @@ import (
 	"github.com/gsytnik/gsytnik/backend/ent/section"
 	"github.com/gsytnik/gsytnik/backend/ent/studycard"
 	"github.com/gsytnik/gsytnik/backend/ent/usersettings"
+	"github.com/gsytnik/gsytnik/backend/internal/assert"
 	"github.com/gsytnik/gsytnik/backend/rulearn"
 	fsrs "github.com/open-spaced-repetition/go-fsrs/v4"
 )
@@ -326,44 +328,84 @@ func (a *RulearnAPI) resolveAudio(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
-	userVoice := rulearn.TTSVoiceID(string(settings.Voice))
+	voice := rulearn.TTSVoiceID(string(settings.Voice))
 
-	assets := make(map[string]AudioLocation, len(req.Texts))
-	for _, text := range req.Texts {
+	assets, err := a.resolveAudioAssets(r.Context(), voice, req.Texts)
+	if err != nil {
+		http.Error(w, "Internal server error", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	_ = json.NewEncoder(w).Encode(AudioResponse{
+		Voice:  voice,
+		Assets: assets,
+	})
+}
+
+// resolveAudioAssets batch-looks up AudioAssets and presigns hits.
+// Map keys are request texts; misses are omitted.
+func (a *RulearnAPI) resolveAudioAssets(ctx context.Context, voice string, texts []string) (map[string]AudioLocation, error) {
+	seen := make(map[string]struct{})
+	hashes := make([]string, 0, len(texts))
+	for _, text := range texts {
 		if text == "" {
 			continue
 		}
-		row, err := a.client.AudioAsset.Query().
-			Where(audioasset.TextHashEQ(rulearn.TextHash(text)), audioasset.VoiceEQ(userVoice)).
-			Only(r.Context())
-		if ent.IsNotFound(err) {
+		h := rulearn.TextHash(text)
+		if _, ok := seen[h]; ok {
 			continue
 		}
-		if err != nil {
-			http.Error(w, "Internal server error", http.StatusInternalServerError)
-			return
+		seen[h] = struct{}{}
+		hashes = append(hashes, h)
+	}
+
+	assets := make(map[string]AudioLocation, len(texts))
+	if len(hashes) == 0 {
+		return assets, nil
+	}
+
+	rows, err := a.client.AudioAsset.Query().
+		Where(
+			audioasset.VoiceEQ(voice),
+			audioasset.TextHashIn(hashes...),
+		).
+		All(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	byHash := make(map[string]*ent.AudioAsset, len(rows))
+	for _, row := range rows {
+		byHash[row.TextHash] = row
+	}
+
+	presigned := make(map[string]string) // objectKey → url
+	for _, text := range texts {
+		if text == "" {
+			continue
+		}
+		row, ok := byHash[rulearn.TextHash(text)]
+		if !ok {
+			continue
+		}
+		assert.That(row.ObjectKey != "", "resolveAudioAssets: empty object key")
+
+		url, ok := presigned[row.ObjectKey]
+		if !ok {
+			url, err = a.Audio.PresignGet(ctx, row.ObjectKey, serverExpectedTTL)
+			if err != nil {
+				return nil, err
+			}
+			presigned[row.ObjectKey] = url
 		}
 
-		assert.That(row.ObjectKey != "", "resolveAudio: audio asset object key is empty")
-		assert.That(row.Voice == userVoice, "resolveAudio: audio asset voice mismatch")
-		assert.That(row.TextHash == rulearn.TextHash(text), "resolveAudio: audio asset text hash mismatch")
-
-		url, err := a.Audio.PresignGet(r.Context(), row.ObjectKey, serverExpectedTTL)
-		if err != nil {
-			http.Error(w, "Internal server error", http.StatusInternalServerError)
-			return
-		}
 		assets[text] = AudioLocation{
 			ObjectKey: row.ObjectKey,
 			URL:       url,
 		}
 	}
-
-	w.Header().Set("Content-Type", "application/json")
-	_ = json.NewEncoder(w).Encode(AudioResponse{
-		Voice:  userVoice,
-		Assets: assets,
-	})
+	return assets, nil
 }
 
 func (a *RulearnAPI) putCardFlag(w http.ResponseWriter, r *http.Request) {
@@ -378,12 +420,17 @@ func (a *RulearnAPI) putCardFlag(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if req.CardID == 0 {
+		http.Error(w, "Bad request", http.StatusBadRequest)
+		return
+	}
+
 	if err := cardflag.CategoryValidator(cardflag.Category(req.Category)); err != nil {
 		http.Error(w, "Bad request", http.StatusBadRequest)
 		return
 	}
 
-	if req.Note != "" && len(req.Note) > 150 {
+	if utf8.RuneCountInString(req.Note) > 150 {
 		http.Error(w, "Bad request", http.StatusBadRequest)
 		return
 	}
