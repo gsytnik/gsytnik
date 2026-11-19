@@ -219,8 +219,8 @@ func (a *RulearnAPI) loadSessionCards(ctx context.Context, cardIDs []uint32) ([]
 			AssistEn:          row.AssistEn,
 			Example:           row.Example,
 			ExampleRevealOnly: row.ExampleRevealOnly,
-			TTSText:           row.TTSText,
-			ExampleTTS:        row.ExampleTTS,
+			TTSText:           row.TtsText,
+			ExampleTTS:        row.ExampleTts,
 			ExampleLemmas:     row.ExampleLemmas,
 		})
 	}
