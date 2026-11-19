@@ -30,6 +30,7 @@ type SessionCard struct {
 	MainTTS           string   `json:"mainTts,omitempty"`
 	ExampleTTS        []string `json:"exampleTts,omitempty"`
 	ExtraTTS          []string `json:"extraTts,omitempty"`
+	Payload           map[string]any   `json:"payload,omitempty"`
 }
 
 type SectionTree struct {
@@ -38,4 +39,18 @@ type SectionTree struct {
 	Name     string        `json:"name"`
 	Kind     string        `json:"kind"`
 	Children []SectionTree `json:"children"`
+}
+
+type AudioRequest struct {
+	Texts []string `json:"texts"`
+}
+
+type AudioResponse struct {
+	Voice string `json:"voice"`
+	Assets map[string]AudioLocation `json:"assets"`
+}
+
+type AudioLocation struct {
+	ObjectKey string `json:"objectKey"`
+	URL string `json:"url"`
 }

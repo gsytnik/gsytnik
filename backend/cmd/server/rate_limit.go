@@ -11,6 +11,7 @@ import (
 )
 
 const (
+	serverExpectedTTL 		 = 15 * time.Minute
 	ipAuthLimitPerMinute     = 20
 	concurrentUsers          = 100
 	serverAuthLimitPerMinute = ipAuthLimitPerMinute * concurrentUsers

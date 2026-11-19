@@ -40,6 +40,7 @@ func (a *API) routes() http.Handler {
 	mux.HandleFunc("PUT /rulearn/settings", a.Rulearn.putSettings)
 	mux.HandleFunc("POST /rulearn/start-session", a.Rulearn.startSession)
 	mux.HandleFunc("GET /rulearn/sections", a.Rulearn.getSections)
+	mux.HandleFunc("POST /rulearn/resolve-audio", a.Rulearn.resolveAudio)
 
 	return mux
 }

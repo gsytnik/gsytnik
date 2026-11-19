@@ -36,11 +36,17 @@ func main() {
 	rulearnProgress := rulearn.NewProgressStore(client)
 	svc := auth.NewService(accounts)
 
+	audio, err := rulearn.NewR2AudioFromEnv(context.Background())
+	if err != nil {
+		log.Fatalf("new R2 audio: %v", err)
+	}
+
 	rulearnAPI := &RulearnAPI{
 		Sessions:       sessions,
 		CookieSettings: cookieSettings,
 		Progress:       rulearnProgress,
 		client:       client,
+		Audio:        audio,
 	}
 
 	api := &API{

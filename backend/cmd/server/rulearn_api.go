@@ -10,6 +10,7 @@ import (
 	"github.com/gsytnik/gsytnik/backend/auth"
 	"github.com/gsytnik/gsytnik/backend/ent"
 	"github.com/gsytnik/gsytnik/backend/ent/account"
+	"github.com/gsytnik/gsytnik/backend/ent/audioasset"
 	"github.com/gsytnik/gsytnik/backend/ent/section"
 	"github.com/gsytnik/gsytnik/backend/ent/studycard"
 	"github.com/gsytnik/gsytnik/backend/ent/usersettings"
@@ -22,6 +23,7 @@ type RulearnAPI struct {
 	CookieSettings cookieSettings
 	Progress       *rulearn.ProgressStore
 	client         *ent.Client
+	Audio          *rulearn.R2Audio
 }
 
 func (a *RulearnAPI) requireAccount(w http.ResponseWriter, r *http.Request) (accountID int, ok bool) {
@@ -193,6 +195,7 @@ func (a *RulearnAPI) loadSessionCards(ctx context.Context, cardIDs []uint32) ([]
 	}
 	rows, err := a.client.StudyCard.Query().
 		Where(studycard.IDIn(ids...)).
+		WithItem().
 		All(ctx)
 	if err != nil {
 		return nil, err
@@ -208,6 +211,10 @@ func (a *RulearnAPI) loadSessionCards(ctx context.Context, cardIDs []uint32) ([]
 		if !ok {
 			return nil, fmt.Errorf("loadSessionCards: missing study card %d", id)
 		}
+		item := row.Edges.Item
+		if item == nil {
+			return nil, fmt.Errorf("loadSessionCards: study card %d missing catalogue item", id)
+		}
 		out = append(out, SessionCard{
 			ID:                id,
 			Direction:         row.Direction,
@@ -222,6 +229,7 @@ func (a *RulearnAPI) loadSessionCards(ctx context.Context, cardIDs []uint32) ([]
 			MainTTS:           row.MainTts,
 			ExampleTTS:        row.ExampleTts,
 			ExtraTTS:          row.ExtraTts,
+			Payload:           item.Payload,
 		})
 	}
 	return out, nil
@@ -289,4 +297,65 @@ func validateSettings(req Settings) error {
 		return errors.New("daily card counts must be non-negative")
 	}
 	return usersettings.VoiceValidator(usersettings.Voice(req.Voice))
+}
+
+func (a *RulearnAPI) resolveAudio(w http.ResponseWriter, r *http.Request) {
+	accountID, ok := a.requireAccount(w, r)
+	if !ok {
+		return
+	}
+
+	var req AudioRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		http.Error(w, "Invalid request body", http.StatusBadRequest)
+		return
+	}
+	if len(req.Texts) == 0 || len(req.Texts) > 100 {
+		http.Error(w, "Bad request", http.StatusBadRequest)
+		return
+	}
+
+	settings, err := rulearn.GetOrCreateSettings(r.Context(), a.client, accountID)
+	if err != nil {
+		switch {
+		case ent.IsNotFound(err):
+			http.Error(w, "Not found", http.StatusNotFound)
+		default:
+			http.Error(w, "Internal server error", http.StatusInternalServerError)
+		}
+		return
+	}
+	userVoice := rulearn.TTSVoiceID(string(settings.Voice))
+
+	assets := make(map[string]AudioLocation, len(req.Texts))
+	for _, text := range req.Texts {
+		if text == "" {
+			continue
+		}
+		row, err := a.client.AudioAsset.Query().
+			Where(audioasset.TextHashEQ(rulearn.TextHash(text)), audioasset.VoiceEQ(userVoice)).
+			Only(r.Context())
+		if ent.IsNotFound(err) {
+			continue
+		}
+		if err != nil {
+			http.Error(w, "Internal server error", http.StatusInternalServerError)
+			return
+		}
+		url, err := a.Audio.PresignGet(r.Context(), row.ObjectKey, serverExpectedTTL)
+		if err != nil {
+			http.Error(w, "Internal server error", http.StatusInternalServerError)
+			return
+		}
+		assets[text] = AudioLocation{
+			ObjectKey: row.ObjectKey,
+			URL: url,
+		}
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	_ = json.NewEncoder(w).Encode(AudioResponse{
+		Voice: userVoice,
+		Assets: assets,
+	})
 }
