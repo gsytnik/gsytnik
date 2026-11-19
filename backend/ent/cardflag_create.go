@@ -38,6 +38,20 @@ func (_c *CardFlagCreate) SetNillableCreatedAt(v *time.Time) *CardFlagCreate {
 	return _c
 }
 
+// SetUpdatedAt sets the "updated_at" field.
+func (_c *CardFlagCreate) SetUpdatedAt(v time.Time) *CardFlagCreate {
+	_c.mutation.SetUpdatedAt(v)
+	return _c
+}
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (_c *CardFlagCreate) SetNillableUpdatedAt(v *time.Time) *CardFlagCreate {
+	if v != nil {
+		_c.SetUpdatedAt(*v)
+	}
+	return _c
+}
+
 // SetCardID sets the "card_id" field.
 func (_c *CardFlagCreate) SetCardID(v int) *CardFlagCreate {
 	_c.mutation.SetCardID(v)
@@ -47,6 +61,26 @@ func (_c *CardFlagCreate) SetCardID(v int) *CardFlagCreate {
 // SetAccountID sets the "account_id" field.
 func (_c *CardFlagCreate) SetAccountID(v int) *CardFlagCreate {
 	_c.mutation.SetAccountID(v)
+	return _c
+}
+
+// SetCategory sets the "category" field.
+func (_c *CardFlagCreate) SetCategory(v cardflag.Category) *CardFlagCreate {
+	_c.mutation.SetCategory(v)
+	return _c
+}
+
+// SetNote sets the "note" field.
+func (_c *CardFlagCreate) SetNote(v string) *CardFlagCreate {
+	_c.mutation.SetNote(v)
+	return _c
+}
+
+// SetNillableNote sets the "note" field if the given value is not nil.
+func (_c *CardFlagCreate) SetNillableNote(v *string) *CardFlagCreate {
+	if v != nil {
+		_c.SetNote(*v)
+	}
 	return _c
 }
 
@@ -99,6 +133,10 @@ func (_c *CardFlagCreate) defaults() {
 		v := cardflag.DefaultCreatedAt()
 		_c.mutation.SetCreatedAt(v)
 	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		v := cardflag.DefaultUpdatedAt()
+		_c.mutation.SetUpdatedAt(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -106,11 +144,27 @@ func (_c *CardFlagCreate) check() error {
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "CardFlag.created_at"`)}
 	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "CardFlag.updated_at"`)}
+	}
 	if _, ok := _c.mutation.CardID(); !ok {
 		return &ValidationError{Name: "card_id", err: errors.New(`ent: missing required field "CardFlag.card_id"`)}
 	}
 	if _, ok := _c.mutation.AccountID(); !ok {
 		return &ValidationError{Name: "account_id", err: errors.New(`ent: missing required field "CardFlag.account_id"`)}
+	}
+	if _, ok := _c.mutation.Category(); !ok {
+		return &ValidationError{Name: "category", err: errors.New(`ent: missing required field "CardFlag.category"`)}
+	}
+	if v, ok := _c.mutation.Category(); ok {
+		if err := cardflag.CategoryValidator(v); err != nil {
+			return &ValidationError{Name: "category", err: fmt.Errorf(`ent: validator failed for field "CardFlag.category": %w`, err)}
+		}
+	}
+	if v, ok := _c.mutation.Note(); ok {
+		if err := cardflag.NoteValidator(v); err != nil {
+			return &ValidationError{Name: "note", err: fmt.Errorf(`ent: validator failed for field "CardFlag.note": %w`, err)}
+		}
 	}
 	if len(_c.mutation.CardIDs()) == 0 {
 		return &ValidationError{Name: "card", err: errors.New(`ent: missing required edge "CardFlag.card"`)}
@@ -148,6 +202,18 @@ func (_c *CardFlagCreate) createSpec() (*CardFlag, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.CreatedAt(); ok {
 		_spec.SetField(cardflag.FieldCreatedAt, field.TypeTime, value)
 		_node.CreatedAt = value
+	}
+	if value, ok := _c.mutation.UpdatedAt(); ok {
+		_spec.SetField(cardflag.FieldUpdatedAt, field.TypeTime, value)
+		_node.UpdatedAt = value
+	}
+	if value, ok := _c.mutation.Category(); ok {
+		_spec.SetField(cardflag.FieldCategory, field.TypeEnum, value)
+		_node.Category = value
+	}
+	if value, ok := _c.mutation.Note(); ok {
+		_spec.SetField(cardflag.FieldNote, field.TypeString, value)
+		_node.Note = &value
 	}
 	if nodes := _c.mutation.CardIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -235,6 +301,18 @@ type (
 	}
 )
 
+// SetUpdatedAt sets the "updated_at" field.
+func (u *CardFlagUpsert) SetUpdatedAt(v time.Time) *CardFlagUpsert {
+	u.Set(cardflag.FieldUpdatedAt, v)
+	return u
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *CardFlagUpsert) UpdateUpdatedAt() *CardFlagUpsert {
+	u.SetExcluded(cardflag.FieldUpdatedAt)
+	return u
+}
+
 // SetCardID sets the "card_id" field.
 func (u *CardFlagUpsert) SetCardID(v int) *CardFlagUpsert {
 	u.Set(cardflag.FieldCardID, v)
@@ -256,6 +334,36 @@ func (u *CardFlagUpsert) SetAccountID(v int) *CardFlagUpsert {
 // UpdateAccountID sets the "account_id" field to the value that was provided on create.
 func (u *CardFlagUpsert) UpdateAccountID() *CardFlagUpsert {
 	u.SetExcluded(cardflag.FieldAccountID)
+	return u
+}
+
+// SetCategory sets the "category" field.
+func (u *CardFlagUpsert) SetCategory(v cardflag.Category) *CardFlagUpsert {
+	u.Set(cardflag.FieldCategory, v)
+	return u
+}
+
+// UpdateCategory sets the "category" field to the value that was provided on create.
+func (u *CardFlagUpsert) UpdateCategory() *CardFlagUpsert {
+	u.SetExcluded(cardflag.FieldCategory)
+	return u
+}
+
+// SetNote sets the "note" field.
+func (u *CardFlagUpsert) SetNote(v string) *CardFlagUpsert {
+	u.Set(cardflag.FieldNote, v)
+	return u
+}
+
+// UpdateNote sets the "note" field to the value that was provided on create.
+func (u *CardFlagUpsert) UpdateNote() *CardFlagUpsert {
+	u.SetExcluded(cardflag.FieldNote)
+	return u
+}
+
+// ClearNote clears the value of the "note" field.
+func (u *CardFlagUpsert) ClearNote() *CardFlagUpsert {
+	u.SetNull(cardflag.FieldNote)
 	return u
 }
 
@@ -304,6 +412,20 @@ func (u *CardFlagUpsertOne) Update(set func(*CardFlagUpsert)) *CardFlagUpsertOne
 	return u
 }
 
+// SetUpdatedAt sets the "updated_at" field.
+func (u *CardFlagUpsertOne) SetUpdatedAt(v time.Time) *CardFlagUpsertOne {
+	return u.Update(func(s *CardFlagUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *CardFlagUpsertOne) UpdateUpdatedAt() *CardFlagUpsertOne {
+	return u.Update(func(s *CardFlagUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
 // SetCardID sets the "card_id" field.
 func (u *CardFlagUpsertOne) SetCardID(v int) *CardFlagUpsertOne {
 	return u.Update(func(s *CardFlagUpsert) {
@@ -329,6 +451,41 @@ func (u *CardFlagUpsertOne) SetAccountID(v int) *CardFlagUpsertOne {
 func (u *CardFlagUpsertOne) UpdateAccountID() *CardFlagUpsertOne {
 	return u.Update(func(s *CardFlagUpsert) {
 		s.UpdateAccountID()
+	})
+}
+
+// SetCategory sets the "category" field.
+func (u *CardFlagUpsertOne) SetCategory(v cardflag.Category) *CardFlagUpsertOne {
+	return u.Update(func(s *CardFlagUpsert) {
+		s.SetCategory(v)
+	})
+}
+
+// UpdateCategory sets the "category" field to the value that was provided on create.
+func (u *CardFlagUpsertOne) UpdateCategory() *CardFlagUpsertOne {
+	return u.Update(func(s *CardFlagUpsert) {
+		s.UpdateCategory()
+	})
+}
+
+// SetNote sets the "note" field.
+func (u *CardFlagUpsertOne) SetNote(v string) *CardFlagUpsertOne {
+	return u.Update(func(s *CardFlagUpsert) {
+		s.SetNote(v)
+	})
+}
+
+// UpdateNote sets the "note" field to the value that was provided on create.
+func (u *CardFlagUpsertOne) UpdateNote() *CardFlagUpsertOne {
+	return u.Update(func(s *CardFlagUpsert) {
+		s.UpdateNote()
+	})
+}
+
+// ClearNote clears the value of the "note" field.
+func (u *CardFlagUpsertOne) ClearNote() *CardFlagUpsertOne {
+	return u.Update(func(s *CardFlagUpsert) {
+		s.ClearNote()
 	})
 }
 
@@ -543,6 +700,20 @@ func (u *CardFlagUpsertBulk) Update(set func(*CardFlagUpsert)) *CardFlagUpsertBu
 	return u
 }
 
+// SetUpdatedAt sets the "updated_at" field.
+func (u *CardFlagUpsertBulk) SetUpdatedAt(v time.Time) *CardFlagUpsertBulk {
+	return u.Update(func(s *CardFlagUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *CardFlagUpsertBulk) UpdateUpdatedAt() *CardFlagUpsertBulk {
+	return u.Update(func(s *CardFlagUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
 // SetCardID sets the "card_id" field.
 func (u *CardFlagUpsertBulk) SetCardID(v int) *CardFlagUpsertBulk {
 	return u.Update(func(s *CardFlagUpsert) {
@@ -568,6 +739,41 @@ func (u *CardFlagUpsertBulk) SetAccountID(v int) *CardFlagUpsertBulk {
 func (u *CardFlagUpsertBulk) UpdateAccountID() *CardFlagUpsertBulk {
 	return u.Update(func(s *CardFlagUpsert) {
 		s.UpdateAccountID()
+	})
+}
+
+// SetCategory sets the "category" field.
+func (u *CardFlagUpsertBulk) SetCategory(v cardflag.Category) *CardFlagUpsertBulk {
+	return u.Update(func(s *CardFlagUpsert) {
+		s.SetCategory(v)
+	})
+}
+
+// UpdateCategory sets the "category" field to the value that was provided on create.
+func (u *CardFlagUpsertBulk) UpdateCategory() *CardFlagUpsertBulk {
+	return u.Update(func(s *CardFlagUpsert) {
+		s.UpdateCategory()
+	})
+}
+
+// SetNote sets the "note" field.
+func (u *CardFlagUpsertBulk) SetNote(v string) *CardFlagUpsertBulk {
+	return u.Update(func(s *CardFlagUpsert) {
+		s.SetNote(v)
+	})
+}
+
+// UpdateNote sets the "note" field to the value that was provided on create.
+func (u *CardFlagUpsertBulk) UpdateNote() *CardFlagUpsertBulk {
+	return u.Update(func(s *CardFlagUpsert) {
+		s.UpdateNote()
+	})
+}
+
+// ClearNote clears the value of the "note" field.
+func (u *CardFlagUpsertBulk) ClearNote() *CardFlagUpsertBulk {
+	return u.Update(func(s *CardFlagUpsert) {
+		s.ClearNote()
 	})
 }
 

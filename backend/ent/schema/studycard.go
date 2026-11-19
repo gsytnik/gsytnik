@@ -24,6 +24,9 @@ func (StudyCard) Fields() []ent.Field {
 		field.String("assist_en").Optional(),
 		field.String("example").Optional(),
 		field.Bool("example_reveal_only").Default(false),
+		field.String("main_tts").Optional(),
+		field.Strings("example_tts").Optional(),
+		field.Strings("extra_tts").Optional(),
 	}
 }
 

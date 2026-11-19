@@ -6,13 +6,17 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"unicode/utf8"
 
 	"github.com/gsytnik/gsytnik/backend/auth"
 	"github.com/gsytnik/gsytnik/backend/ent"
 	"github.com/gsytnik/gsytnik/backend/ent/account"
+	"github.com/gsytnik/gsytnik/backend/ent/audioasset"
+	"github.com/gsytnik/gsytnik/backend/ent/cardflag"
 	"github.com/gsytnik/gsytnik/backend/ent/section"
 	"github.com/gsytnik/gsytnik/backend/ent/studycard"
 	"github.com/gsytnik/gsytnik/backend/ent/usersettings"
+	"github.com/gsytnik/gsytnik/backend/internal/assert"
 	"github.com/gsytnik/gsytnik/backend/rulearn"
 	fsrs "github.com/open-spaced-repetition/go-fsrs/v4"
 )
@@ -22,6 +26,7 @@ type RulearnAPI struct {
 	CookieSettings cookieSettings
 	Progress       *rulearn.ProgressStore
 	client         *ent.Client
+	Audio          *rulearn.R2Audio
 }
 
 func (a *RulearnAPI) requireAccount(w http.ResponseWriter, r *http.Request) (accountID int, ok bool) {
@@ -193,6 +198,7 @@ func (a *RulearnAPI) loadSessionCards(ctx context.Context, cardIDs []uint32) ([]
 	}
 	rows, err := a.client.StudyCard.Query().
 		Where(studycard.IDIn(ids...)).
+		WithItem().
 		All(ctx)
 	if err != nil {
 		return nil, err
@@ -208,6 +214,10 @@ func (a *RulearnAPI) loadSessionCards(ctx context.Context, cardIDs []uint32) ([]
 		if !ok {
 			return nil, fmt.Errorf("loadSessionCards: missing study card %d", id)
 		}
+		item := row.Edges.Item
+		if item == nil {
+			return nil, fmt.Errorf("loadSessionCards: study card %d missing catalogue item", id)
+		}
 		out = append(out, SessionCard{
 			ID:                id,
 			Direction:         row.Direction,
@@ -219,6 +229,10 @@ func (a *RulearnAPI) loadSessionCards(ctx context.Context, cardIDs []uint32) ([]
 			AssistEn:          row.AssistEn,
 			Example:           row.Example,
 			ExampleRevealOnly: row.ExampleRevealOnly,
+			MainTTS:           row.MainTts,
+			ExampleTTS:        row.ExampleTts,
+			ExtraTTS:          row.ExtraTts,
+			Payload:           item.Payload,
 		})
 	}
 	return out, nil
@@ -286,4 +300,187 @@ func validateSettings(req Settings) error {
 		return errors.New("daily card counts must be non-negative")
 	}
 	return usersettings.VoiceValidator(usersettings.Voice(req.Voice))
+}
+
+func (a *RulearnAPI) resolveAudio(w http.ResponseWriter, r *http.Request) {
+	accountID, ok := a.requireAccount(w, r)
+	if !ok {
+		return
+	}
+
+	var req AudioRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		http.Error(w, "Invalid request body", http.StatusBadRequest)
+		return
+	}
+	if len(req.Texts) == 0 || len(req.Texts) > 100 {
+		http.Error(w, "Bad request", http.StatusBadRequest)
+		return
+	}
+
+	settings, err := rulearn.GetOrCreateSettings(r.Context(), a.client, accountID)
+	if err != nil {
+		switch {
+		case ent.IsNotFound(err):
+			http.Error(w, "Not found", http.StatusNotFound)
+		default:
+			http.Error(w, "Internal server error", http.StatusInternalServerError)
+		}
+		return
+	}
+	voice := rulearn.TTSVoiceID(string(settings.Voice))
+
+	assets, err := a.resolveAudioAssets(r.Context(), voice, req.Texts)
+	if err != nil {
+		http.Error(w, "Internal server error", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	_ = json.NewEncoder(w).Encode(AudioResponse{
+		Voice:  voice,
+		Assets: assets,
+	})
+}
+
+// resolveAudioAssets batch-looks up AudioAssets and presigns hits.
+// Map keys are request texts; misses are omitted.
+func (a *RulearnAPI) resolveAudioAssets(ctx context.Context, voice string, texts []string) (map[string]AudioLocation, error) {
+	seen := make(map[string]struct{})
+	hashes := make([]string, 0, len(texts))
+	for _, text := range texts {
+		if text == "" {
+			continue
+		}
+		h := rulearn.TextHash(text)
+		if _, ok := seen[h]; ok {
+			continue
+		}
+		seen[h] = struct{}{}
+		hashes = append(hashes, h)
+	}
+
+	assets := make(map[string]AudioLocation, len(texts))
+	if len(hashes) == 0 {
+		return assets, nil
+	}
+
+	rows, err := a.client.AudioAsset.Query().
+		Where(
+			audioasset.VoiceEQ(voice),
+			audioasset.TextHashIn(hashes...),
+		).
+		All(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	byHash := make(map[string]*ent.AudioAsset, len(rows))
+	for _, row := range rows {
+		byHash[row.TextHash] = row
+	}
+
+	presigned := make(map[string]string) // objectKey → url
+	for _, text := range texts {
+		if text == "" {
+			continue
+		}
+		row, ok := byHash[rulearn.TextHash(text)]
+		if !ok {
+			continue
+		}
+		assert.That(row.ObjectKey != "", "resolveAudioAssets: empty object key")
+
+		url, ok := presigned[row.ObjectKey]
+		if !ok {
+			url, err = a.Audio.PresignGet(ctx, row.ObjectKey, serverExpectedTTL)
+			if err != nil {
+				return nil, err
+			}
+			presigned[row.ObjectKey] = url
+		}
+
+		assets[text] = AudioLocation{
+			ObjectKey: row.ObjectKey,
+			URL:       url,
+		}
+	}
+	return assets, nil
+}
+
+func (a *RulearnAPI) putCardFlag(w http.ResponseWriter, r *http.Request) {
+	accountID, ok := a.requireAccount(w, r)
+	if !ok {
+		return
+	}
+
+	var req CardFlagRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		http.Error(w, "Invalid request body", http.StatusBadRequest)
+		return
+	}
+
+	if req.CardID == 0 {
+		http.Error(w, "Bad request", http.StatusBadRequest)
+		return
+	}
+
+	if err := cardflag.CategoryValidator(cardflag.Category(req.Category)); err != nil {
+		http.Error(w, "Bad request", http.StatusBadRequest)
+		return
+	}
+
+	if utf8.RuneCountInString(req.Note) > 150 {
+		http.Error(w, "Bad request", http.StatusBadRequest)
+		return
+	}
+
+	exists, err := a.client.StudyCard.Query().
+		Where(studycard.IDEQ(req.CardID)).
+		Exist(r.Context())
+	if err != nil {
+		http.Error(w, "Internal server error", http.StatusInternalServerError)
+		return
+	}
+	if !exists {
+		http.Error(w, "Not found", http.StatusNotFound)
+		return
+	}
+
+	row, err := a.client.CardFlag.Query().
+		Where(
+			cardflag.CardIDEQ(req.CardID),
+			cardflag.AccountIDEQ(accountID),
+		).
+		Only(r.Context())
+
+	switch {
+	case ent.IsNotFound(err):
+		_, err = a.client.CardFlag.Create().
+			SetCardID(req.CardID).
+			SetAccountID(accountID).
+			SetCategory(cardflag.Category(req.Category)).
+			SetNote(req.Note).
+			Save(r.Context())
+		if err != nil {
+			http.Error(w, "Internal server error", http.StatusInternalServerError)
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+		return
+	case err != nil:
+		http.Error(w, "Internal server error", http.StatusInternalServerError)
+		return
+	default:
+		_, err = a.client.CardFlag.UpdateOne(row).
+			SetCategory(cardflag.Category(req.Category)).
+			SetNote(req.Note).
+			Save(r.Context())
+
+		if err != nil {
+			http.Error(w, "Internal server error", http.StatusInternalServerError)
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+	}
 }

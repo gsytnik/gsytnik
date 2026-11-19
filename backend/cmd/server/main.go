@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"log"
 	"net/http"
 	"os"
@@ -36,11 +37,17 @@ func main() {
 	rulearnProgress := rulearn.NewProgressStore(client)
 	svc := auth.NewService(accounts)
 
+	audio, err := rulearn.NewR2AudioFromEnv(context.Background())
+	if err != nil {
+		log.Fatalf("new R2 audio: %v", err)
+	}
+
 	rulearnAPI := &RulearnAPI{
 		Sessions:       sessions,
 		CookieSettings: cookieSettings,
 		Progress:       rulearnProgress,
-		client:       client,
+		client:         client,
+		Audio:          audio,
 	}
 
 	api := &API{
@@ -57,8 +64,7 @@ func main() {
 	}
 	addr := ":" + port
 	log.Printf("listening on %s", addr)
-	rateLimitedRoutes := rateLimitMiddleware(api.routes())
-	if err := http.ListenAndServe(addr, corsMiddleware(allowedOrigins, rateLimitedRoutes)); err != nil {
+	if err := http.ListenAndServe(addr, corsMiddleware(allowedOrigins, api.routes())); err != nil {
 		log.Fatalf("listen: %v", err)
 	}
 

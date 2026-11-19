@@ -126,6 +126,32 @@ func (_c *StudyCardCreate) SetNillableExampleRevealOnly(v *bool) *StudyCardCreat
 	return _c
 }
 
+// SetMainTts sets the "main_tts" field.
+func (_c *StudyCardCreate) SetMainTts(v string) *StudyCardCreate {
+	_c.mutation.SetMainTts(v)
+	return _c
+}
+
+// SetNillableMainTts sets the "main_tts" field if the given value is not nil.
+func (_c *StudyCardCreate) SetNillableMainTts(v *string) *StudyCardCreate {
+	if v != nil {
+		_c.SetMainTts(*v)
+	}
+	return _c
+}
+
+// SetExampleTts sets the "example_tts" field.
+func (_c *StudyCardCreate) SetExampleTts(v []string) *StudyCardCreate {
+	_c.mutation.SetExampleTts(v)
+	return _c
+}
+
+// SetExtraTts sets the "extra_tts" field.
+func (_c *StudyCardCreate) SetExtraTts(v []string) *StudyCardCreate {
+	_c.mutation.SetExtraTts(v)
+	return _c
+}
+
 // SetItemID sets the "item" edge to the CatalogueItem entity by ID.
 func (_c *StudyCardCreate) SetItemID(id int) *StudyCardCreate {
 	_c.mutation.SetItemID(id)
@@ -306,6 +332,18 @@ func (_c *StudyCardCreate) createSpec() (*StudyCard, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.ExampleRevealOnly(); ok {
 		_spec.SetField(studycard.FieldExampleRevealOnly, field.TypeBool, value)
 		_node.ExampleRevealOnly = value
+	}
+	if value, ok := _c.mutation.MainTts(); ok {
+		_spec.SetField(studycard.FieldMainTts, field.TypeString, value)
+		_node.MainTts = value
+	}
+	if value, ok := _c.mutation.ExampleTts(); ok {
+		_spec.SetField(studycard.FieldExampleTts, field.TypeJSON, value)
+		_node.ExampleTts = value
+	}
+	if value, ok := _c.mutation.ExtraTts(); ok {
+		_spec.SetField(studycard.FieldExtraTts, field.TypeJSON, value)
+		_node.ExtraTts = value
 	}
 	if nodes := _c.mutation.ItemIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -546,6 +584,60 @@ func (u *StudyCardUpsert) UpdateExampleRevealOnly() *StudyCardUpsert {
 	return u
 }
 
+// SetMainTts sets the "main_tts" field.
+func (u *StudyCardUpsert) SetMainTts(v string) *StudyCardUpsert {
+	u.Set(studycard.FieldMainTts, v)
+	return u
+}
+
+// UpdateMainTts sets the "main_tts" field to the value that was provided on create.
+func (u *StudyCardUpsert) UpdateMainTts() *StudyCardUpsert {
+	u.SetExcluded(studycard.FieldMainTts)
+	return u
+}
+
+// ClearMainTts clears the value of the "main_tts" field.
+func (u *StudyCardUpsert) ClearMainTts() *StudyCardUpsert {
+	u.SetNull(studycard.FieldMainTts)
+	return u
+}
+
+// SetExampleTts sets the "example_tts" field.
+func (u *StudyCardUpsert) SetExampleTts(v []string) *StudyCardUpsert {
+	u.Set(studycard.FieldExampleTts, v)
+	return u
+}
+
+// UpdateExampleTts sets the "example_tts" field to the value that was provided on create.
+func (u *StudyCardUpsert) UpdateExampleTts() *StudyCardUpsert {
+	u.SetExcluded(studycard.FieldExampleTts)
+	return u
+}
+
+// ClearExampleTts clears the value of the "example_tts" field.
+func (u *StudyCardUpsert) ClearExampleTts() *StudyCardUpsert {
+	u.SetNull(studycard.FieldExampleTts)
+	return u
+}
+
+// SetExtraTts sets the "extra_tts" field.
+func (u *StudyCardUpsert) SetExtraTts(v []string) *StudyCardUpsert {
+	u.Set(studycard.FieldExtraTts, v)
+	return u
+}
+
+// UpdateExtraTts sets the "extra_tts" field to the value that was provided on create.
+func (u *StudyCardUpsert) UpdateExtraTts() *StudyCardUpsert {
+	u.SetExcluded(studycard.FieldExtraTts)
+	return u
+}
+
+// ClearExtraTts clears the value of the "extra_tts" field.
+func (u *StudyCardUpsert) ClearExtraTts() *StudyCardUpsert {
+	u.SetNull(studycard.FieldExtraTts)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create.
 // Using this option is equivalent to using:
 //
@@ -744,6 +836,69 @@ func (u *StudyCardUpsertOne) SetExampleRevealOnly(v bool) *StudyCardUpsertOne {
 func (u *StudyCardUpsertOne) UpdateExampleRevealOnly() *StudyCardUpsertOne {
 	return u.Update(func(s *StudyCardUpsert) {
 		s.UpdateExampleRevealOnly()
+	})
+}
+
+// SetMainTts sets the "main_tts" field.
+func (u *StudyCardUpsertOne) SetMainTts(v string) *StudyCardUpsertOne {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.SetMainTts(v)
+	})
+}
+
+// UpdateMainTts sets the "main_tts" field to the value that was provided on create.
+func (u *StudyCardUpsertOne) UpdateMainTts() *StudyCardUpsertOne {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.UpdateMainTts()
+	})
+}
+
+// ClearMainTts clears the value of the "main_tts" field.
+func (u *StudyCardUpsertOne) ClearMainTts() *StudyCardUpsertOne {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.ClearMainTts()
+	})
+}
+
+// SetExampleTts sets the "example_tts" field.
+func (u *StudyCardUpsertOne) SetExampleTts(v []string) *StudyCardUpsertOne {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.SetExampleTts(v)
+	})
+}
+
+// UpdateExampleTts sets the "example_tts" field to the value that was provided on create.
+func (u *StudyCardUpsertOne) UpdateExampleTts() *StudyCardUpsertOne {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.UpdateExampleTts()
+	})
+}
+
+// ClearExampleTts clears the value of the "example_tts" field.
+func (u *StudyCardUpsertOne) ClearExampleTts() *StudyCardUpsertOne {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.ClearExampleTts()
+	})
+}
+
+// SetExtraTts sets the "extra_tts" field.
+func (u *StudyCardUpsertOne) SetExtraTts(v []string) *StudyCardUpsertOne {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.SetExtraTts(v)
+	})
+}
+
+// UpdateExtraTts sets the "extra_tts" field to the value that was provided on create.
+func (u *StudyCardUpsertOne) UpdateExtraTts() *StudyCardUpsertOne {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.UpdateExtraTts()
+	})
+}
+
+// ClearExtraTts clears the value of the "extra_tts" field.
+func (u *StudyCardUpsertOne) ClearExtraTts() *StudyCardUpsertOne {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.ClearExtraTts()
 	})
 }
 
@@ -1109,6 +1264,69 @@ func (u *StudyCardUpsertBulk) SetExampleRevealOnly(v bool) *StudyCardUpsertBulk 
 func (u *StudyCardUpsertBulk) UpdateExampleRevealOnly() *StudyCardUpsertBulk {
 	return u.Update(func(s *StudyCardUpsert) {
 		s.UpdateExampleRevealOnly()
+	})
+}
+
+// SetMainTts sets the "main_tts" field.
+func (u *StudyCardUpsertBulk) SetMainTts(v string) *StudyCardUpsertBulk {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.SetMainTts(v)
+	})
+}
+
+// UpdateMainTts sets the "main_tts" field to the value that was provided on create.
+func (u *StudyCardUpsertBulk) UpdateMainTts() *StudyCardUpsertBulk {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.UpdateMainTts()
+	})
+}
+
+// ClearMainTts clears the value of the "main_tts" field.
+func (u *StudyCardUpsertBulk) ClearMainTts() *StudyCardUpsertBulk {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.ClearMainTts()
+	})
+}
+
+// SetExampleTts sets the "example_tts" field.
+func (u *StudyCardUpsertBulk) SetExampleTts(v []string) *StudyCardUpsertBulk {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.SetExampleTts(v)
+	})
+}
+
+// UpdateExampleTts sets the "example_tts" field to the value that was provided on create.
+func (u *StudyCardUpsertBulk) UpdateExampleTts() *StudyCardUpsertBulk {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.UpdateExampleTts()
+	})
+}
+
+// ClearExampleTts clears the value of the "example_tts" field.
+func (u *StudyCardUpsertBulk) ClearExampleTts() *StudyCardUpsertBulk {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.ClearExampleTts()
+	})
+}
+
+// SetExtraTts sets the "extra_tts" field.
+func (u *StudyCardUpsertBulk) SetExtraTts(v []string) *StudyCardUpsertBulk {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.SetExtraTts(v)
+	})
+}
+
+// UpdateExtraTts sets the "extra_tts" field to the value that was provided on create.
+func (u *StudyCardUpsertBulk) UpdateExtraTts() *StudyCardUpsertBulk {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.UpdateExtraTts()
+	})
+}
+
+// ClearExtraTts clears the value of the "extra_tts" field.
+func (u *StudyCardUpsertBulk) ClearExtraTts() *StudyCardUpsertBulk {
+	return u.Update(func(s *StudyCardUpsert) {
+		s.ClearExtraTts()
 	})
 }
 

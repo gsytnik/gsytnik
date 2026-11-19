@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
@@ -26,6 +27,12 @@ type CardFlagUpdate struct {
 // Where appends a list predicates to the CardFlagUpdate builder.
 func (_u *CardFlagUpdate) Where(ps ...predicate.CardFlag) *CardFlagUpdate {
 	_u.mutation.Where(ps...)
+	return _u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (_u *CardFlagUpdate) SetUpdatedAt(v time.Time) *CardFlagUpdate {
+	_u.mutation.SetUpdatedAt(v)
 	return _u
 }
 
@@ -54,6 +61,40 @@ func (_u *CardFlagUpdate) SetNillableAccountID(v *int) *CardFlagUpdate {
 	if v != nil {
 		_u.SetAccountID(*v)
 	}
+	return _u
+}
+
+// SetCategory sets the "category" field.
+func (_u *CardFlagUpdate) SetCategory(v cardflag.Category) *CardFlagUpdate {
+	_u.mutation.SetCategory(v)
+	return _u
+}
+
+// SetNillableCategory sets the "category" field if the given value is not nil.
+func (_u *CardFlagUpdate) SetNillableCategory(v *cardflag.Category) *CardFlagUpdate {
+	if v != nil {
+		_u.SetCategory(*v)
+	}
+	return _u
+}
+
+// SetNote sets the "note" field.
+func (_u *CardFlagUpdate) SetNote(v string) *CardFlagUpdate {
+	_u.mutation.SetNote(v)
+	return _u
+}
+
+// SetNillableNote sets the "note" field if the given value is not nil.
+func (_u *CardFlagUpdate) SetNillableNote(v *string) *CardFlagUpdate {
+	if v != nil {
+		_u.SetNote(*v)
+	}
+	return _u
+}
+
+// ClearNote clears the value of the "note" field.
+func (_u *CardFlagUpdate) ClearNote() *CardFlagUpdate {
+	_u.mutation.ClearNote()
 	return _u
 }
 
@@ -86,6 +127,7 @@ func (_u *CardFlagUpdate) ClearAccount() *CardFlagUpdate {
 
 // Save executes the query and returns the number of nodes affected by the update operation.
 func (_u *CardFlagUpdate) Save(ctx context.Context) (int, error) {
+	_u.defaults()
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
@@ -111,8 +153,26 @@ func (_u *CardFlagUpdate) ExecX(ctx context.Context) {
 	}
 }
 
+// defaults sets the default values of the builder before save.
+func (_u *CardFlagUpdate) defaults() {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
+		v := cardflag.UpdateDefaultUpdatedAt()
+		_u.mutation.SetUpdatedAt(v)
+	}
+}
+
 // check runs all checks and user-defined validators on the builder.
 func (_u *CardFlagUpdate) check() error {
+	if v, ok := _u.mutation.Category(); ok {
+		if err := cardflag.CategoryValidator(v); err != nil {
+			return &ValidationError{Name: "category", err: fmt.Errorf(`ent: validator failed for field "CardFlag.category": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.Note(); ok {
+		if err := cardflag.NoteValidator(v); err != nil {
+			return &ValidationError{Name: "note", err: fmt.Errorf(`ent: validator failed for field "CardFlag.note": %w`, err)}
+		}
+	}
 	if _u.mutation.CardCleared() && len(_u.mutation.CardIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "CardFlag.card"`)
 	}
@@ -133,6 +193,18 @@ func (_u *CardFlagUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.UpdatedAt(); ok {
+		_spec.SetField(cardflag.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.Category(); ok {
+		_spec.SetField(cardflag.FieldCategory, field.TypeEnum, value)
+	}
+	if value, ok := _u.mutation.Note(); ok {
+		_spec.SetField(cardflag.FieldNote, field.TypeString, value)
+	}
+	if _u.mutation.NoteCleared() {
+		_spec.ClearField(cardflag.FieldNote, field.TypeString)
 	}
 	if _u.mutation.CardCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -212,6 +284,12 @@ type CardFlagUpdateOne struct {
 	mutation *CardFlagMutation
 }
 
+// SetUpdatedAt sets the "updated_at" field.
+func (_u *CardFlagUpdateOne) SetUpdatedAt(v time.Time) *CardFlagUpdateOne {
+	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
 // SetCardID sets the "card_id" field.
 func (_u *CardFlagUpdateOne) SetCardID(v int) *CardFlagUpdateOne {
 	_u.mutation.SetCardID(v)
@@ -237,6 +315,40 @@ func (_u *CardFlagUpdateOne) SetNillableAccountID(v *int) *CardFlagUpdateOne {
 	if v != nil {
 		_u.SetAccountID(*v)
 	}
+	return _u
+}
+
+// SetCategory sets the "category" field.
+func (_u *CardFlagUpdateOne) SetCategory(v cardflag.Category) *CardFlagUpdateOne {
+	_u.mutation.SetCategory(v)
+	return _u
+}
+
+// SetNillableCategory sets the "category" field if the given value is not nil.
+func (_u *CardFlagUpdateOne) SetNillableCategory(v *cardflag.Category) *CardFlagUpdateOne {
+	if v != nil {
+		_u.SetCategory(*v)
+	}
+	return _u
+}
+
+// SetNote sets the "note" field.
+func (_u *CardFlagUpdateOne) SetNote(v string) *CardFlagUpdateOne {
+	_u.mutation.SetNote(v)
+	return _u
+}
+
+// SetNillableNote sets the "note" field if the given value is not nil.
+func (_u *CardFlagUpdateOne) SetNillableNote(v *string) *CardFlagUpdateOne {
+	if v != nil {
+		_u.SetNote(*v)
+	}
+	return _u
+}
+
+// ClearNote clears the value of the "note" field.
+func (_u *CardFlagUpdateOne) ClearNote() *CardFlagUpdateOne {
+	_u.mutation.ClearNote()
 	return _u
 }
 
@@ -282,6 +394,7 @@ func (_u *CardFlagUpdateOne) Select(field string, fields ...string) *CardFlagUpd
 
 // Save executes the query and returns the updated CardFlag entity.
 func (_u *CardFlagUpdateOne) Save(ctx context.Context) (*CardFlag, error) {
+	_u.defaults()
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
@@ -307,8 +420,26 @@ func (_u *CardFlagUpdateOne) ExecX(ctx context.Context) {
 	}
 }
 
+// defaults sets the default values of the builder before save.
+func (_u *CardFlagUpdateOne) defaults() {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
+		v := cardflag.UpdateDefaultUpdatedAt()
+		_u.mutation.SetUpdatedAt(v)
+	}
+}
+
 // check runs all checks and user-defined validators on the builder.
 func (_u *CardFlagUpdateOne) check() error {
+	if v, ok := _u.mutation.Category(); ok {
+		if err := cardflag.CategoryValidator(v); err != nil {
+			return &ValidationError{Name: "category", err: fmt.Errorf(`ent: validator failed for field "CardFlag.category": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.Note(); ok {
+		if err := cardflag.NoteValidator(v); err != nil {
+			return &ValidationError{Name: "note", err: fmt.Errorf(`ent: validator failed for field "CardFlag.note": %w`, err)}
+		}
+	}
 	if _u.mutation.CardCleared() && len(_u.mutation.CardIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "CardFlag.card"`)
 	}
@@ -346,6 +477,18 @@ func (_u *CardFlagUpdateOne) sqlSave(ctx context.Context) (_node *CardFlag, err 
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.UpdatedAt(); ok {
+		_spec.SetField(cardflag.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.Category(); ok {
+		_spec.SetField(cardflag.FieldCategory, field.TypeEnum, value)
+	}
+	if value, ok := _u.mutation.Note(); ok {
+		_spec.SetField(cardflag.FieldNote, field.TypeString, value)
+	}
+	if _u.mutation.NoteCleared() {
+		_spec.ClearField(cardflag.FieldNote, field.TypeString)
 	}
 	if _u.mutation.CardCleared() {
 		edge := &sqlgraph.EdgeSpec{

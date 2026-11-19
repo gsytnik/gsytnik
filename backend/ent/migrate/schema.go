@@ -47,6 +47,9 @@ var (
 	CardFlagsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
 		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "category", Type: field.TypeEnum, Enums: []string{"text", "audio", "other"}},
+		{Name: "note", Type: field.TypeString, Nullable: true, Size: 150},
 		{Name: "account_id", Type: field.TypeInt},
 		{Name: "card_id", Type: field.TypeInt},
 	}
@@ -58,13 +61,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "card_flags_accounts_flags",
-				Columns:    []*schema.Column{CardFlagsColumns[2]},
+				Columns:    []*schema.Column{CardFlagsColumns[5]},
 				RefColumns: []*schema.Column{AccountsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "card_flags_study_cards_flags",
-				Columns:    []*schema.Column{CardFlagsColumns[3]},
+				Columns:    []*schema.Column{CardFlagsColumns[6]},
 				RefColumns: []*schema.Column{StudyCardsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -73,7 +76,7 @@ var (
 			{
 				Name:    "cardflag_card_id_account_id",
 				Unique:  true,
-				Columns: []*schema.Column{CardFlagsColumns[3], CardFlagsColumns[2]},
+				Columns: []*schema.Column{CardFlagsColumns[6], CardFlagsColumns[5]},
 			},
 		},
 	}
@@ -197,6 +200,9 @@ var (
 		{Name: "assist_en", Type: field.TypeString, Nullable: true},
 		{Name: "example", Type: field.TypeString, Nullable: true},
 		{Name: "example_reveal_only", Type: field.TypeBool, Default: false},
+		{Name: "main_tts", Type: field.TypeString, Nullable: true},
+		{Name: "example_tts", Type: field.TypeJSON, Nullable: true},
+		{Name: "extra_tts", Type: field.TypeJSON, Nullable: true},
 		{Name: "catalogue_item_cards", Type: field.TypeInt},
 	}
 	// StudyCardsTable holds the schema information for the "study_cards" table.
@@ -207,7 +213,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "study_cards_catalogue_items_cards",
-				Columns:    []*schema.Column{StudyCardsColumns[10]},
+				Columns:    []*schema.Column{StudyCardsColumns[13]},
 				RefColumns: []*schema.Column{CatalogueItemsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -216,7 +222,7 @@ var (
 			{
 				Name:    "studycard_direction_catalogue_item_cards",
 				Unique:  true,
-				Columns: []*schema.Column{StudyCardsColumns[1], StudyCardsColumns[10]},
+				Columns: []*schema.Column{StudyCardsColumns[1], StudyCardsColumns[13]},
 			},
 		},
 	}

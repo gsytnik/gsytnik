@@ -9,6 +9,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
 	"github.com/gsytnik/gsytnik/backend/ent/cardflag"
 	"github.com/gsytnik/gsytnik/backend/ent/catalogueitem"
@@ -183,6 +184,62 @@ func (_u *StudyCardUpdate) SetNillableExampleRevealOnly(v *bool) *StudyCardUpdat
 	if v != nil {
 		_u.SetExampleRevealOnly(*v)
 	}
+	return _u
+}
+
+// SetMainTts sets the "main_tts" field.
+func (_u *StudyCardUpdate) SetMainTts(v string) *StudyCardUpdate {
+	_u.mutation.SetMainTts(v)
+	return _u
+}
+
+// SetNillableMainTts sets the "main_tts" field if the given value is not nil.
+func (_u *StudyCardUpdate) SetNillableMainTts(v *string) *StudyCardUpdate {
+	if v != nil {
+		_u.SetMainTts(*v)
+	}
+	return _u
+}
+
+// ClearMainTts clears the value of the "main_tts" field.
+func (_u *StudyCardUpdate) ClearMainTts() *StudyCardUpdate {
+	_u.mutation.ClearMainTts()
+	return _u
+}
+
+// SetExampleTts sets the "example_tts" field.
+func (_u *StudyCardUpdate) SetExampleTts(v []string) *StudyCardUpdate {
+	_u.mutation.SetExampleTts(v)
+	return _u
+}
+
+// AppendExampleTts appends value to the "example_tts" field.
+func (_u *StudyCardUpdate) AppendExampleTts(v []string) *StudyCardUpdate {
+	_u.mutation.AppendExampleTts(v)
+	return _u
+}
+
+// ClearExampleTts clears the value of the "example_tts" field.
+func (_u *StudyCardUpdate) ClearExampleTts() *StudyCardUpdate {
+	_u.mutation.ClearExampleTts()
+	return _u
+}
+
+// SetExtraTts sets the "extra_tts" field.
+func (_u *StudyCardUpdate) SetExtraTts(v []string) *StudyCardUpdate {
+	_u.mutation.SetExtraTts(v)
+	return _u
+}
+
+// AppendExtraTts appends value to the "extra_tts" field.
+func (_u *StudyCardUpdate) AppendExtraTts(v []string) *StudyCardUpdate {
+	_u.mutation.AppendExtraTts(v)
+	return _u
+}
+
+// ClearExtraTts clears the value of the "extra_tts" field.
+func (_u *StudyCardUpdate) ClearExtraTts() *StudyCardUpdate {
+	_u.mutation.ClearExtraTts()
 	return _u
 }
 
@@ -372,6 +429,34 @@ func (_u *StudyCardUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.ExampleRevealOnly(); ok {
 		_spec.SetField(studycard.FieldExampleRevealOnly, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.MainTts(); ok {
+		_spec.SetField(studycard.FieldMainTts, field.TypeString, value)
+	}
+	if _u.mutation.MainTtsCleared() {
+		_spec.ClearField(studycard.FieldMainTts, field.TypeString)
+	}
+	if value, ok := _u.mutation.ExampleTts(); ok {
+		_spec.SetField(studycard.FieldExampleTts, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedExampleTts(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, studycard.FieldExampleTts, value)
+		})
+	}
+	if _u.mutation.ExampleTtsCleared() {
+		_spec.ClearField(studycard.FieldExampleTts, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.ExtraTts(); ok {
+		_spec.SetField(studycard.FieldExtraTts, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedExtraTts(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, studycard.FieldExtraTts, value)
+		})
+	}
+	if _u.mutation.ExtraTtsCleared() {
+		_spec.ClearField(studycard.FieldExtraTts, field.TypeJSON)
 	}
 	if _u.mutation.ItemCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -652,6 +737,62 @@ func (_u *StudyCardUpdateOne) SetNillableExampleRevealOnly(v *bool) *StudyCardUp
 	return _u
 }
 
+// SetMainTts sets the "main_tts" field.
+func (_u *StudyCardUpdateOne) SetMainTts(v string) *StudyCardUpdateOne {
+	_u.mutation.SetMainTts(v)
+	return _u
+}
+
+// SetNillableMainTts sets the "main_tts" field if the given value is not nil.
+func (_u *StudyCardUpdateOne) SetNillableMainTts(v *string) *StudyCardUpdateOne {
+	if v != nil {
+		_u.SetMainTts(*v)
+	}
+	return _u
+}
+
+// ClearMainTts clears the value of the "main_tts" field.
+func (_u *StudyCardUpdateOne) ClearMainTts() *StudyCardUpdateOne {
+	_u.mutation.ClearMainTts()
+	return _u
+}
+
+// SetExampleTts sets the "example_tts" field.
+func (_u *StudyCardUpdateOne) SetExampleTts(v []string) *StudyCardUpdateOne {
+	_u.mutation.SetExampleTts(v)
+	return _u
+}
+
+// AppendExampleTts appends value to the "example_tts" field.
+func (_u *StudyCardUpdateOne) AppendExampleTts(v []string) *StudyCardUpdateOne {
+	_u.mutation.AppendExampleTts(v)
+	return _u
+}
+
+// ClearExampleTts clears the value of the "example_tts" field.
+func (_u *StudyCardUpdateOne) ClearExampleTts() *StudyCardUpdateOne {
+	_u.mutation.ClearExampleTts()
+	return _u
+}
+
+// SetExtraTts sets the "extra_tts" field.
+func (_u *StudyCardUpdateOne) SetExtraTts(v []string) *StudyCardUpdateOne {
+	_u.mutation.SetExtraTts(v)
+	return _u
+}
+
+// AppendExtraTts appends value to the "extra_tts" field.
+func (_u *StudyCardUpdateOne) AppendExtraTts(v []string) *StudyCardUpdateOne {
+	_u.mutation.AppendExtraTts(v)
+	return _u
+}
+
+// ClearExtraTts clears the value of the "extra_tts" field.
+func (_u *StudyCardUpdateOne) ClearExtraTts() *StudyCardUpdateOne {
+	_u.mutation.ClearExtraTts()
+	return _u
+}
+
 // SetItemID sets the "item" edge to the CatalogueItem entity by ID.
 func (_u *StudyCardUpdateOne) SetItemID(id int) *StudyCardUpdateOne {
 	_u.mutation.SetItemID(id)
@@ -868,6 +1009,34 @@ func (_u *StudyCardUpdateOne) sqlSave(ctx context.Context) (_node *StudyCard, er
 	}
 	if value, ok := _u.mutation.ExampleRevealOnly(); ok {
 		_spec.SetField(studycard.FieldExampleRevealOnly, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.MainTts(); ok {
+		_spec.SetField(studycard.FieldMainTts, field.TypeString, value)
+	}
+	if _u.mutation.MainTtsCleared() {
+		_spec.ClearField(studycard.FieldMainTts, field.TypeString)
+	}
+	if value, ok := _u.mutation.ExampleTts(); ok {
+		_spec.SetField(studycard.FieldExampleTts, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedExampleTts(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, studycard.FieldExampleTts, value)
+		})
+	}
+	if _u.mutation.ExampleTtsCleared() {
+		_spec.ClearField(studycard.FieldExampleTts, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.ExtraTts(); ok {
+		_spec.SetField(studycard.FieldExtraTts, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedExtraTts(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, studycard.FieldExtraTts, value)
+		})
+	}
+	if _u.mutation.ExtraTtsCleared() {
+		_spec.ClearField(studycard.FieldExtraTts, field.TypeJSON)
 	}
 	if _u.mutation.ItemCleared() {
 		edge := &sqlgraph.EdgeSpec{

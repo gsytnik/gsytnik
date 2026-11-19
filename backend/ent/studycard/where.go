@@ -98,6 +98,11 @@ func ExampleRevealOnly(v bool) predicate.StudyCard {
 	return predicate.StudyCard(sql.FieldEQ(FieldExampleRevealOnly, v))
 }
 
+// MainTts applies equality check predicate on the "main_tts" field. It's identical to MainTtsEQ.
+func MainTts(v string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldEQ(FieldMainTts, v))
+}
+
 // DirectionEQ applies the EQ predicate on the "direction" field.
 func DirectionEQ(v string) predicate.StudyCard {
 	return predicate.StudyCard(sql.FieldEQ(FieldDirection, v))
@@ -676,6 +681,101 @@ func ExampleRevealOnlyEQ(v bool) predicate.StudyCard {
 // ExampleRevealOnlyNEQ applies the NEQ predicate on the "example_reveal_only" field.
 func ExampleRevealOnlyNEQ(v bool) predicate.StudyCard {
 	return predicate.StudyCard(sql.FieldNEQ(FieldExampleRevealOnly, v))
+}
+
+// MainTtsEQ applies the EQ predicate on the "main_tts" field.
+func MainTtsEQ(v string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldEQ(FieldMainTts, v))
+}
+
+// MainTtsNEQ applies the NEQ predicate on the "main_tts" field.
+func MainTtsNEQ(v string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldNEQ(FieldMainTts, v))
+}
+
+// MainTtsIn applies the In predicate on the "main_tts" field.
+func MainTtsIn(vs ...string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldIn(FieldMainTts, vs...))
+}
+
+// MainTtsNotIn applies the NotIn predicate on the "main_tts" field.
+func MainTtsNotIn(vs ...string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldNotIn(FieldMainTts, vs...))
+}
+
+// MainTtsGT applies the GT predicate on the "main_tts" field.
+func MainTtsGT(v string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldGT(FieldMainTts, v))
+}
+
+// MainTtsGTE applies the GTE predicate on the "main_tts" field.
+func MainTtsGTE(v string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldGTE(FieldMainTts, v))
+}
+
+// MainTtsLT applies the LT predicate on the "main_tts" field.
+func MainTtsLT(v string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldLT(FieldMainTts, v))
+}
+
+// MainTtsLTE applies the LTE predicate on the "main_tts" field.
+func MainTtsLTE(v string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldLTE(FieldMainTts, v))
+}
+
+// MainTtsContains applies the Contains predicate on the "main_tts" field.
+func MainTtsContains(v string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldContains(FieldMainTts, v))
+}
+
+// MainTtsHasPrefix applies the HasPrefix predicate on the "main_tts" field.
+func MainTtsHasPrefix(v string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldHasPrefix(FieldMainTts, v))
+}
+
+// MainTtsHasSuffix applies the HasSuffix predicate on the "main_tts" field.
+func MainTtsHasSuffix(v string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldHasSuffix(FieldMainTts, v))
+}
+
+// MainTtsIsNil applies the IsNil predicate on the "main_tts" field.
+func MainTtsIsNil() predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldIsNull(FieldMainTts))
+}
+
+// MainTtsNotNil applies the NotNil predicate on the "main_tts" field.
+func MainTtsNotNil() predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldNotNull(FieldMainTts))
+}
+
+// MainTtsEqualFold applies the EqualFold predicate on the "main_tts" field.
+func MainTtsEqualFold(v string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldEqualFold(FieldMainTts, v))
+}
+
+// MainTtsContainsFold applies the ContainsFold predicate on the "main_tts" field.
+func MainTtsContainsFold(v string) predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldContainsFold(FieldMainTts, v))
+}
+
+// ExampleTtsIsNil applies the IsNil predicate on the "example_tts" field.
+func ExampleTtsIsNil() predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldIsNull(FieldExampleTts))
+}
+
+// ExampleTtsNotNil applies the NotNil predicate on the "example_tts" field.
+func ExampleTtsNotNil() predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldNotNull(FieldExampleTts))
+}
+
+// ExtraTtsIsNil applies the IsNil predicate on the "extra_tts" field.
+func ExtraTtsIsNil() predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldIsNull(FieldExtraTts))
+}
+
+// ExtraTtsNotNil applies the NotNil predicate on the "extra_tts" field.
+func ExtraTtsNotNil() predicate.StudyCard {
+	return predicate.StudyCard(sql.FieldNotNull(FieldExtraTts))
 }
 
 // HasItem applies the HasEdge predicate on the "item" edge.

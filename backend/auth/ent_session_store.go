@@ -3,7 +3,6 @@ package auth
 import (
 	"context"
 	"crypto/rand"
-	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
 	"time"
@@ -13,6 +12,7 @@ import (
 	"github.com/gsytnik/gsytnik/backend/ent/account"
 	"github.com/gsytnik/gsytnik/backend/ent/session"
 	"github.com/gsytnik/gsytnik/backend/internal/assert"
+	"github.com/gsytnik/gsytnik/backend/internal/digest"
 )
 
 type EntSessionStore struct {
@@ -21,13 +21,6 @@ type EntSessionStore struct {
 
 func NewEntSessionStore(client *ent.Client) *EntSessionStore {
 	return &EntSessionStore{client: client}
-}
-
-func hashSessionToken(token string) string {
-	sum := sha256.Sum256([]byte(token))
-	hash := hex.EncodeToString(sum[:])
-	assert.That(hash != token, "hashSessionToken: hash equals token")
-	return hash
 }
 
 func (store *EntSessionStore) Create(accountID int, ttl time.Duration) (token string, err error) {
@@ -51,9 +44,11 @@ func (store *EntSessionStore) Create(accountID int, ttl time.Duration) (token st
 	}
 	token = hex.EncodeToString(raw)
 	assert.That(token != "", "Create: token is empty")
+	tokenHash := digest.HexSHA256(token)
+	assert.That(tokenHash != token, "Create: token hash equals token")
 
 	_, err = store.client.Session.Create().
-		SetTokenHash(hashSessionToken(token)).
+		SetTokenHash(tokenHash).
 		SetExpiresAt(time.Now().Add(ttl)).
 		SetAccount(acc).
 		Save(ctx)
@@ -90,7 +85,7 @@ func (store *EntSessionStore) Restore(token string) (int, string, error) {
 
 	ctx := context.Background()
 	row, err := store.client.Session.Query().
-		Where(session.TokenHashEQ(hashSessionToken(token))).
+		Where(session.TokenHashEQ(digest.HexSHA256(token))).
 		WithAccount().
 		Only(ctx)
 	if err != nil {
@@ -116,7 +111,7 @@ func (store *EntSessionStore) Delete(token string) error {
 
 	ctx := context.Background()
 	_, err := store.client.Session.Delete().
-		Where(session.TokenHashEQ(hashSessionToken(token))).
+		Where(session.TokenHashEQ(digest.HexSHA256(token))).
 		Exec(ctx)
 	return err
 }

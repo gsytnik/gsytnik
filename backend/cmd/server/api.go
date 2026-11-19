@@ -23,24 +23,41 @@ type API struct {
 }
 
 func (a *API) routes() http.Handler {
-	mux := http.NewServeMux()
-
-	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
+	root := http.NewServeMux()
+	root.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write([]byte("OK"))
 	})
+
+	auth := authRoutes(a)
+	rulearn := rulearnRoutes(a)
+
+	root.Handle("/", rateLimitMiddleware(auth, authIPLimiter))
+	root.Handle("/rulearn/", rateLimitMiddleware(rulearn, rulearnIPLimiter))
+
+	return root
+}
+
+func authRoutes(a *API) http.Handler {
+	mux := http.NewServeMux()
 	mux.HandleFunc("POST /register", a.register)
 	mux.HandleFunc("POST /login", a.login)
 	mux.HandleFunc("GET /me", a.me)
 	mux.HandleFunc("GET /username/available", a.usernameAvailable)
 	mux.HandleFunc("POST /logout", a.logout)
 	mux.HandleFunc("GET /resume", a.downloadResume)
+	return mux
+}
+
+func rulearnRoutes(a *API) http.Handler {
+	mux := http.NewServeMux()
 	mux.HandleFunc("POST /rulearn/grade", a.Rulearn.gradeCard)
 	mux.HandleFunc("GET /rulearn/settings", a.Rulearn.getSettings)
 	mux.HandleFunc("PUT /rulearn/settings", a.Rulearn.putSettings)
 	mux.HandleFunc("POST /rulearn/start-session", a.Rulearn.startSession)
 	mux.HandleFunc("GET /rulearn/sections", a.Rulearn.getSections)
-
+	mux.HandleFunc("POST /rulearn/resolve-audio", a.Rulearn.resolveAudio)
+	mux.HandleFunc("PUT /rulearn/card-flag", a.Rulearn.putCardFlag)
 	return mux
 }
 

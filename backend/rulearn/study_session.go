@@ -174,7 +174,6 @@ func introduceItem(entry *progressCacheEntry, item sectionItem, now time.Time) (
 	return ids, writes
 }
 
-
 func flattenItemCardIDs(items []sectionItem) []uint32 {
 	n := 0
 	for _, item := range items {

@@ -11,9 +11,12 @@ import (
 )
 
 const (
-	ipAuthLimitPerMinute     = 20
-	concurrentUsers          = 100
-	serverAuthLimitPerMinute = ipAuthLimitPerMinute * concurrentUsers
+	serverExpectedTTL           = 15 * time.Minute
+	ipAuthLimitPerMinute        = 20
+	ipRulearnLimitPerMinute     = 500
+	concurrentUsers             = 100
+	serverAuthLimitPerMinute    = ipAuthLimitPerMinute * concurrentUsers
+	serverRulearnLimitPerMinute = ipRulearnLimitPerMinute * concurrentUsers
 
 	rateLimitIP     = 0
 	rateLimitServer = -1
@@ -21,6 +24,7 @@ const (
 )
 
 var authIPLimiter = newIPLimiter(ipAuthLimitPerMinute, serverAuthLimitPerMinute, time.Minute)
+var rulearnIPLimiter = newIPLimiter(ipRulearnLimitPerMinute, serverRulearnLimitPerMinute, time.Minute)
 
 type ipLimiter struct {
 	mu          sync.Mutex
@@ -43,9 +47,9 @@ func newIPLimiter(limit int, globalLimit int, window time.Duration) *ipLimiter {
 	}
 }
 
-func rateLimitMiddleware(next http.Handler) http.Handler {
+func rateLimitMiddleware(next http.Handler, iplimiter *ipLimiter) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch authIPLimiter.allow(clientIP(r)) {
+		switch iplimiter.allow(clientIP(r)) {
 		case rateLimitIP:
 			http.Error(w, "Too many requests", http.StatusTooManyRequests)
 			return

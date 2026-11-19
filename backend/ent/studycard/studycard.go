@@ -30,6 +30,12 @@ const (
 	FieldExample = "example"
 	// FieldExampleRevealOnly holds the string denoting the example_reveal_only field in the database.
 	FieldExampleRevealOnly = "example_reveal_only"
+	// FieldMainTts holds the string denoting the main_tts field in the database.
+	FieldMainTts = "main_tts"
+	// FieldExampleTts holds the string denoting the example_tts field in the database.
+	FieldExampleTts = "example_tts"
+	// FieldExtraTts holds the string denoting the extra_tts field in the database.
+	FieldExtraTts = "extra_tts"
 	// EdgeItem holds the string denoting the item edge name in mutations.
 	EdgeItem = "item"
 	// EdgeFlags holds the string denoting the flags edge name in mutations.
@@ -73,6 +79,9 @@ var Columns = []string{
 	FieldAssistEn,
 	FieldExample,
 	FieldExampleRevealOnly,
+	FieldMainTts,
+	FieldExampleTts,
+	FieldExtraTts,
 }
 
 // ForeignKeys holds the SQL foreign-keys that are owned by the "study_cards"
@@ -158,6 +167,11 @@ func ByExample(opts ...sql.OrderTermOption) OrderOption {
 // ByExampleRevealOnly orders the results by the example_reveal_only field.
 func ByExampleRevealOnly(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldExampleRevealOnly, opts...).ToFunc()
+}
+
+// ByMainTts orders the results by the main_tts field.
+func ByMainTts(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMainTts, opts...).ToFunc()
 }
 
 // ByItemField orders the results by item field.
