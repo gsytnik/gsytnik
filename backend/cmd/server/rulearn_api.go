@@ -11,6 +11,7 @@ import (
 	"github.com/gsytnik/gsytnik/backend/ent"
 	"github.com/gsytnik/gsytnik/backend/ent/account"
 	"github.com/gsytnik/gsytnik/backend/ent/audioasset"
+	"github.com/gsytnik/gsytnik/backend/ent/cardflag"
 	"github.com/gsytnik/gsytnik/backend/ent/section"
 	"github.com/gsytnik/gsytnik/backend/ent/studycard"
 	"github.com/gsytnik/gsytnik/backend/ent/usersettings"
@@ -358,4 +359,77 @@ func (a *RulearnAPI) resolveAudio(w http.ResponseWriter, r *http.Request) {
 		Voice: userVoice,
 		Assets: assets,
 	})
+}
+
+func (a *RulearnAPI) putCardFlag(w http.ResponseWriter, r *http.Request) {
+	accountID, ok := a.requireAccount(w, r)
+	if !ok {
+		return
+	}
+
+	var req CardFlagRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		http.Error(w, "Invalid request body", http.StatusBadRequest)
+		return
+	}
+
+	if err := cardflag.CategoryValidator(cardflag.Category(req.Category)); err != nil {
+		http.Error(w, "Bad request", http.StatusBadRequest)
+		return
+	}
+
+	if req.Note != "" && len(req.Note) > 150 {
+		http.Error(w, "Bad request", http.StatusBadRequest)
+		return
+	}
+
+	exists, err := a.client.StudyCard.Query().
+			Where(studycard.IDEQ(req.CardID)).
+			Exist(r.Context())
+	if err != nil {
+		http.Error(w, "Internal server error", http.StatusInternalServerError)
+		return
+	}
+	if !exists {
+		http.Error(w, "Not found", http.StatusNotFound)
+		return
+	}
+	
+	row, err := a.client.CardFlag.Query().
+		Where(
+			cardflag.CardIDEQ(req.CardID),
+			cardflag.AccountIDEQ(accountID),
+		).
+		Only(r.Context())
+
+	switch {
+	case ent.IsNotFound(err):
+		_, err = a.client.CardFlag.Create().
+			SetCardID(req.CardID).
+			SetAccountID(accountID).
+			SetCategory(cardflag.Category(req.Category)).
+			SetNote(req.Note).
+			Save(r.Context())
+		if err != nil {
+			http.Error(w, "Internal server error", http.StatusInternalServerError)
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+		return
+	case err != nil:
+		http.Error(w, "Internal server error", http.StatusInternalServerError)
+		return
+	default:
+		_, err = a.client.CardFlag.UpdateOne(row).
+				SetCategory(cardflag.Category(req.Category)).
+				SetNote(req.Note).
+				Save(r.Context())
+		
+		
+		if err != nil {
+			http.Error(w, "Internal server error", http.StatusInternalServerError)
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+	}
 }

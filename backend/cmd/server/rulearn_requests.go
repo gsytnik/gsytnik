@@ -54,3 +54,9 @@ type AudioLocation struct {
 	ObjectKey string `json:"objectKey"`
 	URL string `json:"url"`
 }
+
+type CardFlagRequest struct {
+	CardID int `json:"cardId"`
+	Category string `json:"category"`
+	Note string `json:"note"`
+}
