@@ -11,6 +11,7 @@ import (
 
 	"github.com/gsytnik/gsytnik/backend/auth"
 	"github.com/gsytnik/gsytnik/backend/ent"
+	"github.com/gsytnik/gsytnik/backend/ent/section"
 	"github.com/gsytnik/gsytnik/backend/rulearn"
 )
 
@@ -42,12 +43,22 @@ func main() {
 		log.Fatalf("new R2 audio: %v", err)
 	}
 
+	sections, err := client.Section.Query().
+		WithParent().
+		Order(section.BySectionOrder()).
+		All(context.Background())
+	if err != nil {
+		log.Fatalf("get sections: %v", err)
+	}
+	rulearnSectionTree := buildSectionTree(sections)
+
 	rulearnAPI := &RulearnAPI{
 		Sessions:       sessions,
 		CookieSettings: cookieSettings,
 		Progress:       rulearnProgress,
 		client:         client,
 		Audio:          audio,
+		SectionTree:    rulearnSectionTree,
 	}
 
 	api := &API{

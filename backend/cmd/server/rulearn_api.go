@@ -27,6 +27,7 @@ type RulearnAPI struct {
 	Progress       *rulearn.ProgressStore
 	client         *ent.Client
 	Audio          *rulearn.R2Audio
+	SectionTree    []SectionTree
 }
 
 func (a *RulearnAPI) requireAccount(w http.ResponseWriter, r *http.Request) (accountID int, ok bool) {
@@ -238,23 +239,23 @@ func (a *RulearnAPI) loadSessionCards(ctx context.Context, cardIDs []uint32) ([]
 	return out, nil
 }
 
+func (a *RulearnAPI) getProgressSummary(w http.ResponseWriter, r *http.Request) {
+	accountID, ok := a.requireAccount(w, r)
+	if !ok {
+		return
+	}
+
+	
+}
+
+// sectionTree is build in main on init, since it should be the same for all users.
 func (a *RulearnAPI) getSections(w http.ResponseWriter, r *http.Request) {
 	if _, ok := a.requireAccount(w, r); !ok {
 		return
 	}
 
-	rows, err := a.client.Section.Query().
-		WithParent().
-		Order(section.BySectionOrder()).
-		All(r.Context())
-	if err != nil {
-		http.Error(w, "Internal server error", http.StatusInternalServerError)
-		return
-	}
-
-	tree := buildSectionTree(rows)
 	w.Header().Set("Content-Type", "application/json")
-	_ = json.NewEncoder(w).Encode(tree)
+	_ = json.NewEncoder(w).Encode(a.SectionTree)
 }
 
 func buildSectionTree(rows []*ent.Section) []SectionTree {
@@ -292,6 +293,8 @@ func buildSectionTree(rows []*ent.Section) []SectionTree {
 	for _, id := range rootIDs {
 		out = append(out, build(id))
 	}
+
+	assert.That(len(out) > 0, "buildSectionTree: no root sections")
 	return out
 }
 
