@@ -1,16 +1,18 @@
-## Hi there 👋
+# Gennady Sytnik
 
-<!--
-**gsytnik/gsytnik** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+Software engineer. This repository powers my personal site and API.
 
-Here are some ideas to get you started:
+**Site:** [gsytnik.com](https://gsytnik.com)
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+### Stack
+
+- **Frontend** — React / TypeScript / Vite
+- **Backend** — Go, ent, Postgres (Neon)
+- **Deploy** — Fly.io
+
+### Links
+
+- [gsytnik.com](https://gsytnik.com)
+- [LinkedIn](https://www.linkedin.com/in/gsytnik)
+- [Email](mailto:gsytnik25@gmail.com)
+- [Resume](https://gsytnik.com/resume)
