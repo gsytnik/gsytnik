@@ -37,14 +37,14 @@ body {
 #root {
   max-width: 40rem;
   margin: 0 auto;
-  padding: 2.5rem 1.25rem 4rem;
+  padding: 1.5rem 1.25rem 4rem;
   box-sizing: border-box;
 }
 
 .nav-shell {
   position: relative;
   z-index: 20;
-  margin-bottom: 3rem;
+  margin-bottom: 1.5rem;
 }
 
 .nav-backdrop {
@@ -344,6 +344,86 @@ h1 {
   line-height: 1.1;
 }
 
+.ella-header {
+  display: grid;
+  justify-items: center;
+  margin: 0 0 2rem;
+}
+
+.ella-brand-block {
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+}
+
+.ella-brand {
+  margin: 0;
+  line-height: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.ella-mark {
+  display: block;
+  width: min(26rem, 100%);
+  height: auto;
+  overflow: visible;
+}
+
+.ella-brand-block[data-size='card'] {
+  justify-items: center;
+  width: 100%;
+  gap: 0.2rem;
+  text-align: center;
+}
+
+.ella-brand-block[data-size='card'] .ella-brand {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.ella-brand-block[data-size='card'] .ella-mark {
+  width: 10.5rem;
+  margin-inline: auto;
+}
+
+.ella-tagline {
+  margin: 0;
+  max-width: 22rem;
+  text-align: center;
+  font-size: 0.95rem;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+}
+
+.ella-brand-block[data-size='card'] .ella-tagline {
+  font-size: 0.9rem;
+  max-width: 18rem;
+  margin-inline: auto;
+  text-align: center;
+}
+
+/* Light: dark fill + mint stroke. Dark: mint fill + dark stroke. */
+.ella-mark-text {
+  fill: #274c43;
+  stroke: #7fffd4;
+}
+
+:root[data-theme='dark'] .ella-mark-text {
+  fill: #7fffd4;
+  stroke: #274c43;
+}
+
+.ella-about p {
+  color: var(--text);
+}
+
+.ella-about p + p {
+  margin-top: 1rem;
+}
+
 p {
   margin: 0;
   max-width: 38rem;
@@ -519,22 +599,52 @@ p {
 }
 
 .featured {
+  position: relative;
   margin-top: 1.5rem;
 }
 
-.featured h2 {
-  margin: 0 0 0.75rem;
-  font-size: 1.4rem;
-  font-weight: 500;
-  letter-spacing: -0.02em;
+.featured-badge {
+  position: absolute;
+  top: 0.85rem;
+  left: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0;
+  max-width: none;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text);
+  line-height: 1;
 }
 
-.featured .featured-description {
+.featured-badge svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex-shrink: 0;
+}
+
+.featured .ella-brand-block {
+  margin-bottom: 1.1rem;
+}
+
+.featured .featured-body,
+.featured .featured-note {
+  text-align: left;
+}
+
+.featured-body p {
   color: var(--text);
   line-height: 1.6;
 }
 
-.featured .featured-note {
+.featured-body p + p {
+  margin-top: 1rem;
+}
+
+.featured-note {
   margin-top: 1rem;
   padding-top: 0.75rem;
   border-top: 1px solid var(--line);
@@ -616,6 +726,7 @@ p {
   resize: vertical;
 }
 
+.ella-cta,
 .contact-form button,
 .resume-download,
 .auth-form > button,
@@ -631,6 +742,25 @@ p {
   transition: transform 80ms ease;
 }
 
+a.ella-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  text-decoration: none;
+  color: var(--text);
+}
+
+.ella-header > .ella-cta {
+  margin-top: 0.75rem;
+  justify-self: center;
+}
+
+.featured-body .ella-cta {
+  margin-top: 1rem;
+}
+
+.ella-cta:active,
 .contact-form button:active,
 .resume-download:active,
 .auth-form > button:active,
@@ -668,6 +798,7 @@ p {
   flex: 1 1 12rem;
 }
 
+.ella-cta:focus-visible,
 .contact-form button:focus-visible,
 .auth-form > button:focus-visible,
 .register-submit:focus-visible {
@@ -859,6 +990,7 @@ p {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .ella-cta,
   .contact-form button,
   .auth-form > button,
   .register-submit,
@@ -866,6 +998,7 @@ p {
     transition: none;
   }
 
+  .ella-cta:active,
   .contact-form button:active,
   .auth-form > button:active,
   .register-submit:active,

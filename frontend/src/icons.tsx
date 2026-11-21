@@ -164,3 +164,25 @@ export function AccountIcon() {
     </svg>
   )
 }
+
+/** Star inside a circle — for “Featured” badges. */
+export function FeaturedStarIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <circle cx="12" cy="12" r="9.25" />
+      <path
+        fill="currentColor"
+        stroke="none"
+        d="M12 4.6l2.05 4.35 4.75.55-3.55 3.25.95 4.7L12 15.35l-4.2 2.1.95-4.7-3.55-3.25 4.75-.55L12 4.6z"
+      />
+    </svg>
+  )
+}
