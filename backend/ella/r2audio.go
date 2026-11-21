@@ -1,4 +1,4 @@
-package rulearn
+package ella
 
 import (
 	"context"
@@ -17,10 +17,10 @@ import (
 )
 
 const (
-	envR2Endpoint  = "RULEARN_R2_AUDIO_BUCKET_ENDPOINT"
-	envR2AccessKey = "RULEARN_R2_AUDIO_ACCESS_KEY_ID"
-	envR2SecretKey = "RULEARN_R2_AUDIO_SECRET_ACCESS_KEY"
-	envR2Bucket    = "RULEARN_R2_AUDIO_BUCKET_NAME"
+	envR2Endpoint  = "ELLA_R2_API_ENDPOINT"
+	envR2AccessKey = "ELLA_R2_AUDIO_ACCESS_KEY_ID"
+	envR2SecretKey = "ELLA_R2_AUDIO_SECRET_ACCESS_KEY"
+	envR2Bucket    = "ELLA_R2_AUDIO_BUCKET_NAME"
 
 	defaultPresignTTL = 15 * time.Minute
 )
@@ -31,14 +31,14 @@ type R2Audio struct {
 	presign *s3.PresignClient
 }
 
-// NewR2AudioFromEnv builds an R2Audio client from RULEARN_R2_AUDIO_* environment variables.
+// NewR2AudioFromEnv builds an R2Audio client from ELLA_R2_* environment variables.
 func NewR2AudioFromEnv(ctx context.Context) (*R2Audio, error) {
 	endpoint := strings.TrimSpace(os.Getenv(envR2Endpoint))
 	accessKey := strings.TrimSpace(os.Getenv(envR2AccessKey))
 	secretKey := strings.TrimSpace(os.Getenv(envR2SecretKey))
 	bucket := strings.TrimSpace(os.Getenv(envR2Bucket))
 	if endpoint == "" || accessKey == "" || secretKey == "" || bucket == "" {
-		return nil, fmt.Errorf("rulearn: missing R2 audio env (endpoint, access key, secret, bucket)")
+		return nil, fmt.Errorf("ella: missing R2 audio env (endpoint, access key, secret, bucket)")
 	}
 
 	baseEndpoint, err := r2BaseEndpoint(endpoint)
@@ -51,7 +51,7 @@ func NewR2AudioFromEnv(ctx context.Context) (*R2Audio, error) {
 		config.WithCredentialsProvider(credentials.NewStaticCredentialsProvider(accessKey, secretKey, "")),
 	)
 	if err != nil {
-		return nil, fmt.Errorf("rulearn: load R2 config: %w", err)
+		return nil, fmt.Errorf("ella: load R2 config: %w", err)
 	}
 
 	client := s3.NewFromConfig(cfg, func(o *s3.Options) {
@@ -68,10 +68,10 @@ func NewR2AudioFromEnv(ctx context.Context) (*R2Audio, error) {
 // PresignGet returns a temporary HTTPS URL for objectKey.
 func (a *R2Audio) PresignGet(ctx context.Context, objectKey string, ttl time.Duration) (string, error) {
 	if a == nil || a.presign == nil {
-		return "", fmt.Errorf("rulearn: R2 audio client is nil")
+		return "", fmt.Errorf("ella: R2 audio client is nil")
 	}
 	if objectKey == "" {
-		return "", fmt.Errorf("rulearn: empty object key")
+		return "", fmt.Errorf("ella: empty object key")
 	}
 	if ttl <= 0 {
 		ttl = defaultPresignTTL
@@ -82,7 +82,7 @@ func (a *R2Audio) PresignGet(ctx context.Context, objectKey string, ttl time.Dur
 		Key:    aws.String(objectKey),
 	}, s3.WithPresignExpires(ttl))
 	if err != nil {
-		return "", fmt.Errorf("rulearn: presign get %q: %w", objectKey, err)
+		return "", fmt.Errorf("ella: presign get %q: %w", objectKey, err)
 	}
 	assert.That(out.URL != "", "r2audio: presigned URL is empty")
 	return out.URL, nil
@@ -92,10 +92,10 @@ func (a *R2Audio) PresignGet(ctx context.Context, objectKey string, ttl time.Dur
 func r2BaseEndpoint(raw string) (string, error) {
 	u, err := url.Parse(raw)
 	if err != nil {
-		return "", fmt.Errorf("rulearn: parse R2 endpoint: %w", err)
+		return "", fmt.Errorf("ella: parse R2 endpoint: %w", err)
 	}
 	if u.Scheme == "" || u.Host == "" {
-		return "", fmt.Errorf("rulearn: invalid R2 endpoint %q", raw)
+		return "", fmt.Errorf("ella: invalid R2 endpoint %q", raw)
 	}
 	return u.Scheme + "://" + u.Host, nil
 }

@@ -5,7 +5,7 @@ import Contact from './pages/Contact.tsx'
 import Home from './pages/Home.tsx'
 import Login from './pages/Login.tsx'
 import Resume from './pages/Resume.tsx'
-import RuLearn from './pages/RuLearn.tsx'
+import Ella from './pages/Ella.tsx'
 import { applyTheme, readTheme, type Theme } from './theme.ts'
 import { useAuth } from './auth.tsx'
 
@@ -14,17 +14,17 @@ const pages = {
   About,
   Resume,
   Contact,
-  RuLearn,
+  Ella,
   Login,
 }
 
-const sitePages = ['Home', 'Resume', 'Contact', 'RuLearn'] as const
+const sitePages = ['Home', 'Resume', 'Contact', 'Ella'] as const
 const pagePaths: Record<Page, string> = {
   Home: '/',
   About: '/about',
   Resume: '/resume',
   Contact: '/contact',
-  RuLearn: '/rulearn',
+  Ella: '/ella',
   Login: '/login',
 }
 

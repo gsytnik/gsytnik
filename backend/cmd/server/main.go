@@ -12,7 +12,7 @@ import (
 	"github.com/gsytnik/gsytnik/backend/auth"
 	"github.com/gsytnik/gsytnik/backend/ent"
 	"github.com/gsytnik/gsytnik/backend/ent/section"
-	"github.com/gsytnik/gsytnik/backend/rulearn"
+	"github.com/gsytnik/gsytnik/backend/ella"
 )
 
 func main() {
@@ -35,10 +35,10 @@ func main() {
 	accounts := auth.NewEntAccountStore(client)
 	sessions := auth.NewEntSessionStore(client)
 	resumePDF := NewResumePDFStore(client)
-	rulearnProgress := rulearn.NewProgressStore(client)
+	ellaProgress := ella.NewProgressStore(client)
 	svc := auth.NewService(accounts)
 
-	audio, err := rulearn.NewR2AudioFromEnv(context.Background())
+	audio, err := ella.NewR2AudioFromEnv(context.Background())
 	if err != nil {
 		log.Fatalf("new R2 audio: %v", err)
 	}
@@ -50,15 +50,15 @@ func main() {
 	if err != nil {
 		log.Fatalf("get sections: %v", err)
 	}
-	rulearnSectionTree := buildSectionTree(sections)
+	ellaSectionTree := buildSectionTree(sections)
 
-	rulearnAPI := &RulearnAPI{
+	ellaAPI := &EllaAPI{
 		Sessions:       sessions,
 		CookieSettings: cookieSettings,
-		Progress:       rulearnProgress,
+		Progress:       ellaProgress,
 		client:         client,
 		Audio:          audio,
-		SectionTree:    rulearnSectionTree,
+		SectionTree:    ellaSectionTree,
 	}
 
 	api := &API{
@@ -66,7 +66,7 @@ func main() {
 		Sessions:       sessions,
 		CookieSettings: cookieSettings,
 		ResumePDF:      resumePDF,
-		Rulearn:        rulearnAPI,
+		Ella:           ellaAPI,
 	}
 
 	port := os.Getenv("PORT")

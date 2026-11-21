@@ -13,24 +13,23 @@ import (
 	"github.com/gsytnik/gsytnik/backend/ent/account"
 	"github.com/gsytnik/gsytnik/backend/ent/audioasset"
 	"github.com/gsytnik/gsytnik/backend/ent/cardflag"
-	"github.com/gsytnik/gsytnik/backend/ent/section"
 	"github.com/gsytnik/gsytnik/backend/ent/studycard"
 	"github.com/gsytnik/gsytnik/backend/ent/usersettings"
 	"github.com/gsytnik/gsytnik/backend/internal/assert"
-	"github.com/gsytnik/gsytnik/backend/rulearn"
+	"github.com/gsytnik/gsytnik/backend/ella"
 	fsrs "github.com/open-spaced-repetition/go-fsrs/v4"
 )
 
-type RulearnAPI struct {
+type EllaAPI struct {
 	Sessions       auth.SessionStore
 	CookieSettings cookieSettings
-	Progress       *rulearn.ProgressStore
+	Progress       *ella.ProgressStore
 	client         *ent.Client
-	Audio          *rulearn.R2Audio
+	Audio          *ella.R2Audio
 	SectionTree    []SectionTree
 }
 
-func (a *RulearnAPI) requireAccount(w http.ResponseWriter, r *http.Request) (accountID int, ok bool) {
+func (a *EllaAPI) requireAccount(w http.ResponseWriter, r *http.Request) (accountID int, ok bool) {
 	cookie, err := r.Cookie(a.CookieSettings.name)
 	if err != nil {
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)
@@ -50,7 +49,7 @@ func (a *RulearnAPI) requireAccount(w http.ResponseWriter, r *http.Request) (acc
 	return accountID, true
 }
 
-func (a *RulearnAPI) gradeCard(w http.ResponseWriter, r *http.Request) {
+func (a *EllaAPI) gradeCard(w http.ResponseWriter, r *http.Request) {
 	accountID, ok := a.requireAccount(w, r)
 	if !ok {
 		return
@@ -68,9 +67,9 @@ func (a *RulearnAPI) gradeCard(w http.ResponseWriter, r *http.Request) {
 
 	if err := a.Progress.UpdateProgress(accountID, gradeRequest.CardID, fsrs.Rating(gradeRequest.Rating)); err != nil {
 		switch {
-		case errors.Is(err, rulearn.ErrUnknownStudyCard):
+		case errors.Is(err, ella.ErrUnknownStudyCard):
 			http.Error(w, "Not found", http.StatusNotFound)
-		case errors.Is(err, rulearn.ErrCardNotInProgress):
+		case errors.Is(err, ella.ErrCardNotInProgress):
 			http.Error(w, "Bad request", http.StatusBadRequest)
 		default:
 			http.Error(w, "Internal server error", http.StatusInternalServerError)
@@ -81,13 +80,13 @@ func (a *RulearnAPI) gradeCard(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-func (a *RulearnAPI) getSettings(w http.ResponseWriter, r *http.Request) {
+func (a *EllaAPI) getSettings(w http.ResponseWriter, r *http.Request) {
 	accountID, ok := a.requireAccount(w, r)
 	if !ok {
 		return
 	}
 
-	row, err := rulearn.GetOrCreateSettings(r.Context(), a.client, accountID)
+	row, err := ella.GetOrCreateSettings(r.Context(), a.client, accountID)
 	if err != nil {
 		http.Error(w, "Internal server error", http.StatusInternalServerError)
 		return
@@ -102,7 +101,7 @@ func (a *RulearnAPI) getSettings(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-func (a *RulearnAPI) putSettings(w http.ResponseWriter, r *http.Request) {
+func (a *EllaAPI) putSettings(w http.ResponseWriter, r *http.Request) {
 	accountID, ok := a.requireAccount(w, r)
 	if !ok {
 		return
@@ -152,7 +151,7 @@ func (a *RulearnAPI) putSettings(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-func (a *RulearnAPI) startSession(w http.ResponseWriter, r *http.Request) {
+func (a *EllaAPI) startSession(w http.ResponseWriter, r *http.Request) {
 	accountID, ok := a.requireAccount(w, r)
 	if !ok {
 		return
@@ -167,7 +166,7 @@ func (a *RulearnAPI) startSession(w http.ResponseWriter, r *http.Request) {
 	cardIDs, err := a.Progress.StartSession(accountID, req.SectionID)
 	if err != nil {
 		switch {
-		case errors.Is(err, rulearn.ErrNotLeafSection):
+		case errors.Is(err, ella.ErrNotLeafSection):
 			http.Error(w, "Bad request", http.StatusBadRequest)
 		case ent.IsNotFound(err):
 			http.Error(w, "Not found", http.StatusNotFound)
@@ -188,7 +187,7 @@ func (a *RulearnAPI) startSession(w http.ResponseWriter, r *http.Request) {
 }
 
 // loadSessionCards loads study-card display fields for session IDs, preserving order.
-func (a *RulearnAPI) loadSessionCards(ctx context.Context, cardIDs []uint32) ([]SessionCard, error) {
+func (a *EllaAPI) loadSessionCards(ctx context.Context, cardIDs []uint32) ([]SessionCard, error) {
 	if len(cardIDs) == 0 {
 		return []SessionCard{}, nil
 	}
@@ -239,18 +238,17 @@ func (a *RulearnAPI) loadSessionCards(ctx context.Context, cardIDs []uint32) ([]
 	return out, nil
 }
 
-func (a *RulearnAPI) getProgressSummary(w http.ResponseWriter, r *http.Request) {
-	accountID, ok := a.requireAccount(w, r)
-	if !ok {
+func (a *EllaAPI) getProgressSummary(w http.ResponseWriter, r *http.Request) {
+	if _, ok := a.requireAccount(w, r); !ok {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	}
-
-	
 }
 
 // sectionTree is build in main on init, since it should be the same for all users.
-func (a *RulearnAPI) getSections(w http.ResponseWriter, r *http.Request) {
+func (a *EllaAPI) getSections(w http.ResponseWriter, r *http.Request) {
 	if _, ok := a.requireAccount(w, r); !ok {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	}
 
@@ -305,7 +303,7 @@ func validateSettings(req Settings) error {
 	return usersettings.VoiceValidator(usersettings.Voice(req.Voice))
 }
 
-func (a *RulearnAPI) resolveAudio(w http.ResponseWriter, r *http.Request) {
+func (a *EllaAPI) resolveAudio(w http.ResponseWriter, r *http.Request) {
 	accountID, ok := a.requireAccount(w, r)
 	if !ok {
 		return
@@ -321,7 +319,7 @@ func (a *RulearnAPI) resolveAudio(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	settings, err := rulearn.GetOrCreateSettings(r.Context(), a.client, accountID)
+	settings, err := ella.GetOrCreateSettings(r.Context(), a.client, accountID)
 	if err != nil {
 		switch {
 		case ent.IsNotFound(err):
@@ -331,7 +329,7 @@ func (a *RulearnAPI) resolveAudio(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
-	voice := rulearn.TTSVoiceID(string(settings.Voice))
+	voice := ella.TTSVoiceID(string(settings.Voice))
 
 	assets, err := a.resolveAudioAssets(r.Context(), voice, req.Texts)
 	if err != nil {
@@ -348,14 +346,14 @@ func (a *RulearnAPI) resolveAudio(w http.ResponseWriter, r *http.Request) {
 
 // resolveAudioAssets batch-looks up AudioAssets and presigns hits.
 // Map keys are request texts; misses are omitted.
-func (a *RulearnAPI) resolveAudioAssets(ctx context.Context, voice string, texts []string) (map[string]AudioLocation, error) {
+func (a *EllaAPI) resolveAudioAssets(ctx context.Context, voice string, texts []string) (map[string]AudioLocation, error) {
 	seen := make(map[string]struct{})
 	hashes := make([]string, 0, len(texts))
 	for _, text := range texts {
 		if text == "" {
 			continue
 		}
-		h := rulearn.TextHash(text)
+		h := ella.TextHash(text)
 		if _, ok := seen[h]; ok {
 			continue
 		}
@@ -388,7 +386,7 @@ func (a *RulearnAPI) resolveAudioAssets(ctx context.Context, voice string, texts
 		if text == "" {
 			continue
 		}
-		row, ok := byHash[rulearn.TextHash(text)]
+		row, ok := byHash[ella.TextHash(text)]
 		if !ok {
 			continue
 		}
@@ -411,7 +409,7 @@ func (a *RulearnAPI) resolveAudioAssets(ctx context.Context, voice string, texts
 	return assets, nil
 }
 
-func (a *RulearnAPI) putCardFlag(w http.ResponseWriter, r *http.Request) {
+func (a *EllaAPI) putCardFlag(w http.ResponseWriter, r *http.Request) {
 	accountID, ok := a.requireAccount(w, r)
 	if !ok {
 		return

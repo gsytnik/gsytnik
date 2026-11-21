@@ -5,7 +5,7 @@ function Featured() {
     <div className="featured">
       <h2>Learn Russian</h2>
       <p className="featured-description">
-        Currently in progress is a russian language learning app, which will soon be available under RuLearn.
+        Currently in progress is a russian language learning app, which will soon be available under ELLA (Efficient Language Learning App).
         The app will feature alphabet practice and flashcards of the 2,000 most common words used in the Russian language and their conjugations
         taught through a spaced repetition system. Progress will be trackable if you are logged in.
       </p>
