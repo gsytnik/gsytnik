@@ -202,6 +202,31 @@ func (p *ProgressStore) GetOrCreate(accountID int) (progressCacheEntry, error) {
 	return progress, nil
 }
 
+
+// IntroducedCardSet returns the set of study-card IDs present in the account's progress blob.
+func (p *ProgressStore) IntroducedCardSet(accountID int) (map[uint32]struct{}, error) {
+	lock := lockAccountProgress(accountID)
+	defer lock.Unlock()
+	entry, err := p.GetOrCreate(accountID)
+	if err != nil {
+		return nil, err
+	}
+	return introducedIDsFromBlob(entry.blob)
+}
+
+func introducedIDsFromBlob(blob []byte) (map[uint32]struct{}, error) {
+	if len(blob)%progressBlobSize != 0 {
+		return nil, errors.New("invalid user progress blob length")
+	}
+	n := len(blob) / progressBlobSize
+	set := make(map[uint32]struct{}, n)
+	for i := range n {
+		start := i * progressBlobSize
+		set[getBlobID(blob[start:start+progressBlobSize])] = struct{}{}
+	}
+	return set, nil
+}
+
 func (p *ProgressStore) upsertProgress(accountID int, entry progressCacheEntry, writes []cardWrite) (progressCacheEntry, error) {
 	ctx := context.Background()
 	n, err := p.client.UserProgress.Update().

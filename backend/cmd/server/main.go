@@ -51,6 +51,10 @@ func main() {
 		log.Fatalf("get sections: %v", err)
 	}
 	ellaSectionTree := buildSectionTree(sections)
+	leafCardIDs, err := buildLeafCardIDs(context.Background(), client, ellaSectionTree)
+	if err != nil {
+		log.Fatalf("build leaf card ids: %v", err)
+	}
 
 	ellaAPI := &EllaAPI{
 		Sessions:       sessions,
@@ -59,6 +63,7 @@ func main() {
 		client:         client,
 		Audio:          audio,
 		SectionTree:    ellaSectionTree,
+		LeafCardIDs:    leafCardIDs,
 	}
 
 	api := &API{

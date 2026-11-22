@@ -27,6 +27,59 @@ type EllaAPI struct {
 	client         *ent.Client
 	Audio          *ella.R2Audio
 	SectionTree    []SectionTree
+	// LeafCardIDs maps leaf section ID → study-card IDs in that section (built at startup).
+	LeafCardIDs map[uint32][]uint32
+}
+
+// sectionTree is build in main on init, since it should be the same for all users.
+func (a *EllaAPI) getSections(w http.ResponseWriter, r *http.Request) {
+	if _, ok := a.requireAccount(w, r); !ok {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	_ = json.NewEncoder(w).Encode(a.SectionTree)
+}
+
+func buildSectionTree(rows []*ent.Section) []SectionTree {
+	byID := make(map[int]*ent.Section, len(rows))
+	childrenOf := make(map[int][]int, len(rows))
+	rootIDs := make([]int, 0)
+
+	for _, row := range rows {
+		byID[row.ID] = row
+		if row.Edges.Parent == nil {
+			rootIDs = append(rootIDs, row.ID)
+			continue
+		}
+		pid := row.Edges.Parent.ID
+		childrenOf[pid] = append(childrenOf[pid], row.ID)
+	}
+
+	var build func(id int) SectionTree
+	build = func(id int) SectionTree {
+		row := byID[id]
+		node := SectionTree{
+			ID:       uint32(row.ID),
+			Slug:     row.Slug,
+			Name:     row.Title,
+			Kind:     string(row.Kind),
+			Children: make([]SectionTree, 0, len(childrenOf[id])),
+		}
+		for _, childID := range childrenOf[id] {
+			node.Children = append(node.Children, build(childID))
+		}
+		return node
+	}
+
+	out := make([]SectionTree, 0, len(rootIDs))
+	for _, id := range rootIDs {
+		out = append(out, build(id))
+	}
+
+	assert.That(len(out) > 0, "buildSectionTree: no root sections")
+	return out
 }
 
 func (a *EllaAPI) requireAccount(w http.ResponseWriter, r *http.Request) (accountID int, ok bool) {
@@ -238,62 +291,98 @@ func (a *EllaAPI) loadSessionCards(ctx context.Context, cardIDs []uint32) ([]Ses
 	return out, nil
 }
 
-func (a *EllaAPI) getProgressSummary(w http.ResponseWriter, r *http.Request) {
-	if _, ok := a.requireAccount(w, r); !ok {
-		http.Error(w, "Unauthorized", http.StatusUnauthorized)
-		return
+func buildLeafCardIDs(ctx context.Context, client *ent.Client, tree []SectionTree) (map[uint32][]uint32, error) {
+	items, err := client.CatalogueItem.Query().
+		WithSection().
+		WithCards().
+		All(ctx)
+	if err != nil {
+		return nil, err
 	}
+
+	bySection := make(map[uint32][]uint32)
+	for _, item := range items {
+		sec := item.Edges.Section
+		assert.That(sec != nil, "buildLeafCardIDs: catalogue item missing section edge")
+		sid := uint32(sec.ID)
+		for _, card := range item.Edges.Cards {
+			bySection[sid] = append(bySection[sid], uint32(card.ID))
+		}
+	}
+
+	out := make(map[uint32][]uint32)
+	var walk func([]SectionTree)
+	walk = func(nodes []SectionTree) {
+		for _, node := range nodes {
+			if len(node.Children) == 0 {
+				ids := bySection[node.ID]
+				if ids == nil {
+					ids = []uint32{}
+				}
+				out[node.ID] = ids
+				continue
+			}
+			walk(node.Children)
+		}
+	}
+	walk(tree)
+	assert.That(len(out) > 0, "buildLeafCardIDs: no leaf sections")
+	return out, nil
 }
 
-// sectionTree is build in main on init, since it should be the same for all users.
-func (a *EllaAPI) getSections(w http.ResponseWriter, r *http.Request) {
-	if _, ok := a.requireAccount(w, r); !ok {
-		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+func fillProgressSummary(
+	summary map[string]SectionProgress,
+	section SectionTree,
+	leafCards map[uint32][]uint32,
+	introduced map[uint32]struct{},
+) SectionProgress {
+	if len(section.Children) == 0 {
+		ids, ok := leafCards[section.ID]
+		assert.That(ok, "fillProgressSummary: missing leaf card index for section "+fmt.Sprint(section.ID))
+		progressed := 0
+		for _, id := range ids {
+			if _, hit := introduced[id]; hit {
+				progressed++
+			}
+		}
+		sectionProgress := SectionProgress{Total: len(ids), Progressed: progressed}
+		summary[section.Slug] = sectionProgress
+		return sectionProgress
+	}
+
+	total, progressed := 0, 0
+	for _, child := range section.Children {
+		childProg := fillProgressSummary(summary, child, leafCards, introduced)
+		total += childProg.Total
+		progressed += childProg.Progressed
+	}
+	sectionProgress := SectionProgress{Total: total, Progressed: progressed}
+	summary[section.Slug] = sectionProgress
+	return sectionProgress
+}
+
+func (a *EllaAPI) getProgressSummary(w http.ResponseWriter, r *http.Request) {
+	accountID, ok := a.requireAccount(w, r)
+	if !ok {
 		return
+	}
+
+	assert.That(len(a.SectionTree) > 0, "getProgressSummary: empty section tree")
+	assert.That(a.LeafCardIDs != nil, "getProgressSummary: leaf card index not built")
+
+	introduced, err := a.Progress.IntroducedCardSet(accountID)
+	if err != nil {
+		http.Error(w, "Internal server error", http.StatusInternalServerError)
+		return
+	}
+
+	summary := make(map[string]SectionProgress)
+	for _, section := range a.SectionTree {
+		fillProgressSummary(summary, section, a.LeafCardIDs, introduced)
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-	_ = json.NewEncoder(w).Encode(a.SectionTree)
-}
-
-func buildSectionTree(rows []*ent.Section) []SectionTree {
-	byID := make(map[int]*ent.Section, len(rows))
-	childrenOf := make(map[int][]int, len(rows))
-	rootIDs := make([]int, 0)
-
-	for _, row := range rows {
-		byID[row.ID] = row
-		if row.Edges.Parent == nil {
-			rootIDs = append(rootIDs, row.ID)
-			continue
-		}
-		pid := row.Edges.Parent.ID
-		childrenOf[pid] = append(childrenOf[pid], row.ID)
-	}
-
-	var build func(id int) SectionTree
-	build = func(id int) SectionTree {
-		row := byID[id]
-		node := SectionTree{
-			ID:       uint32(row.ID),
-			Slug:     row.Slug,
-			Name:     row.Title,
-			Kind:     string(row.Kind),
-			Children: make([]SectionTree, 0, len(childrenOf[id])),
-		}
-		for _, childID := range childrenOf[id] {
-			node.Children = append(node.Children, build(childID))
-		}
-		return node
-	}
-
-	out := make([]SectionTree, 0, len(rootIDs))
-	for _, id := range rootIDs {
-		out = append(out, build(id))
-	}
-
-	assert.That(len(out) > 0, "buildSectionTree: no root sections")
-	return out
+	_ = json.NewEncoder(w).Encode(summary)
 }
 
 func validateSettings(req Settings) error {

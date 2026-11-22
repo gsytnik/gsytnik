@@ -56,6 +56,7 @@ func ellaRoutes(a *API) http.Handler {
 	mux.HandleFunc("PUT /ella/settings", a.Ella.putSettings)
 	mux.HandleFunc("POST /ella/start-session", a.Ella.startSession)
 	mux.HandleFunc("GET /ella/sections", a.Ella.getSections)
+	mux.HandleFunc("GET /ella/progress-summary", a.Ella.getProgressSummary)
 	mux.HandleFunc("POST /ella/resolve-audio", a.Ella.resolveAudio)
 	mux.HandleFunc("PUT /ella/card-flag", a.Ella.putCardFlag)
 	return mux

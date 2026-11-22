@@ -41,6 +41,11 @@ type SectionTree struct {
 	Children []SectionTree `json:"children"`
 }
 
+type SectionProgress struct {
+	Total      int `json:"total"`
+	Progressed int `json:"progressed"`
+}
+
 type AudioRequest struct {
 	Texts []string `json:"texts"`
 }
