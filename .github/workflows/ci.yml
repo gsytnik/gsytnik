@@ -60,16 +60,7 @@ jobs:
         working-directory: backend
     steps:
       - uses: actions/checkout@v7
-      - uses: dorny/paths-filter@v3
-        id: filter
-        with:
-          filters: |
-            backend:
-              - 'backend/**'
-              - '.github/workflows/ci.yml'
-      - if: steps.filter.outputs.backend == 'true'
-        uses: superfly/flyctl-actions/setup-flyctl@master
-      - if: steps.filter.outputs.backend == 'true'
-        run: flyctl deploy --remote-only --app gsytnik-api-staging
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - run: flyctl deploy --remote-only --app gsytnik-api-staging
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN_STAGING }}
