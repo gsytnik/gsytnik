@@ -1,6 +1,7 @@
 import { useEffect, useState, type SubmitEvent } from 'react'
 import { apiFetch } from '../api.ts'
 import { useAuth } from '../auth.tsx'
+import { goToPath } from '../navigate.ts'
 import PasswordField from './PasswordField.tsx'
 import RecoveryCodeView from './RecoveryCodeView.tsx'
 
@@ -38,11 +39,6 @@ const passwordChecks = [
 ] as const
 
 const usernamePattern = /^[A-Za-z0-9]{7,32}$/
-
-function goToPath(path: string) {
-  window.history.pushState(null, '', path)
-  window.dispatchEvent(new PopStateEvent('popstate'))
-}
 
 function CreateAccount({
   onLogIn,

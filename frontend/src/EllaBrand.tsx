@@ -2,9 +2,15 @@ type EllaBrandProps = {
   /** Page hero uses h1; embed in another page section with a div. */
   heading?: 'h1' | 'div'
   size?: 'hero' | 'card'
+  /** Tagline is for home / marketing; omit on denser Ella app pages. */
+  showTagline?: boolean
 }
 
-function EllaBrand({ heading = 'h1', size = 'hero' }: EllaBrandProps) {
+function EllaBrand({
+  heading = 'h1',
+  size = 'hero',
+  showTagline = true,
+}: EllaBrandProps) {
   const Title = heading
   const isCard = size === 'card'
 
@@ -34,7 +40,9 @@ function EllaBrand({ heading = 'h1', size = 'hero' }: EllaBrandProps) {
           </text>
         </svg>
       </Title>
-      <p className="ella-tagline">The Efficient Language Learning App</p>
+      {showTagline ? (
+        <p className="ella-tagline">The Efficient Language Learning App</p>
+      ) : null}
     </div>
   )
 }

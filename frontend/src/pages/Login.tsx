@@ -1,6 +1,8 @@
 import { useState, type SubmitEvent } from 'react'
 import { apiFetch } from '../api.ts'
 import { useAuth } from '../auth.tsx'
+import { goToPath } from '../navigate.ts'
+import { clearEllaDataCache } from './ella/ellaApi.ts'
 import PasswordField from './PasswordField.tsx'
 import CreateAccount from './CreateAccount.tsx'
 
@@ -13,11 +15,6 @@ function readAuthSearch() {
     mode: params.get('mode') === 'register' ? 'register' : 'login',
     next: safeNext,
   } as const
-}
-
-function goToPath(path: string) {
-  window.history.pushState(null, '', path)
-  window.dispatchEvent(new PopStateEvent('popstate'))
 }
 
 function LoginForm({
@@ -108,6 +105,7 @@ function SignedInAccount({ username }: { username: string }) {
         return
       }
       setUsername(null)
+      clearEllaDataCache()
     } catch {
       setError('Could not reach the server')
     } finally {

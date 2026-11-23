@@ -28,6 +28,7 @@ func (a *API) routes() http.Handler {
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write([]byte("OK"))
 	})
+	root.HandleFunc("GET /me", a.me)
 
 	auth := authRoutes(a)
 	ella := ellaRoutes(a)
@@ -42,7 +43,6 @@ func authRoutes(a *API) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /register", a.register)
 	mux.HandleFunc("POST /login", a.login)
-	mux.HandleFunc("GET /me", a.me)
 	mux.HandleFunc("GET /username/available", a.usernameAvailable)
 	mux.HandleFunc("POST /logout", a.logout)
 	mux.HandleFunc("GET /resume", a.downloadResume)

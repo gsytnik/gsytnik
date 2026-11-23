@@ -1,7 +1,91 @@
+import { useEffect, useState, type FormEvent } from 'react'
+import { apiFetch } from '../../api.ts'
 import { useAuth } from '../../auth.tsx'
+import { goToPath } from '../../navigate.ts'
+import {
+  clearEllaDataCache,
+  getSettings,
+  putSettings,
+  type EllaSettings as SettingsValues,
+} from './ellaApi.ts'
 
 function EllaSettings() {
-  const { username, sessionReady } = useAuth()
+  const { username, sessionReady, setUsername } = useAuth()
+  const [settings, setSettings] = useState<SettingsValues | null>(null)
+  const [loadError, setLoadError] = useState('')
+  const [saveError, setSaveError] = useState('')
+  const [saveNotice, setSaveNotice] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [loggingOut, setLoggingOut] = useState(false)
+  const [logoutError, setLogoutError] = useState('')
+
+  useEffect(() => {
+    if (!sessionReady || !username) {
+      return
+    }
+
+    let cancelled = false
+
+    async function load() {
+      setLoadError('')
+      try {
+        const next = await getSettings()
+        if (!cancelled) {
+          setSettings(next)
+        }
+      } catch {
+        if (!cancelled) {
+          setLoadError('Could not load settings.')
+          setSettings(null)
+        }
+      }
+    }
+
+    void load()
+    return () => {
+      cancelled = true
+    }
+  }, [sessionReady, username])
+
+  async function onSave(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!settings) {
+      return
+    }
+
+    setSaveError('')
+    setSaveNotice('')
+    setSaving(true)
+    try {
+      const saved = await putSettings(settings)
+      setSettings(saved)
+      setSaveNotice('Saved.')
+    } catch {
+      setSaveError('Could not save settings.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function logout() {
+    setLogoutError('')
+    setLoggingOut(true)
+    try {
+      const response = await apiFetch('/logout', { method: 'POST' })
+      if (!response.ok) {
+        setLogoutError('Could not log out.')
+        return
+      }
+      setUsername(null)
+      setSettings(null)
+      clearEllaDataCache()
+      goToPath('/ella/home')
+    } catch {
+      setLogoutError('Could not reach the server.')
+    } finally {
+      setLoggingOut(false)
+    }
+  }
 
   if (!sessionReady) {
     return null
@@ -9,22 +93,131 @@ function EllaSettings() {
 
   if (!username) {
     return (
-      <p>
-        <a href="/login?next=/ella/settings" className="ella-text-link">
-          Log in
-        </a>{' '}
-        to manage Ella settings.
-      </p>
+      <section className="ella-settings-page">
+        <header className="ella-settings-header">
+          <h1>Settings</h1>
+          <p className="ella-settings-user">Sign in to view and change Ella settings.</p>
+        </header>
+        <p className="ella-auth-gate-actions">
+          <a
+            href="/login?mode=register&next=/ella/settings"
+            className="ella-text-link"
+          >
+            Create account
+          </a>
+          <span aria-hidden="true"> · </span>
+          <a href="/login?next=/ella/settings" className="ella-text-link">
+            Log in
+          </a>
+        </p>
+      </section>
     )
   }
 
   return (
-    <header className="ella-settings-header">
-      <h1>Settings</h1>
-      <p className="ella-settings-user">
-        Logged in as <strong>{username}</strong>
-      </p>
-    </header>
+    <section className="ella-settings-page">
+      <header className="ella-settings-header">
+        <h1>Settings</h1>
+        <p className="ella-settings-user">
+          Logged in as <strong>{username}</strong>
+        </p>
+        <button
+          type="button"
+          className="ella-text-link ella-settings-logout"
+          onClick={() => void logout()}
+          disabled={loggingOut}
+        >
+          {loggingOut ? 'Logging out…' : 'Log out'}
+        </button>
+        {logoutError ? <p className="form-error">{logoutError}</p> : null}
+      </header>
+
+      {loadError ? <p className="form-error">{loadError}</p> : null}
+
+      {settings ? (
+        <form className="auth-form ella-settings-form" onSubmit={(event) => void onSave(event)}>
+          <fieldset className="ella-settings-group">
+            <legend>Cards per day</legend>
+            <div className="ella-settings-group-body">
+              <label>
+                Words
+                <input
+                  type="number"
+                  min={0}
+                  step={1}
+                  inputMode="numeric"
+                  value={settings.wordCardsDaily}
+                  onChange={(event) =>
+                    setSettings({
+                      ...settings,
+                      wordCardsDaily: Number(event.target.value),
+                    })
+                  }
+                />
+              </label>
+              <label>
+                Composition
+                <input
+                  type="number"
+                  min={0}
+                  step={1}
+                  inputMode="numeric"
+                  value={settings.compositionCardsDaily}
+                  onChange={(event) =>
+                    setSettings({
+                      ...settings,
+                      compositionCardsDaily: Number(event.target.value),
+                    })
+                  }
+                />
+              </label>
+              <label>
+                Inflection
+                <input
+                  type="number"
+                  min={0}
+                  step={1}
+                  inputMode="numeric"
+                  value={settings.inflectionCardsDaily}
+                  onChange={(event) =>
+                    setSettings({
+                      ...settings,
+                      inflectionCardsDaily: Number(event.target.value),
+                    })
+                  }
+                />
+              </label>
+            </div>
+          </fieldset>
+          <fieldset className="ella-settings-group">
+            <legend>Voice</legend>
+            <div className="ella-settings-group-body">
+              <select
+                className="ella-settings-voice"
+                aria-label="Voice"
+                value={settings.voice}
+                onChange={(event) =>
+                  setSettings({
+                    ...settings,
+                    voice: event.target.value === 'female' ? 'female' : 'male',
+                  })
+                }
+              >
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+              </select>
+            </div>
+          </fieldset>
+          <button type="submit" disabled={saving}>
+            {saving ? 'Saving…' : 'Save settings'}
+          </button>
+          {saveNotice ? <p className="ella-settings-notice">{saveNotice}</p> : null}
+          {saveError ? <p className="form-error">{saveError}</p> : null}
+        </form>
+      ) : !loadError ? (
+        <p className="ella-section-loading">Loading settings…</p>
+      ) : null}
+    </section>
   )
 }
 

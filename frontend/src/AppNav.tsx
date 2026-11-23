@@ -9,6 +9,7 @@ export type AppPage =
   | 'Contact'
   | 'Ella'
   | 'EllaHome'
+  | 'EllaSection'
   | 'EllaSettings'
   | 'Login'
 
@@ -53,10 +54,10 @@ function EllaBackLink({
   if (!username) {
     return null
   }
-  if (page === 'EllaSettings') {
+  if (page === 'EllaSettings' || page === 'EllaSection') {
     return (
       <button type="button" className="nav-ella-back" onClick={onGoHome}>
-        ← Ella
+        ← Home
       </button>
     )
   }
@@ -82,38 +83,62 @@ export function EllaAppNav({
   onGoTo: (name: AppPage) => void
   onToggleTheme: () => void
 }) {
-  return (
-    <div className="nav-shell">
-      <nav className="ella-app-nav">
-        <div className="nav-ella-start">
-          <EllaBackLink
-            page={page}
-            username={username}
-            onGoHome={() => onGoTo('EllaHome')}
-          />
-        </div>
+  const showTagline = page === 'EllaHome'
+  const back = (
+    <EllaBackLink
+      page={page}
+      username={username}
+      onGoHome={() => onGoTo('EllaHome')}
+    />
+  )
+  const brand = (
+    <button
+      type="button"
+      className="nav-ella-brand"
+      aria-label="Ella home"
+      onClick={() => onGoTo('EllaHome')}
+    >
+      <EllaBrand heading="div" size="card" showTagline={showTagline} />
+    </button>
+  )
+  const end = (
+    <div className="nav-end">
+      {sessionReady && username ? (
         <button
           type="button"
-          className="nav-ella-brand"
-          aria-label="Ella home"
-          onClick={() => onGoTo('EllaHome')}
+          className="nav-ella-settings"
+          aria-current={page === 'EllaSettings' ? 'page' : undefined}
+          aria-label="Settings"
+          onClick={() => onGoTo('EllaSettings')}
         >
-          <EllaBrand heading="div" size="card" />
+          <SettingsIcon />
         </button>
-        <div className="nav-end">
-          {sessionReady && username ? (
-            <button
-              type="button"
-              className="nav-ella-settings"
-              aria-current={page === 'EllaSettings' ? 'page' : undefined}
-              aria-label="Settings"
-              onClick={() => onGoTo('EllaSettings')}
-            >
-              <SettingsIcon />
-            </button>
-          ) : null}
-          <ThemeSwitch theme={theme} onToggle={onToggleTheme} />
-        </div>
+      ) : null}
+      <ThemeSwitch theme={theme} onToggle={onToggleTheme} />
+    </div>
+  )
+
+  return (
+    <div className="nav-shell">
+      <nav
+        className="ella-app-nav"
+        data-layout={showTagline ? 'home' : 'compact'}
+      >
+        {showTagline ? (
+          <>
+            <div className="nav-ella-top">
+              <div className="nav-ella-start">{back}</div>
+              {end}
+            </div>
+            {brand}
+          </>
+        ) : (
+          <>
+            <div className="nav-ella-start">{back}</div>
+            {brand}
+            {end}
+          </>
+        )}
       </nav>
     </div>
   )

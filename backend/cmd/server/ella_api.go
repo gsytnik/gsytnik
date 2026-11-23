@@ -34,7 +34,6 @@ type EllaAPI struct {
 // sectionTree is build in main on init, since it should be the same for all users.
 func (a *EllaAPI) getSections(w http.ResponseWriter, r *http.Request) {
 	if _, ok := a.requireAccount(w, r); !ok {
-		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	}
 
