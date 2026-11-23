@@ -63,7 +63,7 @@ var (
 				Symbol:     "card_flags_accounts_flags",
 				Columns:    []*schema.Column{CardFlagsColumns[5]},
 				RefColumns: []*schema.Column{AccountsColumns[0]},
-				OnDelete:   schema.NoAction,
+				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "card_flags_study_cards_flags",
@@ -126,7 +126,7 @@ var (
 				Symbol:     "ignored_reporters_accounts_ignored_reporter",
 				Columns:    []*schema.Column{IgnoredReportersColumns[2]},
 				RefColumns: []*schema.Column{AccountsColumns[0]},
-				OnDelete:   schema.NoAction,
+				OnDelete:   schema.Cascade,
 			},
 		},
 	}
@@ -249,7 +249,7 @@ var (
 				Symbol:     "user_progresses_accounts_progress",
 				Columns:    []*schema.Column{UserProgressesColumns[9]},
 				RefColumns: []*schema.Column{AccountsColumns[0]},
-				OnDelete:   schema.NoAction,
+				OnDelete:   schema.Cascade,
 			},
 		},
 	}
@@ -272,7 +272,7 @@ var (
 				Symbol:     "user_settings_accounts_settings",
 				Columns:    []*schema.Column{UserSettingsColumns[5]},
 				RefColumns: []*schema.Column{AccountsColumns[0]},
-				OnDelete:   schema.NoAction,
+				OnDelete:   schema.Cascade,
 			},
 		},
 	}
