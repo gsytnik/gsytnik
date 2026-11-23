@@ -350,6 +350,161 @@ h1 {
   margin: 0 0 2rem;
 }
 
+nav.ella-app-nav {
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+
+nav.ella-app-nav .nav-ella-start {
+  grid-column: 1;
+  justify-self: start;
+  min-width: 0;
+}
+
+nav.ella-app-nav .nav-ella-brand {
+  grid-column: 2;
+  justify-self: center;
+  min-width: 0;
+}
+
+nav.ella-app-nav .nav-end {
+  grid-column: 3;
+  justify-self: end;
+}
+
+.nav-ella-back {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.nav-ella-back:hover {
+  color: var(--text);
+}
+
+.nav-ella-back:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+button.nav-ella-brand {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+button.nav-ella-brand:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+.nav-ella-settings {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.nav-ella-settings svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.nav-ella-settings[aria-current='page'] {
+  color: var(--text);
+}
+
+.nav-ella-settings:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.ella-auth-gate {
+  display: grid;
+  gap: 1rem;
+  max-width: 36rem;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.ella-auth-gate-actions {
+  margin: 0;
+}
+
+.ella-text-link {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+}
+
+.ella-text-link:hover {
+  color: var(--accent);
+}
+
+.ella-settings-header {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.ella-settings-header h1 {
+  margin: 0;
+}
+
+.ella-settings-user {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.nav-ella-brand .ella-brand-block[data-size='card'] {
+  justify-items: center;
+  width: auto;
+  text-align: center;
+  gap: 0.1rem;
+}
+
+.nav-ella-brand .ella-brand-block[data-size='card'] .ella-brand {
+  justify-content: center;
+  width: auto;
+}
+
+.nav-ella-brand .ella-brand-block[data-size='card'] .ella-mark {
+  width: 6.5rem;
+  margin-inline: auto;
+}
+
+.nav-ella-brand .ella-brand-block[data-size='card'] .ella-tagline {
+  font-size: 0.72rem;
+  max-width: 14rem;
+  margin-inline: auto;
+  text-align: center;
+}
+
+@media (max-width: 40rem) {
+  nav.ella-app-nav {
+    grid-template-columns: 1fr auto 1fr;
+  }
+}
+
 .ella-brand-block {
   display: grid;
   justify-items: center;
@@ -822,6 +977,12 @@ a.ella-cta {
   padding-right: 2.6rem;
 }
 
+/* Hide Edge/IE native reveal so only our toggle shows. */
+.password-field input::-ms-reveal,
+.password-field input::-ms-clear {
+  display: none;
+}
+
 .password-toggle {
   position: absolute;
   top: 50%;
@@ -892,6 +1053,34 @@ a.ella-cta {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 0.65rem;
+  margin-top: 1.25rem;
+}
+
+.recovery-code-hit {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.65rem;
+  margin: 0;
+  /* Left padding mirrors the ~2rem copy icon column on the right. */
+  padding: 0.5rem 0.35rem 0.5rem 0.85rem;
+  border: 1px dashed color-mix(in srgb, var(--accent) 55%, transparent);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 80ms ease, border-color 120ms ease;
+}
+
+.recovery-code-hit:active {
+  transform: translateY(1px) scale(0.99);
+}
+
+.recovery-code-hit:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
 .recovery-code {
@@ -907,28 +1096,13 @@ a.ella-cta {
   justify-content: center;
   width: 2rem;
   height: 2rem;
-  padding: 0;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--accent);
-  cursor: pointer;
   flex-shrink: 0;
-  transition: transform 80ms ease;
-}
-
-.recovery-copy:active {
-  transform: translateY(1px) scale(0.97);
+  color: var(--accent);
 }
 
 .recovery-copy svg {
   width: 1.15rem;
   height: 1.15rem;
-}
-
-.recovery-copy:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
 }
 
 .spinner {
@@ -994,7 +1168,7 @@ a.ella-cta {
   .contact-form button,
   .auth-form > button,
   .register-submit,
-  .recovery-copy {
+  .recovery-code-hit {
     transition: none;
   }
 
@@ -1002,7 +1176,7 @@ a.ella-cta {
   .contact-form button:active,
   .auth-form > button:active,
   .register-submit:active,
-  .recovery-copy:active {
+  .recovery-code-hit:active {
     transform: none;
   }
 

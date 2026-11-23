@@ -4,7 +4,29 @@ import { useAuth } from '../auth.tsx'
 import PasswordField from './PasswordField.tsx'
 import CreateAccount from './CreateAccount.tsx'
 
-function LoginForm({ onCreateAccount }: { onCreateAccount: () => void }) {
+function readAuthSearch() {
+  const params = new URLSearchParams(window.location.search)
+  const next = params.get('next')
+  const safeNext =
+    next && next.startsWith('/') && !next.startsWith('//') ? next : null
+  return {
+    mode: params.get('mode') === 'register' ? 'register' : 'login',
+    next: safeNext,
+  } as const
+}
+
+function goToPath(path: string) {
+  window.history.pushState(null, '', path)
+  window.dispatchEvent(new PopStateEvent('popstate'))
+}
+
+function LoginForm({
+  onCreateAccount,
+  next,
+}: {
+  onCreateAccount: () => void
+  next: string | null
+}) {
   const [error, setError] = useState('')
   const [locked, setLocked] = useState(false)
   const { setUsername } = useAuth()
@@ -32,6 +54,9 @@ function LoginForm({ onCreateAccount }: { onCreateAccount: () => void }) {
 
       // Server stores usernames lowercase; match /me after reload.
       setUsername(username.toLowerCase())
+      if (next) {
+        goToPath(next)
+      }
     } catch {
       setError('Could not reach the server')
     } finally {
@@ -115,7 +140,9 @@ function SignedInAccount({ username }: { username: string }) {
 
 function Login() {
   const { username, sessionReady } = useAuth()
-  const [mode, setMode] = useState<'login' | 'register'>('login')
+  const initial = readAuthSearch()
+  const [mode, setMode] = useState<'login' | 'register'>(initial.mode)
+  const next = initial.next
 
   if (!sessionReady) {
     return null
@@ -126,9 +153,12 @@ function Login() {
   }
 
   return mode === 'login' ? (
-    <LoginForm onCreateAccount={() => setMode('register')} />
+    <LoginForm
+      next={next}
+      onCreateAccount={() => setMode('register')}
+    />
   ) : (
-    <CreateAccount onLogIn={() => setMode('login')} />
+    <CreateAccount next={next} onLogIn={() => setMode('login')} />
   )
 }
 

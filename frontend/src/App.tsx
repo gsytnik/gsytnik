@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react'
-import { AccountIcon, CloseIcon, MenuIcon, MoonIcon, SunIcon } from './icons.tsx'
+import { EllaAppNav, SiteNav, type AppPage } from './AppNav.tsx'
 import About from './pages/About.tsx'
 import Contact from './pages/Contact.tsx'
 import Home from './pages/Home.tsx'
 import Login from './pages/Login.tsx'
 import Resume from './pages/Resume.tsx'
 import Ella from './pages/Ella.tsx'
+import EllaHome from './pages/ella/EllaHome.tsx'
+import EllaSettings from './pages/ella/EllaSettings.tsx'
 import { applyTheme, readTheme, type Theme } from './theme.ts'
 import { useAuth } from './auth.tsx'
 
@@ -15,42 +17,41 @@ const pages = {
   Resume,
   Contact,
   Ella,
+  EllaHome,
+  EllaSettings,
   Login,
-}
+} satisfies Record<AppPage, React.ComponentType>
 
-const sitePages = ['Home', 'Resume', 'Contact', 'Ella'] as const
-const pagePaths: Record<Page, string> = {
+const pagePaths: Record<AppPage, string> = {
   Home: '/',
   About: '/about',
   Resume: '/resume',
   Contact: '/contact',
   Ella: '/ella',
+  EllaHome: '/ella/home',
+  EllaSettings: '/ella/settings',
   Login: '/login',
 }
 
-type Page = keyof typeof pages
-
-function pageFromPath(pathname: string): Page {
+function pageFromPath(pathname: string): AppPage {
   const normalized = pathname.replace(/\/+$/, '') || '/'
-  const entry = (Object.entries(pagePaths) as [Page, string][]).find(
+  const entry = (Object.entries(pagePaths) as [AppPage, string][]).find(
     ([, path]) => path === normalized,
   )
   return entry?.[0] ?? 'Home'
 }
 
-function pathForPage(name: Page): string {
+function pathForPage(name: AppPage): string {
   return pagePaths[name]
 }
 
 function App() {
   const { username, sessionReady } = useAuth()
-  const [page, setPage] = useState<Page>(() => pageFromPath(window.location.pathname))
+  const [page, setPage] = useState<AppPage>(() => pageFromPath(window.location.pathname))
   const [theme, setTheme] = useState<Theme>(() => readTheme())
   const [menuOpen, setMenuOpen] = useState(false)
   const PageView = pages[page]
-  const authLabel = username ? 'Account' : 'Login'
-  const mobileTitle = page === 'Login' ? authLabel : page
-
+  const inEllaApp = page === 'EllaHome' || page === 'EllaSettings'
 
   useEffect(() => {
     function onPopState() {
@@ -62,13 +63,19 @@ function App() {
     return () => window.removeEventListener('popstate', onPopState)
   }, [])
 
+  useEffect(() => {
+    if (inEllaApp) {
+      setMenuOpen(false)
+    }
+  }, [inEllaApp])
+
   function toggleTheme() {
     const next = theme === 'dark' ? 'light' : 'dark'
     applyTheme(next)
     setTheme(next)
   }
 
-  function goTo(name: Page) {
+  function goTo(name: AppPage) {
     setMenuOpen(false)
     if (page === name) return
     setPage(name)
@@ -77,98 +84,28 @@ function App() {
 
   return (
     <>
-      {menuOpen ? (
-        <button
-          type="button"
-          className="nav-backdrop"
-          aria-label="Close menu"
-          onClick={() => setMenuOpen(false)}
+      {inEllaApp ? (
+        <EllaAppNav
+          page={page}
+          username={username}
+          sessionReady={sessionReady}
+          theme={theme}
+          onGoTo={goTo}
+          onToggleTheme={toggleTheme}
         />
-      ) : null}
-      <div className="nav-shell">
-        <nav>
-          <button
-            type="button"
-            className="nav-menu-toggle"
-            aria-expanded={menuOpen}
-            aria-controls="nav-drawer"
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            {menuOpen ? <CloseIcon /> : <MenuIcon />}
-          </button>
-          <p className="nav-mobile-title">{mobileTitle}</p>
-          <div className="nav-links nav-links-desktop">
-            {sitePages.map((name) => (
-              <button
-                key={name}
-                type="button"
-                aria-current={page === name ? 'page' : undefined}
-                onClick={() => goTo(name)}
-              >
-                {name}
-              </button>
-            ))}
-          </div>
-          <div className="nav-end">
-            {sessionReady ? (
-              <button
-                type="button"
-                className={username ? 'nav-auth nav-account' : 'nav-auth'}
-                aria-current={page === 'Login' ? 'page' : undefined}
-                aria-label={authLabel}
-                onClick={() => goTo('Login')}
-              >
-                <span className="nav-auth-label">{authLabel}</span>
-                <span className="nav-auth-icon">
-                  <AccountIcon />
-                </span>
-              </button>
-            ) : null}
-            <button
-              type="button"
-              className="theme-switch"
-              role="switch"
-              aria-checked={theme === 'dark'}
-              aria-label={theme === 'dark' ? 'Dark theme on' : 'Light theme on'}
-              onClick={toggleTheme}
-            >
-              <span className="theme-switch-thumb" />
-              <span className="theme-switch-sun">
-                <SunIcon />
-              </span>
-              <span className="theme-switch-moon">
-                <MoonIcon />
-              </span>
-            </button>
-          </div>
-        </nav>
-        <div
-          id="nav-drawer"
-          className={menuOpen ? 'nav-drawer is-open' : 'nav-drawer'}
-          hidden={!menuOpen}
-        >
-          {sitePages.map((name) => (
-            <button
-              key={name}
-              type="button"
-              aria-current={page === name ? 'page' : undefined}
-              onClick={() => goTo(name)}
-            >
-              {name}
-            </button>
-          ))}
-          {sessionReady ? (
-            <button
-              type="button"
-              aria-current={page === 'Login' ? 'page' : undefined}
-              onClick={() => goTo('Login')}
-            >
-              {authLabel}
-            </button>
-          ) : null}
-        </div>
-      </div>
+      ) : (
+        <SiteNav
+          page={page}
+          username={username}
+          sessionReady={sessionReady}
+          theme={theme}
+          menuOpen={menuOpen}
+          onToggleMenu={() => setMenuOpen((open) => !open)}
+          onCloseMenu={() => setMenuOpen(false)}
+          onGoTo={goTo}
+          onToggleTheme={toggleTheme}
+        />
+      )}
       <main>
         <PageView />
       </main>

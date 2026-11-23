@@ -1,5 +1,6 @@
 import { useEffect, useState, type SubmitEvent } from 'react'
 import { apiFetch } from '../api.ts'
+import { useAuth } from '../auth.tsx'
 import PasswordField from './PasswordField.tsx'
 import RecoveryCodeView from './RecoveryCodeView.tsx'
 
@@ -38,7 +39,19 @@ const passwordChecks = [
 
 const usernamePattern = /^[A-Za-z0-9]{7,32}$/
 
-function CreateAccount({ onLogIn }: { onLogIn: () => void }) {
+function goToPath(path: string) {
+  window.history.pushState(null, '', path)
+  window.dispatchEvent(new PopStateEvent('popstate'))
+}
+
+function CreateAccount({
+  onLogIn,
+  next,
+}: {
+  onLogIn: () => void
+  next: string | null
+}) {
+  const { setUsername: setAuthUsername } = useAuth()
   const [error, setError] = useState('')
   const [locked, setLocked] = useState(false)
   const [password, setPassword] = useState('')
@@ -119,8 +132,53 @@ function CreateAccount({ onLogIn }: { onLogIn: () => void }) {
     }
   }
 
+  async function completeAfterRecoverySaved() {
+    setError('')
+    setLocked(true)
+
+    try {
+      const response = await apiFetch('/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password }),
+      })
+
+      if (!response.ok) {
+        setError('Account created, but sign-in failed. Please log in.')
+        return
+      }
+
+      setAuthUsername(username.toLowerCase())
+      setPassword('')
+      setPasswordConfirmation('')
+      if (next) {
+        goToPath(next)
+      }
+    } catch {
+      setError('Account created, but sign-in failed. Please log in.')
+    } finally {
+      setLocked(false)
+    }
+  }
+
   if (recoveryCode) {
-    return <RecoveryCodeView recoveryCode={recoveryCode} onSaved={onLogIn} />
+    return (
+      <>
+        <RecoveryCodeView
+          recoveryCode={recoveryCode}
+          locked={locked}
+          onSaved={() => void completeAfterRecoverySaved()}
+        />
+        {error ? (
+          <p className="form-error">
+            {error}{' '}
+            <button type="button" className="auth-switch" onClick={onLogIn}>
+              Log in
+            </button>
+          </p>
+        ) : null}
+      </>
+    )
   }
 
   return (

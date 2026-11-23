@@ -5,9 +5,9 @@ function Ella() {
     <>
       <header className="ella-header">
         <EllaBrand heading="h1" size="hero" />
-        <button type="button" className="ella-cta">
+        <a href="/ella/home" className="ella-cta">
           Take me there
-        </button>
+        </a>
       </header>
       <section className="ella-about">
         <h2>About Ella</h2>
