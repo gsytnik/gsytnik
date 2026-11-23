@@ -18,6 +18,9 @@ function EllaHome() {
   const [progressBySlug, setProgressBySlug] = useState<Record<string, SectionProgress>>(
     () => getCachedProgressSummary()?.summary ?? {},
   )
+  const [introCompleted, setIntroCompleted] = useState(
+    () => getCachedProgressSummary()?.introCompleted ?? false,
+  )
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -46,6 +49,7 @@ function EllaHome() {
         const progress = await getProgressSummary()
         if (!cancelled) {
           setProgressBySlug(progress.summary)
+          setIntroCompleted(progress.introCompleted)
         }
       } catch {
         // Sections can render without progress counts.
@@ -95,7 +99,11 @@ function EllaHome() {
 
   return (
     <section className="ella-home-sections" aria-label="Russian sections">
-      <EllaSectionCards sections={sections} progressBySlug={progressBySlug} />
+      <EllaSectionCards
+        sections={sections}
+        progressBySlug={progressBySlug}
+        introCompleted={introCompleted}
+      />
     </section>
   )
 }

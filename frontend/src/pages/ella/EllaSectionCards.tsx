@@ -32,9 +32,11 @@ function onSectionClick(event: MouseEvent<HTMLAnchorElement>, path: string) {
 export function EllaSectionCards({
   sections,
   progressBySlug,
+  introCompleted = false,
 }: {
   sections: EllaSection[]
   progressBySlug: Record<string, SectionProgress>
+  introCompleted?: boolean
 }) {
   if (sections.length === 0) {
     return <p className="ella-section-empty">No sections available yet.</p>
@@ -56,7 +58,10 @@ export function EllaSectionCards({
               <span className="ella-section-card-name">{section.name}</span>
               <span className="ella-section-card-meta">
                 {isCourseIntro ? (
-                  <span className="ella-section-card-hint">Intro</span>
+                  <>
+                    <span>{introCompleted ? '1 / 1' : '0 / 1'}</span>
+                    <span className="ella-section-card-hint">Intro</span>
+                  </>
                 ) : (
                   <>
                     <span>{progressLabel(progressBySlug[section.slug])}</span>
