@@ -4,9 +4,11 @@ import { CopyIcon } from '../icons.tsx'
 function RecoveryCodeView({
   recoveryCode,
   onSaved,
+  locked = false,
 }: {
   recoveryCode: string
   onSaved: () => void
+  locked?: boolean
 }) {
   const [copied, setCopied] = useState(false)
 
@@ -26,20 +28,31 @@ function RecoveryCodeView({
       <p>Save this recovery code. It is shown once.</p>
       <p>Without it, this account cannot be recovered until a verified email is added.</p>
       <div className="recovery-code-row">
-        <p className="recovery-code">{recoveryCode}</p>
         <button
           type="button"
-          className="recovery-copy"
+          className="recovery-code-hit"
           onClick={() => void copyRecoveryCode()}
           aria-label={copied ? 'Recovery code copied' : 'Copy recovery code'}
         >
-          <CopyIcon />
+          <span className="recovery-code">{recoveryCode}</span>
+          <span className="recovery-copy" aria-hidden="true">
+            <CopyIcon />
+          </span>
         </button>
-        {copied ? <span className="field-help">Copied</span> : null}
+        {copied ? (
+          <span className="field-help" aria-live="polite">
+            Copied
+          </span>
+        ) : null}
       </div>
       <div className="register-actions">
-        <button type="button" className="register-submit" onClick={onSaved}>
-          Recovery Code Saved
+        <button
+          type="button"
+          className="register-submit"
+          onClick={onSaved}
+          disabled={locked}
+        >
+          {locked ? 'Signing In...' : 'Recovery Code Saved'}
         </button>
       </div>
     </>

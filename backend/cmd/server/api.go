@@ -19,7 +19,7 @@ type API struct {
 	Sessions       auth.SessionStore
 	CookieSettings cookieSettings
 	ResumePDF      *ResumePDFStore
-	Rulearn        *RulearnAPI
+	Ella           *EllaAPI
 }
 
 func (a *API) routes() http.Handler {
@@ -28,12 +28,13 @@ func (a *API) routes() http.Handler {
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write([]byte("OK"))
 	})
+	root.HandleFunc("GET /me", a.me)
 
 	auth := authRoutes(a)
-	rulearn := rulearnRoutes(a)
+	ella := ellaRoutes(a)
 
 	root.Handle("/", rateLimitMiddleware(auth, authIPLimiter))
-	root.Handle("/rulearn/", rateLimitMiddleware(rulearn, rulearnIPLimiter))
+	root.Handle("/ella/", rateLimitMiddleware(ella, ellaIPLimiter))
 
 	return root
 }
@@ -42,22 +43,22 @@ func authRoutes(a *API) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /register", a.register)
 	mux.HandleFunc("POST /login", a.login)
-	mux.HandleFunc("GET /me", a.me)
 	mux.HandleFunc("GET /username/available", a.usernameAvailable)
 	mux.HandleFunc("POST /logout", a.logout)
 	mux.HandleFunc("GET /resume", a.downloadResume)
 	return mux
 }
 
-func rulearnRoutes(a *API) http.Handler {
+func ellaRoutes(a *API) http.Handler {
 	mux := http.NewServeMux()
-	mux.HandleFunc("POST /rulearn/grade", a.Rulearn.gradeCard)
-	mux.HandleFunc("GET /rulearn/settings", a.Rulearn.getSettings)
-	mux.HandleFunc("PUT /rulearn/settings", a.Rulearn.putSettings)
-	mux.HandleFunc("POST /rulearn/start-session", a.Rulearn.startSession)
-	mux.HandleFunc("GET /rulearn/sections", a.Rulearn.getSections)
-	mux.HandleFunc("POST /rulearn/resolve-audio", a.Rulearn.resolveAudio)
-	mux.HandleFunc("PUT /rulearn/card-flag", a.Rulearn.putCardFlag)
+	mux.HandleFunc("POST /ella/grade", a.Ella.gradeCard)
+	mux.HandleFunc("GET /ella/settings", a.Ella.getSettings)
+	mux.HandleFunc("PUT /ella/settings", a.Ella.putSettings)
+	mux.HandleFunc("POST /ella/start-session", a.Ella.startSession)
+	mux.HandleFunc("GET /ella/sections", a.Ella.getSections)
+	mux.HandleFunc("GET /ella/progress-summary", a.Ella.getProgressSummary)
+	mux.HandleFunc("POST /ella/resolve-audio", a.Ella.resolveAudio)
+	mux.HandleFunc("PUT /ella/card-flag", a.Ella.putCardFlag)
 	return mux
 }
 

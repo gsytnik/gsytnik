@@ -1,4 +1,4 @@
-package rulearn
+package ella
 
 import (
 	"bytes"
@@ -183,5 +183,37 @@ func TestGetCardIdxRequiresPresentCard(t *testing.T) {
 	}
 	if got := getCardIdx(nil, 10); got != -1 {
 		t.Fatalf("getCardIdx(nil) = %d, want -1", got)
+	}
+}
+
+func TestIntroducedIDsFromBlob(t *testing.T) {
+	blob := encodeUserProgress([]*Progress{
+		{CardID: 10, Due: 1},
+		{CardID: 20, Due: 2},
+	})
+	set, err := introducedIDsFromBlob(blob)
+	if err != nil {
+		t.Fatalf("introducedIDsFromBlob() error = %v", err)
+	}
+	if len(set) != 2 {
+		t.Fatalf("len(set) = %d, want 2", len(set))
+	}
+	if _, ok := set[10]; !ok {
+		t.Fatal("missing card 10")
+	}
+	if _, ok := set[20]; !ok {
+		t.Fatal("missing card 20")
+	}
+
+	empty, err := introducedIDsFromBlob(nil)
+	if err != nil {
+		t.Fatalf("introducedIDsFromBlob(nil) error = %v", err)
+	}
+	if len(empty) != 0 {
+		t.Fatalf("len(empty) = %d, want 0", len(empty))
+	}
+
+	if _, err := introducedIDsFromBlob(make([]byte, 1)); err == nil {
+		t.Fatal("introducedIDsFromBlob(1 byte) expected error")
 	}
 }

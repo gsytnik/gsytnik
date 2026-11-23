@@ -1,4 +1,4 @@
-package rulearn
+package ella
 
 import (
 	"strings"

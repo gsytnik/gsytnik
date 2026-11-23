@@ -13,10 +13,10 @@ import (
 const (
 	serverExpectedTTL           = 15 * time.Minute
 	ipAuthLimitPerMinute        = 20
-	ipRulearnLimitPerMinute     = 500
+	ipEllaLimitPerMinute        = 500
 	concurrentUsers             = 100
 	serverAuthLimitPerMinute    = ipAuthLimitPerMinute * concurrentUsers
-	serverRulearnLimitPerMinute = ipRulearnLimitPerMinute * concurrentUsers
+	serverEllaLimitPerMinute    = ipEllaLimitPerMinute * concurrentUsers
 
 	rateLimitIP     = 0
 	rateLimitServer = -1
@@ -24,7 +24,7 @@ const (
 )
 
 var authIPLimiter = newIPLimiter(ipAuthLimitPerMinute, serverAuthLimitPerMinute, time.Minute)
-var rulearnIPLimiter = newIPLimiter(ipRulearnLimitPerMinute, serverRulearnLimitPerMinute, time.Minute)
+var ellaIPLimiter = newIPLimiter(ipEllaLimitPerMinute, serverEllaLimitPerMinute, time.Minute)
 
 type ipLimiter struct {
 	mu          sync.Mutex
