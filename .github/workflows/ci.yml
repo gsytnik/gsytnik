@@ -51,3 +51,25 @@ jobs:
       - run: go run ./cmd/dbmigrate
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL_DEV }}
+
+  deploy_staging:
+    needs: [backend, db_migrate]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            backend:
+              - 'backend/**'
+              - '.github/workflows/ci.yml'
+      - if: steps.filter.outputs.backend == 'true'
+        uses: superfly/flyctl-actions/setup-flyctl@master
+      - if: steps.filter.outputs.backend == 'true'
+        run: flyctl deploy --remote-only --app gsytnik-api-staging
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN_STAGING }}
