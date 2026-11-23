@@ -16,7 +16,7 @@ function EllaHome() {
     () => getCachedSections(),
   )
   const [progressBySlug, setProgressBySlug] = useState<Record<string, SectionProgress>>(
-    () => getCachedProgressSummary() ?? {},
+    () => getCachedProgressSummary()?.summary ?? {},
   )
   const [error, setError] = useState('')
 
@@ -45,7 +45,7 @@ function EllaHome() {
       try {
         const progress = await getProgressSummary()
         if (!cancelled) {
-          setProgressBySlug(progress)
+          setProgressBySlug(progress.summary)
         }
       } catch {
         // Sections can render without progress counts.

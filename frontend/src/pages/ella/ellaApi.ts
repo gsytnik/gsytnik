@@ -5,12 +5,18 @@ export type EllaSection = {
   slug: string
   name: string
   kind: string
+  intro?: string
   children: EllaSection[]
 }
 
 export type SectionProgress = {
   total: number
   progressed: number
+}
+
+export type ProgressSummary = {
+  summary: Record<string, SectionProgress>
+  introCompleted: boolean
 }
 
 export type SessionCard = {
@@ -64,8 +70,8 @@ export async function putSettings(settings: EllaSettings): Promise<EllaSettings>
 
 let sectionsCache: EllaSection[] | null = null
 let sectionsInflight: Promise<EllaSection[]> | null = null
-let progressCache: Record<string, SectionProgress> | null = null
-let progressInflight: Promise<Record<string, SectionProgress>> | null = null
+let progressCache: ProgressSummary | null = null
+let progressInflight: Promise<ProgressSummary> | null = null
 
 async function fetchSections(): Promise<EllaSection[]> {
   const response = await apiFetch('/ella/sections')
@@ -75,19 +81,19 @@ async function fetchSections(): Promise<EllaSection[]> {
   return (await response.json()) as EllaSection[]
 }
 
-async function fetchProgressSummary(): Promise<Record<string, SectionProgress>> {
+async function fetchProgressSummary(): Promise<ProgressSummary> {
   const response = await apiFetch('/ella/progress-summary')
   if (!response.ok) {
     throw new Error('Failed to load progress')
   }
-  return (await response.json()) as Record<string, SectionProgress>
+  return (await response.json()) as ProgressSummary
 }
 
 export function getCachedSections(): EllaSection[] | null {
   return sectionsCache
 }
 
-export function getCachedProgressSummary(): Record<string, SectionProgress> | null {
+export function getCachedProgressSummary(): ProgressSummary | null {
   return progressCache
 }
 
@@ -111,7 +117,7 @@ export function getSections(): Promise<EllaSection[]> {
 }
 
 /** Cached progress summary — may refresh in background later if needed. */
-export function getProgressSummary(): Promise<Record<string, SectionProgress>> {
+export function getProgressSummary(): Promise<ProgressSummary> {
   if (progressCache) {
     return Promise.resolve(progressCache)
   }
@@ -152,6 +158,20 @@ export async function startSession(sectionId: number): Promise<SessionCard[]> {
   }
   clearProgressSummaryCache()
   return (await response.json()) as SessionCard[]
+}
+
+export async function setCourseIntroCompleted(completed: boolean): Promise<void> {
+  const response = await apiFetch('/ella/course-intro-completed', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ completed }),
+  })
+  if (!response.ok) {
+    throw new Error('Failed to update course intro')
+  }
+  if (progressCache) {
+    progressCache = { ...progressCache, introCompleted: completed }
+  }
 }
 
 export function findSectionBySlug(
