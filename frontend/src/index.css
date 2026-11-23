@@ -667,9 +667,47 @@ button.nav-ella-brand:focus-visible {
 }
 
 .ella-section-lobby-intro {
+  display: grid;
+  gap: 0.75rem;
   margin: 0;
-  line-height: 1.5;
+  max-width: 40rem;
+  line-height: 1.55;
   color: var(--text);
+}
+
+.ella-section-lobby-intro-heading {
+  margin: 0.5rem 0 0;
+  font-size: 1.05rem;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  color: var(--text);
+}
+
+.ella-section-lobby-intro-heading:first-child {
+  margin-top: 0;
+}
+
+.ella-section-lobby-intro-p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.ella-section-lobby-intro-rating {
+  margin: 0;
+  padding-left: 0.85rem;
+  border-left: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  color: var(--text-muted);
+}
+
+.ella-section-lobby-intro-term {
+  display: inline;
+  margin-right: 0.35rem;
+  font-weight: 650;
+  color: var(--text);
+}
+
+.ella-section-lobby-intro-term::after {
+  content: ':';
 }
 
 .ella-section-start {

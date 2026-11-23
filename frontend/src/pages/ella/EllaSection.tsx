@@ -27,6 +27,42 @@ function progressLabel(progress: SectionProgress | undefined): string {
   return `${progress.progressed} / ${progress.total}`
 }
 
+/** Split seeded intro plain text into readable blocks (headings / ratings / paragraphs). */
+function SectionIntroBody({ text }: { text: string }) {
+  const blocks = text
+    .split(/\n\s*\n/)
+    .map((b) => b.trim())
+    .filter(Boolean)
+
+  return (
+    <div className="ella-section-lobby-intro">
+      {blocks.map((block, i) => {
+        if (/^[A-Za-z][A-Za-z0-9 &/-]{0,40}:$/.test(block)) {
+          return (
+            <h2 key={i} className="ella-section-lobby-intro-heading">
+              {block.slice(0, -1)}
+            </h2>
+          )
+        }
+        const rating = block.match(/^(Again|Hard|Good|Easy):\s*([\s\S]+)$/i)
+        if (rating) {
+          return (
+            <p key={i} className="ella-section-lobby-intro-rating">
+              <span className="ella-section-lobby-intro-term">{rating[1]}</span>
+              {rating[2].trim()}
+            </p>
+          )
+        }
+        return (
+          <p key={i} className="ella-section-lobby-intro-p">
+            {block}
+          </p>
+        )
+      })}
+    </div>
+  )
+}
+
 function EllaSection({ path }: { path: string }) {
   const { username, sessionReady } = useAuth()
   const slug = sectionSlugFromPath(path)
@@ -185,7 +221,7 @@ function EllaSection({ path }: { path: string }) {
         ) : null}
       </header>
 
-      <p className="ella-section-lobby-intro">{introText}</p>
+      <SectionIntroBody text={introText} />
 
       {isCourseIntro ? (
         <>
