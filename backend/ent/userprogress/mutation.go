@@ -29,6 +29,7 @@ type Mutation struct {
 	inflection_new_today     *int
 	addinflection_new_today  *int
 	updated_at               *time.Time
+	course_intro_completed   *bool
 	clearedFields            map[string]struct{}
 	account                  *int
 	clearedaccount           bool
@@ -301,6 +302,25 @@ func (m *Mutation) ResetUpdatedAt() {
 	m.updated_at = nil
 }
 
+// SetCourseIntroCompleted sets the "course_intro_completed" field.
+func (m *Mutation) SetCourseIntroCompleted(b bool) {
+	m.course_intro_completed = &b
+}
+
+// CourseIntroCompleted returns the value of the "course_intro_completed" field in the mutation.
+func (m *Mutation) CourseIntroCompleted() (r bool, exists bool) {
+	v := m.course_intro_completed
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCourseIntroCompleted resets all changes to the "course_intro_completed" field.
+func (m *Mutation) ResetCourseIntroCompleted() {
+	m.course_intro_completed = nil
+}
+
 // SetAccountID sets the "account" edge to the Account entity by id.
 func (m *Mutation) SetAccountID(id int) {
 	m.account = &id
@@ -374,7 +394,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 8)
+	fields := make([]string, 0, 9)
 	if m.blob != nil {
 		fields = append(fields, FieldBlob)
 	}
@@ -398,6 +418,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.updated_at != nil {
 		fields = append(fields, FieldUpdatedAt)
+	}
+	if m.course_intro_completed != nil {
+		fields = append(fields, FieldCourseIntroCompleted)
 	}
 	return fields
 }
@@ -423,6 +446,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.InflectionNewToday()
 	case FieldUpdatedAt:
 		return m.UpdatedAt()
+	case FieldCourseIntroCompleted:
+		return m.CourseIntroCompleted()
 	}
 	return nil, false
 }
@@ -494,6 +519,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetUpdatedAt(v)
+		return nil
+	case FieldCourseIntroCompleted:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCourseIntroCompleted(v)
 		return nil
 	}
 	return fmt.Errorf("unknown UserProgress field %s", name)
@@ -630,6 +662,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldUpdatedAt:
 		m.ResetUpdatedAt()
+		return nil
+	case FieldCourseIntroCompleted:
+		m.ResetCourseIntroCompleted()
 		return nil
 	}
 	return fmt.Errorf("unknown UserProgress field %s", name)

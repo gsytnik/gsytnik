@@ -54,6 +54,20 @@ func (_c *SectionCreate) SetNillableKind(v *section.Kind) *SectionCreate {
 	return _c
 }
 
+// SetIntro sets the "intro" field.
+func (_c *SectionCreate) SetIntro(v string) *SectionCreate {
+	_c.mutation.SetIntro(v)
+	return _c
+}
+
+// SetNillableIntro sets the "intro" field if the given value is not nil.
+func (_c *SectionCreate) SetNillableIntro(v *string) *SectionCreate {
+	if v != nil {
+		_c.SetIntro(*v)
+	}
+	return _c
+}
+
 // AddChildIDs adds the "children" edge to the Section entity by IDs.
 func (_c *SectionCreate) AddChildIDs(ids ...int) *SectionCreate {
 	_c.mutation.AddChildIDs(ids...)
@@ -203,6 +217,10 @@ func (_c *SectionCreate) createSpec() (*Section, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Kind(); ok {
 		_spec.SetField(section.FieldKind, field.TypeEnum, value)
 		_node.Kind = value
+	}
+	if value, ok := _c.mutation.Intro(); ok {
+		_spec.SetField(section.FieldIntro, field.TypeString, value)
+		_node.Intro = value
 	}
 	if nodes := _c.mutation.ChildrenIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -365,6 +383,24 @@ func (u *SectionUpsert) ClearKind() *SectionUpsert {
 	return u
 }
 
+// SetIntro sets the "intro" field.
+func (u *SectionUpsert) SetIntro(v string) *SectionUpsert {
+	u.Set(section.FieldIntro, v)
+	return u
+}
+
+// UpdateIntro sets the "intro" field to the value that was provided on create.
+func (u *SectionUpsert) UpdateIntro() *SectionUpsert {
+	u.SetExcluded(section.FieldIntro)
+	return u
+}
+
+// ClearIntro clears the value of the "intro" field.
+func (u *SectionUpsert) ClearIntro() *SectionUpsert {
+	u.SetNull(section.FieldIntro)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create.
 // Using this option is equivalent to using:
 //
@@ -472,6 +508,27 @@ func (u *SectionUpsertOne) UpdateKind() *SectionUpsertOne {
 func (u *SectionUpsertOne) ClearKind() *SectionUpsertOne {
 	return u.Update(func(s *SectionUpsert) {
 		s.ClearKind()
+	})
+}
+
+// SetIntro sets the "intro" field.
+func (u *SectionUpsertOne) SetIntro(v string) *SectionUpsertOne {
+	return u.Update(func(s *SectionUpsert) {
+		s.SetIntro(v)
+	})
+}
+
+// UpdateIntro sets the "intro" field to the value that was provided on create.
+func (u *SectionUpsertOne) UpdateIntro() *SectionUpsertOne {
+	return u.Update(func(s *SectionUpsert) {
+		s.UpdateIntro()
+	})
+}
+
+// ClearIntro clears the value of the "intro" field.
+func (u *SectionUpsertOne) ClearIntro() *SectionUpsertOne {
+	return u.Update(func(s *SectionUpsert) {
+		s.ClearIntro()
 	})
 }
 
@@ -745,6 +802,27 @@ func (u *SectionUpsertBulk) UpdateKind() *SectionUpsertBulk {
 func (u *SectionUpsertBulk) ClearKind() *SectionUpsertBulk {
 	return u.Update(func(s *SectionUpsert) {
 		s.ClearKind()
+	})
+}
+
+// SetIntro sets the "intro" field.
+func (u *SectionUpsertBulk) SetIntro(v string) *SectionUpsertBulk {
+	return u.Update(func(s *SectionUpsert) {
+		s.SetIntro(v)
+	})
+}
+
+// UpdateIntro sets the "intro" field to the value that was provided on create.
+func (u *SectionUpsertBulk) UpdateIntro() *SectionUpsertBulk {
+	return u.Update(func(s *SectionUpsert) {
+		s.UpdateIntro()
+	})
+}
+
+// ClearIntro clears the value of the "intro" field.
+func (u *SectionUpsertBulk) ClearIntro() *SectionUpsertBulk {
+	return u.Update(func(s *SectionUpsert) {
+		s.ClearIntro()
 	})
 }
 

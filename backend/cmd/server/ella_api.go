@@ -65,6 +65,7 @@ func buildSectionTree(rows []*ent.Section) []SectionTree {
 			Name:     row.Title,
 			Kind:     string(row.Kind),
 			Children: make([]SectionTree, 0, len(childrenOf[id])),
+			Intro:    row.Intro,
 		}
 		for _, childID := range childrenOf[id] {
 			node.Children = append(node.Children, build(childID))
@@ -201,6 +202,62 @@ func (a *EllaAPI) putSettings(w http.ResponseWriter, r *http.Request) {
 		InflectionCardsDaily:  row.InflectionCardsDaily,
 		Voice:                 string(row.Voice),
 	})
+}
+
+func (a *EllaAPI) getProgressSummary(w http.ResponseWriter, r *http.Request) {
+	accountID, ok := a.requireAccount(w, r)
+	if !ok {
+		return
+	}
+
+	assert.That(len(a.SectionTree) > 0, "getProgressSummary: empty section tree")
+	assert.That(a.LeafCardIDs != nil, "getProgressSummary: leaf card index not built")
+
+	introduced, err := a.Progress.IntroducedCardSet(accountID)
+	if err != nil {
+		http.Error(w, "Internal server error", http.StatusInternalServerError)
+		return
+	}
+
+	summary := make(map[string]SectionProgress)
+	for _, section := range a.SectionTree {
+		fillProgressSummary(summary, section, a.LeafCardIDs, introduced)
+	}
+
+	introCompleted, err := a.Progress.CourseIntroCompleted(accountID)
+	if err != nil {
+		http.Error(w, "Internal server error", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	_ = json.NewEncoder(w).Encode(struct{
+		Summary map[string]SectionProgress `json:"summary"`
+		IntroCompleted bool `json:"introCompleted"`
+	}{
+		Summary: summary,
+		IntroCompleted: introCompleted,
+	})
+}
+
+func (a *EllaAPI) setCourseIntroCompleted(w http.ResponseWriter, r *http.Request) {
+	accountID, ok := a.requireAccount(w, r)
+	if !ok {
+		return
+	}
+
+	var req CourseIntroCompletedRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		http.Error(w, "Invalid request body", http.StatusBadRequest)
+		return
+	}
+
+	err := a.Progress.SetCourseIntroCompleted(accountID, req.Completed)
+	if err != nil {
+		http.Error(w, "Internal server error", http.StatusInternalServerError)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
 }
 
 func (a *EllaAPI) startSession(w http.ResponseWriter, r *http.Request) {
@@ -358,30 +415,6 @@ func fillProgressSummary(
 	sectionProgress := SectionProgress{Total: total, Progressed: progressed}
 	summary[section.Slug] = sectionProgress
 	return sectionProgress
-}
-
-func (a *EllaAPI) getProgressSummary(w http.ResponseWriter, r *http.Request) {
-	accountID, ok := a.requireAccount(w, r)
-	if !ok {
-		return
-	}
-
-	assert.That(len(a.SectionTree) > 0, "getProgressSummary: empty section tree")
-	assert.That(a.LeafCardIDs != nil, "getProgressSummary: leaf card index not built")
-
-	introduced, err := a.Progress.IntroducedCardSet(accountID)
-	if err != nil {
-		http.Error(w, "Internal server error", http.StatusInternalServerError)
-		return
-	}
-
-	summary := make(map[string]SectionProgress)
-	for _, section := range a.SectionTree {
-		fillProgressSummary(summary, section, a.LeafCardIDs, introduced)
-	}
-
-	w.Header().Set("Content-Type", "application/json")
-	_ = json.NewEncoder(w).Encode(summary)
 }
 
 func validateSettings(req Settings) error {

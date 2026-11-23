@@ -150,6 +150,7 @@ var (
 		{Name: "title", Type: field.TypeString},
 		{Name: "section_order", Type: field.TypeInt},
 		{Name: "kind", Type: field.TypeEnum, Nullable: true, Enums: []string{"word", "composition", "inflection"}},
+		{Name: "intro", Type: field.TypeString, Nullable: true},
 		{Name: "section_children", Type: field.TypeInt, Nullable: true},
 	}
 	// SectionsTable holds the schema information for the "sections" table.
@@ -160,7 +161,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "sections_sections_children",
-				Columns:    []*schema.Column{SectionsColumns[5]},
+				Columns:    []*schema.Column{SectionsColumns[6]},
 				RefColumns: []*schema.Column{SectionsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -237,6 +238,7 @@ var (
 		{Name: "composition_new_today", Type: field.TypeInt, Default: 0},
 		{Name: "inflection_new_today", Type: field.TypeInt, Default: 0},
 		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "course_intro_completed", Type: field.TypeBool, Default: false},
 		{Name: "account_progress", Type: field.TypeInt, Unique: true},
 	}
 	// UserProgressesTable holds the schema information for the "user_progresses" table.
@@ -247,7 +249,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "user_progresses_accounts_progress",
-				Columns:    []*schema.Column{UserProgressesColumns[9]},
+				Columns:    []*schema.Column{UserProgressesColumns[10]},
 				RefColumns: []*schema.Column{AccountsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},

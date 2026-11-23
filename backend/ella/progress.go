@@ -39,6 +39,7 @@ type progressCacheEntry struct {
 	wordNewToday        int
 	compositionNewToday int
 	inflectionNewToday  int
+	courseIntroCompleted bool
 }
 
 var progressCache = struct {
@@ -128,10 +129,7 @@ func (p *ProgressStore) UpdateProgress(accountID int, cardID uint32, rating fsrs
 		return err
 	}
 
-	progressCache.mu.Lock()
-	saved.expiresAt = time.Now().Add(progressCacheTTL)
-	progressCache.m[accountID] = saved
-	progressCache.mu.Unlock()
+	cacheProgressEntry(accountID, saved)
 	return nil
 }
 
@@ -195,13 +193,37 @@ func (p *ProgressStore) GetOrCreate(accountID int) (progressCacheEntry, error) {
 		wordNewToday:        row.WordNewToday,
 		compositionNewToday: row.CompositionNewToday,
 		inflectionNewToday:  row.InflectionNewToday,
+		courseIntroCompleted: row.CourseIntroCompleted,
 	}
-	progressCache.mu.Lock()
-	defer progressCache.mu.Unlock()
-	progressCache.m[accountID] = progress
+	progress = cacheProgressEntry(accountID, progress)
 	return progress, nil
 }
 
+func (p *ProgressStore) CourseIntroCompleted(accountID int) (bool, error) {
+	lock := lockAccountProgress(accountID)
+	defer lock.Unlock()
+	entry, err := p.GetOrCreate(accountID)
+	if err != nil {
+		return false, err
+	}
+	return entry.courseIntroCompleted, nil
+}
+
+func (p *ProgressStore) SetCourseIntroCompleted(accountID int, completed bool) error {
+	lock := lockAccountProgress(accountID)
+	defer lock.Unlock()
+	entry, err := p.GetOrCreate(accountID)
+	if err != nil {
+		return err
+	}
+	entry.courseIntroCompleted = completed
+	entry, err = p.upsertProgress(accountID, entry, []cardWrite{})
+	if err != nil {
+		return err
+	}
+	cacheProgressEntry(accountID, entry)
+	return nil
+}
 
 // IntroducedCardSet returns the set of study-card IDs present in the account's progress blob.
 func (p *ProgressStore) IntroducedCardSet(accountID int) (map[uint32]struct{}, error) {
@@ -240,6 +262,7 @@ func (p *ProgressStore) upsertProgress(accountID int, entry progressCacheEntry, 
 		SetWordNewToday(entry.wordNewToday).
 		SetCompositionNewToday(entry.compositionNewToday).
 		SetInflectionNewToday(entry.inflectionNewToday).
+		SetCourseIntroCompleted(entry.courseIntroCompleted).
 		Save(ctx)
 	if err != nil {
 		return progressCacheEntry{}, err
@@ -270,6 +293,7 @@ func (p *ProgressStore) upsertProgress(accountID int, entry progressCacheEntry, 
 	fresh.wordNewToday = entry.wordNewToday
 	fresh.compositionNewToday = entry.compositionNewToday
 	fresh.inflectionNewToday = entry.inflectionNewToday
+	fresh.courseIntroCompleted = entry.courseIntroCompleted
 
 	n, err = p.client.UserProgress.Update().
 		Where(
@@ -282,6 +306,7 @@ func (p *ProgressStore) upsertProgress(accountID int, entry progressCacheEntry, 
 		SetWordNewToday(fresh.wordNewToday).
 		SetCompositionNewToday(fresh.compositionNewToday).
 		SetInflectionNewToday(fresh.inflectionNewToday).
+		SetCourseIntroCompleted(fresh.courseIntroCompleted).
 		Save(ctx)
 	if err != nil {
 		return progressCacheEntry{}, err
@@ -415,4 +440,12 @@ func progressFromFsrs(cardID uint32, card fsrs.Card) *Progress {
 
 func getBlobID(blob []byte) uint32 {
 	return binary.BigEndian.Uint32(blob[offset.CardID:])
+}
+
+func cacheProgressEntry(accountID int, entry progressCacheEntry) progressCacheEntry {
+	progressCache.mu.Lock()
+	defer progressCache.mu.Unlock()
+	entry.expiresAt = time.Now().Add(progressCacheTTL)
+	progressCache.m[accountID] = entry
+	return entry
 }

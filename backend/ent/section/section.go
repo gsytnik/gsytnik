@@ -22,6 +22,8 @@ const (
 	FieldSectionOrder = "section_order"
 	// FieldKind holds the string denoting the kind field in the database.
 	FieldKind = "kind"
+	// FieldIntro holds the string denoting the intro field in the database.
+	FieldIntro = "intro"
 	// EdgeChildren holds the string denoting the children edge name in mutations.
 	EdgeChildren = "children"
 	// EdgeParent holds the string denoting the parent edge name in mutations.
@@ -54,6 +56,7 @@ var Columns = []string{
 	FieldTitle,
 	FieldSectionOrder,
 	FieldKind,
+	FieldIntro,
 }
 
 // ForeignKeys holds the SQL foreign-keys that are owned by the "sections"
@@ -134,6 +137,11 @@ func BySectionOrder(opts ...sql.OrderTermOption) OrderOption {
 // ByKind orders the results by the kind field.
 func ByKind(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldKind, opts...).ToFunc()
+}
+
+// ByIntro orders the results by the intro field.
+func ByIntro(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldIntro, opts...).ToFunc()
 }
 
 // ByChildrenCount orders the results by children count.

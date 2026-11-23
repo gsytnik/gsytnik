@@ -20,6 +20,7 @@ type Mutation struct {
 	section_order    *int
 	addsection_order *int
 	kind             *Kind
+	intro            *string
 	clearedFields    map[string]struct{}
 	children         map[int]struct{}
 	removedchildren  map[int]struct{}
@@ -153,6 +154,38 @@ func (m *Mutation) KindCleared() bool {
 func (m *Mutation) ResetKind() {
 	m.kind = nil
 	delete(m.clearedFields, FieldKind)
+}
+
+// SetIntro sets the "intro" field.
+func (m *Mutation) SetIntro(s string) {
+	m.intro = &s
+}
+
+// Intro returns the value of the "intro" field in the mutation.
+func (m *Mutation) Intro() (r string, exists bool) {
+	v := m.intro
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearIntro clears the value of the "intro" field.
+func (m *Mutation) ClearIntro() {
+	m.intro = nil
+	m.clearedFields[FieldIntro] = struct{}{}
+}
+
+// IntroCleared returns if the "intro" field was cleared in this mutation.
+func (m *Mutation) IntroCleared() bool {
+	_, ok := m.clearedFields[FieldIntro]
+	return ok
+}
+
+// ResetIntro resets all changes to the "intro" field.
+func (m *Mutation) ResetIntro() {
+	m.intro = nil
+	delete(m.clearedFields, FieldIntro)
 }
 
 // AddChildIDs adds the "children" edge to the Section entity by ids.
@@ -336,7 +369,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 4)
+	fields := make([]string, 0, 5)
 	if m.slug != nil {
 		fields = append(fields, FieldSlug)
 	}
@@ -348,6 +381,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.kind != nil {
 		fields = append(fields, FieldKind)
+	}
+	if m.intro != nil {
+		fields = append(fields, FieldIntro)
 	}
 	return fields
 }
@@ -365,6 +401,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.SectionOrder()
 	case FieldKind:
 		return m.Kind()
+	case FieldIntro:
+		return m.Intro()
 	}
 	return nil, false
 }
@@ -408,6 +446,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetKind(v)
+		return nil
+	case FieldIntro:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIntro(v)
 		return nil
 	}
 	return fmt.Errorf("unknown Section field %s", name)
@@ -457,6 +502,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldKind) {
 		fields = append(fields, FieldKind)
 	}
+	if m.FieldCleared(FieldIntro) {
+		fields = append(fields, FieldIntro)
+	}
 	return fields
 }
 
@@ -473,6 +521,9 @@ func (m *Mutation) ClearField(name string) error {
 	switch name {
 	case FieldKind:
 		m.ClearKind()
+		return nil
+	case FieldIntro:
+		m.ClearIntro()
 		return nil
 	}
 	return fmt.Errorf("unknown Section nullable field %s", name)
@@ -493,6 +544,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldKind:
 		m.ResetKind()
+		return nil
+	case FieldIntro:
+		m.ResetIntro()
 		return nil
 	}
 	return fmt.Errorf("unknown Section field %s", name)

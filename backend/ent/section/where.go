@@ -68,6 +68,11 @@ func SectionOrder(v int) predicate.Section {
 	return predicate.Section(sql.FieldEQ(FieldSectionOrder, v))
 }
 
+// Intro applies equality check predicate on the "intro" field. It's identical to IntroEQ.
+func Intro(v string) predicate.Section {
+	return predicate.Section(sql.FieldEQ(FieldIntro, v))
+}
+
 // SlugEQ applies the EQ predicate on the "slug" field.
 func SlugEQ(v string) predicate.Section {
 	return predicate.Section(sql.FieldEQ(FieldSlug, v))
@@ -266,6 +271,81 @@ func KindIsNil() predicate.Section {
 // KindNotNil applies the NotNil predicate on the "kind" field.
 func KindNotNil() predicate.Section {
 	return predicate.Section(sql.FieldNotNull(FieldKind))
+}
+
+// IntroEQ applies the EQ predicate on the "intro" field.
+func IntroEQ(v string) predicate.Section {
+	return predicate.Section(sql.FieldEQ(FieldIntro, v))
+}
+
+// IntroNEQ applies the NEQ predicate on the "intro" field.
+func IntroNEQ(v string) predicate.Section {
+	return predicate.Section(sql.FieldNEQ(FieldIntro, v))
+}
+
+// IntroIn applies the In predicate on the "intro" field.
+func IntroIn(vs ...string) predicate.Section {
+	return predicate.Section(sql.FieldIn(FieldIntro, vs...))
+}
+
+// IntroNotIn applies the NotIn predicate on the "intro" field.
+func IntroNotIn(vs ...string) predicate.Section {
+	return predicate.Section(sql.FieldNotIn(FieldIntro, vs...))
+}
+
+// IntroGT applies the GT predicate on the "intro" field.
+func IntroGT(v string) predicate.Section {
+	return predicate.Section(sql.FieldGT(FieldIntro, v))
+}
+
+// IntroGTE applies the GTE predicate on the "intro" field.
+func IntroGTE(v string) predicate.Section {
+	return predicate.Section(sql.FieldGTE(FieldIntro, v))
+}
+
+// IntroLT applies the LT predicate on the "intro" field.
+func IntroLT(v string) predicate.Section {
+	return predicate.Section(sql.FieldLT(FieldIntro, v))
+}
+
+// IntroLTE applies the LTE predicate on the "intro" field.
+func IntroLTE(v string) predicate.Section {
+	return predicate.Section(sql.FieldLTE(FieldIntro, v))
+}
+
+// IntroContains applies the Contains predicate on the "intro" field.
+func IntroContains(v string) predicate.Section {
+	return predicate.Section(sql.FieldContains(FieldIntro, v))
+}
+
+// IntroHasPrefix applies the HasPrefix predicate on the "intro" field.
+func IntroHasPrefix(v string) predicate.Section {
+	return predicate.Section(sql.FieldHasPrefix(FieldIntro, v))
+}
+
+// IntroHasSuffix applies the HasSuffix predicate on the "intro" field.
+func IntroHasSuffix(v string) predicate.Section {
+	return predicate.Section(sql.FieldHasSuffix(FieldIntro, v))
+}
+
+// IntroIsNil applies the IsNil predicate on the "intro" field.
+func IntroIsNil() predicate.Section {
+	return predicate.Section(sql.FieldIsNull(FieldIntro))
+}
+
+// IntroNotNil applies the NotNil predicate on the "intro" field.
+func IntroNotNil() predicate.Section {
+	return predicate.Section(sql.FieldNotNull(FieldIntro))
+}
+
+// IntroEqualFold applies the EqualFold predicate on the "intro" field.
+func IntroEqualFold(v string) predicate.Section {
+	return predicate.Section(sql.FieldEqualFold(FieldIntro, v))
+}
+
+// IntroContainsFold applies the ContainsFold predicate on the "intro" field.
+func IntroContainsFold(v string) predicate.Section {
+	return predicate.Section(sql.FieldContainsFold(FieldIntro, v))
 }
 
 // HasChildren applies the HasEdge predicate on the "children" edge.

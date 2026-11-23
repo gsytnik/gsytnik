@@ -160,6 +160,20 @@ func (_u *UserProgressUpdate) SetUpdatedAt(v time.Time) *UserProgressUpdate {
 	return _u
 }
 
+// SetCourseIntroCompleted sets the "course_intro_completed" field.
+func (_u *UserProgressUpdate) SetCourseIntroCompleted(v bool) *UserProgressUpdate {
+	_u.mutation.SetCourseIntroCompleted(v)
+	return _u
+}
+
+// SetNillableCourseIntroCompleted sets the "course_intro_completed" field if the given value is not nil.
+func (_u *UserProgressUpdate) SetNillableCourseIntroCompleted(v *bool) *UserProgressUpdate {
+	if v != nil {
+		_u.SetCourseIntroCompleted(*v)
+	}
+	return _u
+}
+
 // SetAccountID sets the "account" edge to the Account entity by ID.
 func (_u *UserProgressUpdate) SetAccountID(id int) *UserProgressUpdate {
 	_u.mutation.SetAccountID(id)
@@ -301,6 +315,9 @@ func (_u *UserProgressUpdate) sqlSave(ctx context.Context) (_node int, err error
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(userprogress.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.CourseIntroCompleted(); ok {
+		_spec.SetField(userprogress.FieldCourseIntroCompleted, field.TypeBool, value)
 	}
 	if _u.mutation.AccountCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -482,6 +499,20 @@ func (_u *UserProgressUpdateOne) SetUpdatedAt(v time.Time) *UserProgressUpdateOn
 	return _u
 }
 
+// SetCourseIntroCompleted sets the "course_intro_completed" field.
+func (_u *UserProgressUpdateOne) SetCourseIntroCompleted(v bool) *UserProgressUpdateOne {
+	_u.mutation.SetCourseIntroCompleted(v)
+	return _u
+}
+
+// SetNillableCourseIntroCompleted sets the "course_intro_completed" field if the given value is not nil.
+func (_u *UserProgressUpdateOne) SetNillableCourseIntroCompleted(v *bool) *UserProgressUpdateOne {
+	if v != nil {
+		_u.SetCourseIntroCompleted(*v)
+	}
+	return _u
+}
+
 // SetAccountID sets the "account" edge to the Account entity by ID.
 func (_u *UserProgressUpdateOne) SetAccountID(id int) *UserProgressUpdateOne {
 	_u.mutation.SetAccountID(id)
@@ -653,6 +684,9 @@ func (_u *UserProgressUpdateOne) sqlSave(ctx context.Context) (_node *UserProgre
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(userprogress.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.CourseIntroCompleted(); ok {
+		_spec.SetField(userprogress.FieldCourseIntroCompleted, field.TypeBool, value)
 	}
 	if _u.mutation.AccountCleared() {
 		edge := &sqlgraph.EdgeSpec{

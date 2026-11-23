@@ -39,6 +39,7 @@ type SectionTree struct {
 	Name     string        `json:"name"`
 	Kind     string        `json:"kind"`
 	Children []SectionTree `json:"children"`
+	Intro    string        `json:"intro"`
 }
 
 type SectionProgress struct {
@@ -64,4 +65,8 @@ type CardFlagRequest struct {
 	CardID   int    `json:"cardId"`
 	Category string `json:"category"`
 	Note     string `json:"note"`
+}
+
+type CourseIntroCompletedRequest struct {
+	Completed bool `json:"completed"`
 }

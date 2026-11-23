@@ -127,6 +127,20 @@ func (_c *UserProgressCreate) SetNillableUpdatedAt(v *time.Time) *UserProgressCr
 	return _c
 }
 
+// SetCourseIntroCompleted sets the "course_intro_completed" field.
+func (_c *UserProgressCreate) SetCourseIntroCompleted(v bool) *UserProgressCreate {
+	_c.mutation.SetCourseIntroCompleted(v)
+	return _c
+}
+
+// SetNillableCourseIntroCompleted sets the "course_intro_completed" field if the given value is not nil.
+func (_c *UserProgressCreate) SetNillableCourseIntroCompleted(v *bool) *UserProgressCreate {
+	if v != nil {
+		_c.SetCourseIntroCompleted(*v)
+	}
+	return _c
+}
+
 // SetAccountID sets the "account" edge to the Account entity by ID.
 func (_c *UserProgressCreate) SetAccountID(id int) *UserProgressCreate {
 	_c.mutation.SetAccountID(id)
@@ -205,6 +219,10 @@ func (_c *UserProgressCreate) defaults() {
 		v := userprogress.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
+	if _, ok := _c.mutation.CourseIntroCompleted(); !ok {
+		v := userprogress.DefaultCourseIntroCompleted
+		_c.mutation.SetCourseIntroCompleted(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -257,6 +275,9 @@ func (_c *UserProgressCreate) check() error {
 	}
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
 		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "UserProgress.updated_at"`)}
+	}
+	if _, ok := _c.mutation.CourseIntroCompleted(); !ok {
+		return &ValidationError{Name: "course_intro_completed", err: errors.New(`ent: missing required field "UserProgress.course_intro_completed"`)}
 	}
 	if len(_c.mutation.AccountIDs()) == 0 {
 		return &ValidationError{Name: "account", err: errors.New(`ent: missing required edge "UserProgress.account"`)}
@@ -319,6 +340,10 @@ func (_c *UserProgressCreate) createSpec() (*UserProgress, *sqlgraph.CreateSpec)
 	if value, ok := _c.mutation.UpdatedAt(); ok {
 		_spec.SetField(userprogress.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
+	}
+	if value, ok := _c.mutation.CourseIntroCompleted(); ok {
+		_spec.SetField(userprogress.FieldCourseIntroCompleted, field.TypeBool, value)
+		_node.CourseIntroCompleted = value
 	}
 	if nodes := _c.mutation.AccountIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -515,6 +540,18 @@ func (u *UserProgressUpsert) UpdateUpdatedAt() *UserProgressUpsert {
 	return u
 }
 
+// SetCourseIntroCompleted sets the "course_intro_completed" field.
+func (u *UserProgressUpsert) SetCourseIntroCompleted(v bool) *UserProgressUpsert {
+	u.Set(userprogress.FieldCourseIntroCompleted, v)
+	return u
+}
+
+// UpdateCourseIntroCompleted sets the "course_intro_completed" field to the value that was provided on create.
+func (u *UserProgressUpsert) UpdateCourseIntroCompleted() *UserProgressUpsert {
+	u.SetExcluded(userprogress.FieldCourseIntroCompleted)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create.
 // Using this option is equivalent to using:
 //
@@ -699,6 +736,20 @@ func (u *UserProgressUpsertOne) SetUpdatedAt(v time.Time) *UserProgressUpsertOne
 func (u *UserProgressUpsertOne) UpdateUpdatedAt() *UserProgressUpsertOne {
 	return u.Update(func(s *UserProgressUpsert) {
 		s.UpdateUpdatedAt()
+	})
+}
+
+// SetCourseIntroCompleted sets the "course_intro_completed" field.
+func (u *UserProgressUpsertOne) SetCourseIntroCompleted(v bool) *UserProgressUpsertOne {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.SetCourseIntroCompleted(v)
+	})
+}
+
+// UpdateCourseIntroCompleted sets the "course_intro_completed" field to the value that was provided on create.
+func (u *UserProgressUpsertOne) UpdateCourseIntroCompleted() *UserProgressUpsertOne {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.UpdateCourseIntroCompleted()
 	})
 }
 
@@ -1050,6 +1101,20 @@ func (u *UserProgressUpsertBulk) SetUpdatedAt(v time.Time) *UserProgressUpsertBu
 func (u *UserProgressUpsertBulk) UpdateUpdatedAt() *UserProgressUpsertBulk {
 	return u.Update(func(s *UserProgressUpsert) {
 		s.UpdateUpdatedAt()
+	})
+}
+
+// SetCourseIntroCompleted sets the "course_intro_completed" field.
+func (u *UserProgressUpsertBulk) SetCourseIntroCompleted(v bool) *UserProgressUpsertBulk {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.SetCourseIntroCompleted(v)
+	})
+}
+
+// UpdateCourseIntroCompleted sets the "course_intro_completed" field to the value that was provided on create.
+func (u *UserProgressUpsertBulk) UpdateCourseIntroCompleted() *UserProgressUpsertBulk {
+	return u.Update(func(s *UserProgressUpsert) {
+		s.UpdateCourseIntroCompleted()
 	})
 }
 

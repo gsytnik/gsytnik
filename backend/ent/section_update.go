@@ -97,6 +97,26 @@ func (_u *SectionUpdate) ClearKind() *SectionUpdate {
 	return _u
 }
 
+// SetIntro sets the "intro" field.
+func (_u *SectionUpdate) SetIntro(v string) *SectionUpdate {
+	_u.mutation.SetIntro(v)
+	return _u
+}
+
+// SetNillableIntro sets the "intro" field if the given value is not nil.
+func (_u *SectionUpdate) SetNillableIntro(v *string) *SectionUpdate {
+	if v != nil {
+		_u.SetIntro(*v)
+	}
+	return _u
+}
+
+// ClearIntro clears the value of the "intro" field.
+func (_u *SectionUpdate) ClearIntro() *SectionUpdate {
+	_u.mutation.ClearIntro()
+	return _u
+}
+
 // AddChildIDs adds the "children" edge to the Section entity by IDs.
 func (_u *SectionUpdate) AddChildIDs(ids ...int) *SectionUpdate {
 	_u.mutation.AddChildIDs(ids...)
@@ -275,6 +295,12 @@ func (_u *SectionUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.KindCleared() {
 		_spec.ClearField(section.FieldKind, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.Intro(); ok {
+		_spec.SetField(section.FieldIntro, field.TypeString, value)
+	}
+	if _u.mutation.IntroCleared() {
+		_spec.ClearField(section.FieldIntro, field.TypeString)
 	}
 	if _u.mutation.ChildrenCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -481,6 +507,26 @@ func (_u *SectionUpdateOne) SetNillableKind(v *section.Kind) *SectionUpdateOne {
 // ClearKind clears the value of the "kind" field.
 func (_u *SectionUpdateOne) ClearKind() *SectionUpdateOne {
 	_u.mutation.ClearKind()
+	return _u
+}
+
+// SetIntro sets the "intro" field.
+func (_u *SectionUpdateOne) SetIntro(v string) *SectionUpdateOne {
+	_u.mutation.SetIntro(v)
+	return _u
+}
+
+// SetNillableIntro sets the "intro" field if the given value is not nil.
+func (_u *SectionUpdateOne) SetNillableIntro(v *string) *SectionUpdateOne {
+	if v != nil {
+		_u.SetIntro(*v)
+	}
+	return _u
+}
+
+// ClearIntro clears the value of the "intro" field.
+func (_u *SectionUpdateOne) ClearIntro() *SectionUpdateOne {
+	_u.mutation.ClearIntro()
 	return _u
 }
 
@@ -692,6 +738,12 @@ func (_u *SectionUpdateOne) sqlSave(ctx context.Context) (_node *Section, err er
 	}
 	if _u.mutation.KindCleared() {
 		_spec.ClearField(section.FieldKind, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.Intro(); ok {
+		_spec.SetField(section.FieldIntro, field.TypeString, value)
+	}
+	if _u.mutation.IntroCleared() {
+		_spec.ClearField(section.FieldIntro, field.TypeString)
 	}
 	if _u.mutation.ChildrenCleared() {
 		edge := &sqlgraph.EdgeSpec{
