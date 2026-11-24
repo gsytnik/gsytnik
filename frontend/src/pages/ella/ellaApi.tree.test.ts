@@ -3,7 +3,7 @@ import {
   findParentSection,
   findSectionBySlug,
   type EllaSection,
-} from './ellaApi.ts'
+} from './sectionTree.ts'
 
 const tree: EllaSection[] = [
   {
