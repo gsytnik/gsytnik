@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../../auth.tsx'
 import { goToPath } from '../../navigate.ts'
 import { EllaSectionCards } from './EllaSectionCards.tsx'
+import EllaStudySession from './EllaStudySession.tsx'
 import {
   COURSE_INTRO_SLUG,
   SECTION_INTRO_PLACEHOLDER,
@@ -11,6 +12,9 @@ import {
   getCachedSections,
   getProgressSummary,
   getSections,
+  isCourseIntroLeaf,
+  dueLabel,
+  progressLabel,
   sectionPath,
   sectionSlugFromPath,
   setCourseIntroCompleted,
@@ -19,43 +23,32 @@ import {
   type SectionProgress,
   type SessionCard,
 } from './ellaApi.ts'
+import { parseSectionIntro } from './sectionIntro.ts'
 
-function progressLabel(progress: SectionProgress | undefined): string {
-  if (!progress || progress.total <= 0) {
-    return '0 / 0'
-  }
-  return `${progress.progressed} / ${progress.total}`
-}
-
-/** Split seeded intro plain text into readable blocks (headings / ratings / paragraphs). */
 function SectionIntroBody({ text }: { text: string }) {
-  const blocks = text
-    .split(/\n\s*\n/)
-    .map((b) => b.trim())
-    .filter(Boolean)
+  const parts = parseSectionIntro(text)
 
   return (
     <div className="ella-section-lobby-intro">
-      {blocks.map((block, i) => {
-        if (/^[A-Za-z][A-Za-z0-9 &/-]{0,40}:$/.test(block)) {
+      {parts.map((part, i) => {
+        if (part.kind === 'heading') {
           return (
             <h2 key={i} className="ella-section-lobby-intro-heading">
-              {block.slice(0, -1)}
+              {part.text}
             </h2>
           )
         }
-        const rating = block.match(/^(Again|Hard|Good|Easy):\s*([\s\S]+)$/i)
-        if (rating) {
+        if (part.kind === 'rating') {
           return (
             <p key={i} className="ella-section-lobby-intro-rating">
-              <span className="ella-section-lobby-intro-term">{rating[1]}</span>
-              {rating[2].trim()}
+              <span className="ella-section-lobby-intro-term">{part.term}</span>
+              {part.body}
             </p>
           )
         }
         return (
           <p key={i} className="ella-section-lobby-intro-p">
-            {block}
+            {part.text}
           </p>
         )
       })}
@@ -82,6 +75,7 @@ function EllaSection({ path }: { path: string }) {
   const [continuing, setContinuing] = useState(false)
   const [continueError, setContinueError] = useState('')
   const [sessionCards, setSessionCards] = useState<SessionCard[] | null>(null)
+  const progressEpochRef = useRef(0)
 
   useEffect(() => {
     if (!sessionReady || !username || !slug) {
@@ -89,6 +83,7 @@ function EllaSection({ path }: { path: string }) {
     }
 
     let cancelled = false
+    const loadEpoch = ++progressEpochRef.current
 
     async function load() {
       setError('')
@@ -115,7 +110,7 @@ function EllaSection({ path }: { path: string }) {
 
       try {
         const progress = await getProgressSummary()
-        if (!cancelled) {
+        if (!cancelled && loadEpoch === progressEpochRef.current) {
           setProgressBySlug(progress.summary)
         }
       } catch {
@@ -135,12 +130,15 @@ function EllaSection({ path }: { path: string }) {
     }
     setStartError('')
     setStarting(true)
+    const startEpoch = ++progressEpochRef.current
     try {
       const cards = await startSession(section.id)
       setSessionCards(cards)
       try {
         const progress = await getProgressSummary()
-        setProgressBySlug(progress.summary)
+        if (startEpoch === progressEpochRef.current) {
+          setProgressBySlug(progress.summary)
+        }
       } catch {
         // Progress refresh is best-effort after start.
       }
@@ -199,42 +197,74 @@ function EllaSection({ path }: { path: string }) {
   }
 
   const children = section.children ?? []
+  const introText = section.intro?.trim() || SECTION_INTRO_PLACEHOLDER
+  const isCourseIntro = section.slug === COURSE_INTRO_SLUG
+  const introLeaf = isCourseIntroLeaf(section.slug)
+
   if (children.length > 0) {
     return (
-      <section className="ella-section-page" aria-label={section.name}>
-        <h1>{section.name}</h1>
+      <section className="ella-section-page ella-section-lobby" aria-label={section.name}>
+        <header className="ella-section-lobby-header">
+          <h1>{section.name}</h1>
+        </header>
+        {section.intro?.trim() ? <SectionIntroBody text={introText} /> : null}
         <EllaSectionCards sections={children} progressBySlug={progressBySlug} />
+        {isCourseIntro ? (
+          <>
+            <button
+              type="button"
+              className="ella-section-start"
+              onClick={() => void onContinueIntro()}
+              disabled={continuing}
+            >
+              {continuing ? 'Saving…' : 'Continue'}
+            </button>
+            {continueError ? <p className="form-error">{continueError}</p> : null}
+          </>
+        ) : null}
       </section>
     )
   }
 
   const progress = progressBySlug[section.slug]
-  const isCourseIntro = section.slug === COURSE_INTRO_SLUG
-  const introText = section.intro?.trim() || SECTION_INTRO_PLACEHOLDER
+
+  if (!introLeaf && sessionCards && sessionCards.length > 0) {
+    return (
+      <EllaStudySession
+        sectionName={section.name}
+        cards={sessionCards}
+        onExit={() => setSessionCards(null)}
+      />
+    )
+  }
 
   return (
     <section className="ella-section-page ella-section-lobby" aria-label={section.name}>
       <header className="ella-section-lobby-header">
         <h1>{section.name}</h1>
-        {!isCourseIntro ? (
-          <p className="ella-section-lobby-progress">{progressLabel(progress)}</p>
+        {!introLeaf ? (
+          <p className="ella-section-lobby-progress">
+            <span>{progressLabel(progress)}</span>
+            <span
+              className="ella-section-lobby-due"
+              data-has-due={(progress?.due ?? 0) > 0 ? 'true' : undefined}
+            >
+              {dueLabel(progress)}
+            </span>
+          </p>
         ) : null}
       </header>
 
       <SectionIntroBody text={introText} />
 
-      {isCourseIntro ? (
-        <>
-          <button
-            type="button"
-            className="ella-section-start"
-            onClick={() => void onContinueIntro()}
-            disabled={continuing}
-          >
-            {continuing ? 'Saving…' : 'Continue'}
-          </button>
-          {continueError ? <p className="form-error">{continueError}</p> : null}
-        </>
+      {introLeaf ? (
+        <button
+          type="button"
+          className="ella-section-start"
+          onClick={() => goToPath(sectionPath(COURSE_INTRO_SLUG))}
+        >
+          Back to Course Intro
+        </button>
       ) : (
         <>
           <button
@@ -246,11 +276,9 @@ function EllaSection({ path }: { path: string }) {
             {starting ? 'Starting…' : 'Start Studying'}
           </button>
           {startError ? <p className="form-error">{startError}</p> : null}
-          {sessionCards ? (
+          {sessionCards && sessionCards.length === 0 ? (
             <p className="ella-section-lobby-session">
-              {sessionCards.length === 0
-                ? 'No cards due right now. Check back later or raise your daily limits in Settings.'
-                : `Session ready: ${sessionCards.length} card${sessionCards.length === 1 ? '' : 's'}. Study UI comes next.`}
+              No cards due right now. Check back later or raise your daily limits in Settings.
             </p>
           ) : null}
         </>

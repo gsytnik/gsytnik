@@ -1,5 +1,15 @@
+import { useEffect, useState } from 'react'
 import { AccountIcon, CloseIcon, MenuIcon, MoonIcon, SettingsIcon, SunIcon } from './icons.tsx'
 import EllaBrand from './EllaBrand.tsx'
+import { goToPath } from './navigate.ts'
+import {
+  findParentSection,
+  getCachedSections,
+  getSections,
+  sectionPath,
+  sectionSlugFromPath,
+  type EllaSection,
+} from './pages/ella/ellaApi.ts'
 import type { Theme } from './theme.ts'
 
 export type AppPage =
@@ -44,15 +54,58 @@ function ThemeSwitch({
 
 function EllaBackLink({
   page,
+  path,
   username,
   onGoHome,
 }: {
   page: AppPage
+  path: string
   username: string | null
   onGoHome: () => void
 }) {
+  const [sections, setSections] = useState<EllaSection[] | null>(() => getCachedSections())
+
+  useEffect(() => {
+    if (page !== 'EllaSection') {
+      return
+    }
+    const cached = getCachedSections()
+    if (cached) {
+      setSections(cached)
+      return
+    }
+    let cancelled = false
+    void getSections()
+      .then((tree) => {
+        if (!cancelled) {
+          setSections(tree)
+        }
+      })
+      .catch(() => {
+        /* keep prior / null — back falls through to Home */
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [page, path])
+
   if (!username) {
     return null
+  }
+  if (page === 'EllaSection') {
+    const slug = sectionSlugFromPath(path)
+    const parent = slug ? findParentSection(sections ?? [], slug) : null
+    if (parent) {
+      return (
+        <button
+          type="button"
+          className="nav-ella-back"
+          onClick={() => goToPath(sectionPath(parent.slug))}
+        >
+          ← {parent.name}
+        </button>
+      )
+    }
   }
   if (page === 'EllaSettings' || page === 'EllaSection') {
     return (
@@ -70,6 +123,7 @@ function EllaBackLink({
 
 export function EllaAppNav({
   page,
+  path,
   username,
   sessionReady,
   theme,
@@ -77,6 +131,7 @@ export function EllaAppNav({
   onToggleTheme,
 }: {
   page: AppPage
+  path: string
   username: string | null
   sessionReady: boolean
   theme: Theme
@@ -87,6 +142,7 @@ export function EllaAppNav({
   const back = (
     <EllaBackLink
       page={page}
+      path={path}
       username={username}
       onGoHome={() => onGoTo('EllaHome')}
     />

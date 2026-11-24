@@ -219,9 +219,15 @@ func (a *EllaAPI) getProgressSummary(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	due, err := a.Progress.DueCardSet(accountID)
+	if err != nil {
+		http.Error(w, "Internal server error", http.StatusInternalServerError)
+		return
+	}
+
 	summary := make(map[string]SectionProgress)
 	for _, section := range a.SectionTree {
-		fillProgressSummary(summary, section, a.LeafCardIDs, introduced)
+		fillProgressSummary(summary, section, a.LeafCardIDs, introduced, due)
 	}
 
 	introCompleted, err := a.Progress.CourseIntroCompleted(accountID)
@@ -391,28 +397,36 @@ func fillProgressSummary(
 	section SectionTree,
 	leafCards map[uint32][]uint32,
 	introduced map[uint32]struct{},
+	due map[uint32]struct{},
 ) SectionProgress {
 	if len(section.Children) == 0 {
 		ids, ok := leafCards[section.ID]
 		assert.That(ok, "fillProgressSummary: missing leaf card index for section "+fmt.Sprint(section.ID))
 		progressed := 0
+		dueCount := 0
 		for _, id := range ids {
 			if _, hit := introduced[id]; hit {
 				progressed++
 			}
+			if _, hit := due[id]; hit {
+				dueCount++
+				_, introducedHit := introduced[id]
+				assert.That(introducedHit, "fillProgressSummary: due card not in introduced set")
+			}
 		}
-		sectionProgress := SectionProgress{Total: len(ids), Progressed: progressed}
+		sectionProgress := SectionProgress{Total: len(ids), Progressed: progressed, Due: dueCount}
 		summary[section.Slug] = sectionProgress
 		return sectionProgress
 	}
 
-	total, progressed := 0, 0
+	total, progressed, dueCount := 0, 0, 0
 	for _, child := range section.Children {
-		childProg := fillProgressSummary(summary, child, leafCards, introduced)
+		childProg := fillProgressSummary(summary, child, leafCards, introduced, due)
 		total += childProg.Total
 		progressed += childProg.Progressed
+		dueCount += childProg.Due
 	}
-	sectionProgress := SectionProgress{Total: total, Progressed: progressed}
+	sectionProgress := SectionProgress{Total: total, Progressed: progressed, Due: dueCount}
 	summary[section.Slug] = sectionProgress
 	return sectionProgress
 }

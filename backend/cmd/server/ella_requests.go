@@ -45,6 +45,7 @@ type SectionTree struct {
 type SectionProgress struct {
 	Total      int `json:"total"`
 	Progressed int `json:"progressed"`
+	Due        int `json:"due"`
 }
 
 type AudioRequest struct {

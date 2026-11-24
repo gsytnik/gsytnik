@@ -236,6 +236,17 @@ func (p *ProgressStore) IntroducedCardSet(accountID int) (map[uint32]struct{}, e
 	return introducedIDsFromBlob(entry.blob)
 }
 
+// DueCardSet returns the set of study-card IDs due for review in the account's progress blob.
+func (p *ProgressStore) DueCardSet(accountID int) (map[uint32]struct{}, error) {
+	lock := lockAccountProgress(accountID)
+	defer lock.Unlock()
+	entry, err := p.GetOrCreate(accountID)
+	if err != nil {
+		return nil, err
+	}
+	return dueIDsFromBlob(entry.blob, time.Now())
+}
+
 func introducedIDsFromBlob(blob []byte) (map[uint32]struct{}, error) {
 	if len(blob)%progressBlobSize != 0 {
 		return nil, errors.New("invalid user progress blob length")
@@ -245,6 +256,26 @@ func introducedIDsFromBlob(blob []byte) (map[uint32]struct{}, error) {
 	for i := range n {
 		start := i * progressBlobSize
 		set[getBlobID(blob[start:start+progressBlobSize])] = struct{}{}
+	}
+	return set, nil
+}
+
+func dueIDsFromBlob(blob []byte, now time.Time) (map[uint32]struct{}, error) {
+	if len(blob)%progressBlobSize != 0 {
+		return nil, errors.New("invalid user progress blob length")
+	}
+	nowUnix := now.Unix()
+	n := len(blob) / progressBlobSize
+	set := make(map[uint32]struct{})
+	for i := range n {
+		start := i * progressBlobSize
+		prog, err := decodeProgress(blob[start : start+progressBlobSize])
+		if err != nil {
+			return nil, err
+		}
+		if prog.Due <= nowUnix {
+			set[prog.CardID] = struct{}{}
+		}
 	}
 	return set, nil
 }

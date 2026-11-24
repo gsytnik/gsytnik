@@ -61,7 +61,9 @@ function App() {
   const [theme, setTheme] = useState<Theme>(() => readTheme())
   const [menuOpen, setMenuOpen] = useState(false)
   const inEllaApp =
-    page === 'EllaHome' || page === 'EllaSettings' || page === 'EllaSection'
+    page === 'EllaHome' ||
+    page === 'EllaSettings' ||
+    page === 'EllaSection'
   const StaticPage = page === 'EllaSection' ? null : pages[page]
 
   useEffect(() => {
@@ -107,6 +109,7 @@ function App() {
       {inEllaApp ? (
         <EllaAppNav
           page={page}
+          path={path}
           username={username}
           sessionReady={sessionReady}
           theme={theme}
