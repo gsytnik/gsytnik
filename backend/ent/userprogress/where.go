@@ -95,6 +95,11 @@ func UpdatedAt(v time.Time) predicate.UserProgress {
 	return predicate.UserProgress(sql.FieldEQ(FieldUpdatedAt, v))
 }
 
+// CourseIntroCompleted applies equality check predicate on the "course_intro_completed" field. It's identical to CourseIntroCompletedEQ.
+func CourseIntroCompleted(v bool) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldEQ(FieldCourseIntroCompleted, v))
+}
+
 // BlobEQ applies the EQ predicate on the "blob" field.
 func BlobEQ(v []byte) predicate.UserProgress {
 	return predicate.UserProgress(sql.FieldEQ(FieldBlob, v))
@@ -438,6 +443,16 @@ func UpdatedAtLT(v time.Time) predicate.UserProgress {
 // UpdatedAtLTE applies the LTE predicate on the "updated_at" field.
 func UpdatedAtLTE(v time.Time) predicate.UserProgress {
 	return predicate.UserProgress(sql.FieldLTE(FieldUpdatedAt, v))
+}
+
+// CourseIntroCompletedEQ applies the EQ predicate on the "course_intro_completed" field.
+func CourseIntroCompletedEQ(v bool) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldEQ(FieldCourseIntroCompleted, v))
+}
+
+// CourseIntroCompletedNEQ applies the NEQ predicate on the "course_intro_completed" field.
+func CourseIntroCompletedNEQ(v bool) predicate.UserProgress {
+	return predicate.UserProgress(sql.FieldNEQ(FieldCourseIntroCompleted, v))
 }
 
 // HasAccount applies the HasEdge predicate on the "account" edge.

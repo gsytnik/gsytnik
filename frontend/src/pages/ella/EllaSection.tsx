@@ -13,6 +13,7 @@ import {
   getSections,
   sectionPath,
   sectionSlugFromPath,
+  setCourseIntroCompleted,
   startSession,
   type EllaSection as SectionNode,
   type SectionProgress,
@@ -26,6 +27,42 @@ function progressLabel(progress: SectionProgress | undefined): string {
   return `${progress.progressed} / ${progress.total}`
 }
 
+/** Split seeded intro plain text into readable blocks (headings / ratings / paragraphs). */
+function SectionIntroBody({ text }: { text: string }) {
+  const blocks = text
+    .split(/\n\s*\n/)
+    .map((b) => b.trim())
+    .filter(Boolean)
+
+  return (
+    <div className="ella-section-lobby-intro">
+      {blocks.map((block, i) => {
+        if (/^[A-Za-z][A-Za-z0-9 &/-]{0,40}:$/.test(block)) {
+          return (
+            <h2 key={i} className="ella-section-lobby-intro-heading">
+              {block.slice(0, -1)}
+            </h2>
+          )
+        }
+        const rating = block.match(/^(Again|Hard|Good|Easy):\s*([\s\S]+)$/i)
+        if (rating) {
+          return (
+            <p key={i} className="ella-section-lobby-intro-rating">
+              <span className="ella-section-lobby-intro-term">{rating[1]}</span>
+              {rating[2].trim()}
+            </p>
+          )
+        }
+        return (
+          <p key={i} className="ella-section-lobby-intro-p">
+            {block}
+          </p>
+        )
+      })}
+    </div>
+  )
+}
+
 function EllaSection({ path }: { path: string }) {
   const { username, sessionReady } = useAuth()
   const slug = sectionSlugFromPath(path)
@@ -37,11 +74,13 @@ function EllaSection({ path }: { path: string }) {
     return findSectionBySlug(cached, slug)
   })
   const [progressBySlug, setProgressBySlug] = useState<Record<string, SectionProgress>>(
-    () => getCachedProgressSummary() ?? {},
+    () => getCachedProgressSummary()?.summary ?? {},
   )
   const [error, setError] = useState('')
   const [starting, setStarting] = useState(false)
   const [startError, setStartError] = useState('')
+  const [continuing, setContinuing] = useState(false)
+  const [continueError, setContinueError] = useState('')
   const [sessionCards, setSessionCards] = useState<SessionCard[] | null>(null)
 
   useEffect(() => {
@@ -55,6 +94,7 @@ function EllaSection({ path }: { path: string }) {
       setError('')
       setSessionCards(null)
       setStartError('')
+      setContinueError('')
       try {
         const cached = getCachedSections()
         if (cached && !findSectionBySlug(cached, slug)) {
@@ -76,7 +116,7 @@ function EllaSection({ path }: { path: string }) {
       try {
         const progress = await getProgressSummary()
         if (!cancelled) {
-          setProgressBySlug(progress)
+          setProgressBySlug(progress.summary)
         }
       } catch {
         // Section chrome can render without progress.
@@ -100,7 +140,7 @@ function EllaSection({ path }: { path: string }) {
       setSessionCards(cards)
       try {
         const progress = await getProgressSummary()
-        setProgressBySlug(progress)
+        setProgressBySlug(progress.summary)
       } catch {
         // Progress refresh is best-effort after start.
       }
@@ -108,6 +148,19 @@ function EllaSection({ path }: { path: string }) {
       setStartError('Could not start a study session.')
     } finally {
       setStarting(false)
+    }
+  }
+
+  async function onContinueIntro() {
+    setContinueError('')
+    setContinuing(true)
+    try {
+      await setCourseIntroCompleted(true)
+      goToPath('/ella/home')
+    } catch {
+      setContinueError('Could not save intro progress.')
+    } finally {
+      setContinuing(false)
     }
   }
 
@@ -157,6 +210,7 @@ function EllaSection({ path }: { path: string }) {
 
   const progress = progressBySlug[section.slug]
   const isCourseIntro = section.slug === COURSE_INTRO_SLUG
+  const introText = section.intro?.trim() || SECTION_INTRO_PLACEHOLDER
 
   return (
     <section className="ella-section-page ella-section-lobby" aria-label={section.name}>
@@ -167,16 +221,20 @@ function EllaSection({ path }: { path: string }) {
         ) : null}
       </header>
 
-      <p className="ella-section-lobby-intro">{SECTION_INTRO_PLACEHOLDER}</p>
+      <SectionIntroBody text={introText} />
 
       {isCourseIntro ? (
-        <button
-          type="button"
-          className="ella-section-start"
-          onClick={() => goToPath('/ella/home')}
-        >
-          Continue
-        </button>
+        <>
+          <button
+            type="button"
+            className="ella-section-start"
+            onClick={() => void onContinueIntro()}
+            disabled={continuing}
+          >
+            {continuing ? 'Saving…' : 'Continue'}
+          </button>
+          {continueError ? <p className="form-error">{continueError}</p> : null}
+        </>
       ) : (
         <>
           <button

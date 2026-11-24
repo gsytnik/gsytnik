@@ -206,6 +206,10 @@ func init() {
 	userprogress.DefaultUpdatedAt = userprogressDescUpdatedAt.Default.(func() time.Time)
 	// userprogress.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	userprogress.UpdateDefaultUpdatedAt = userprogressDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// userprogressDescCourseIntroCompleted is the schema descriptor for course_intro_completed field.
+	userprogressDescCourseIntroCompleted := userprogressFields[8].Descriptor()
+	// userprogress.DefaultCourseIntroCompleted holds the default value on creation for the course_intro_completed field.
+	userprogress.DefaultCourseIntroCompleted = userprogressDescCourseIntroCompleted.Default.(bool)
 	usersettingsFields := schema.UserSettings{}.Fields()
 	_ = usersettingsFields
 	// usersettingsDescWordCardsDaily is the schema descriptor for word_cards_daily field.

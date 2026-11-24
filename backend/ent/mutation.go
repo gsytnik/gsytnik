@@ -1322,6 +1322,23 @@ func (m *SectionMutation) OldKind(ctx context.Context) (v section.Kind, err erro
 	return oldValue.Kind, nil
 }
 
+// OldIntro returns the old "intro" field's value of the Section entity.
+// If the Section object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SectionMutation) OldIntro(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldIntro is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldIntro requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIntro: %w", err)
+	}
+	return oldValue.Intro, nil
+}
+
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
@@ -1335,6 +1352,8 @@ func (m *SectionMutation) OldField(ctx context.Context, name string) (ent.Value,
 		return m.OldSectionOrder(ctx)
 	case section.FieldKind:
 		return m.OldKind(ctx)
+	case section.FieldIntro:
+		return m.OldIntro(ctx)
 	}
 	return nil, fmt.Errorf("unknown Section field %s", name)
 }
@@ -2093,6 +2112,23 @@ func (m *UserProgressMutation) OldUpdatedAt(ctx context.Context) (v time.Time, e
 	return oldValue.UpdatedAt, nil
 }
 
+// OldCourseIntroCompleted returns the old "course_intro_completed" field's value of the UserProgress entity.
+// If the UserProgress object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserProgressMutation) OldCourseIntroCompleted(ctx context.Context) (v bool, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCourseIntroCompleted is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCourseIntroCompleted requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCourseIntroCompleted: %w", err)
+	}
+	return oldValue.CourseIntroCompleted, nil
+}
+
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
@@ -2114,6 +2150,8 @@ func (m *UserProgressMutation) OldField(ctx context.Context, name string) (ent.V
 		return m.OldInflectionNewToday(ctx)
 	case userprogress.FieldUpdatedAt:
 		return m.OldUpdatedAt(ctx)
+	case userprogress.FieldCourseIntroCompleted:
+		return m.OldCourseIntroCompleted(ctx)
 	}
 	return nil, fmt.Errorf("unknown UserProgress field %s", name)
 }

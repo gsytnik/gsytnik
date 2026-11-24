@@ -30,6 +30,8 @@ const (
 	FieldInflectionNewToday = "inflection_new_today"
 	// FieldUpdatedAt holds the string denoting the updated_at field in the database.
 	FieldUpdatedAt = "updated_at"
+	// FieldCourseIntroCompleted holds the string denoting the course_intro_completed field in the database.
+	FieldCourseIntroCompleted = "course_intro_completed"
 	// EdgeAccount holds the string denoting the account edge name in mutations.
 	EdgeAccount = "account"
 	// Table holds the table name of the userprogress in the database.
@@ -54,6 +56,7 @@ var Columns = []string{
 	FieldCompositionNewToday,
 	FieldInflectionNewToday,
 	FieldUpdatedAt,
+	FieldCourseIntroCompleted,
 }
 
 // ForeignKeys holds the SQL foreign-keys that are owned by the "user_progresses"
@@ -106,6 +109,8 @@ var (
 	DefaultUpdatedAt func() time.Time
 	// UpdateDefaultUpdatedAt holds the default value on update for the "updated_at" field.
 	UpdateDefaultUpdatedAt func() time.Time
+	// DefaultCourseIntroCompleted holds the default value on creation for the "course_intro_completed" field.
+	DefaultCourseIntroCompleted bool
 )
 
 // OrderOption defines the ordering options for the UserProgress queries.
@@ -149,6 +154,11 @@ func ByInflectionNewToday(opts ...sql.OrderTermOption) OrderOption {
 // ByUpdatedAt orders the results by the updated_at field.
 func ByUpdatedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldUpdatedAt, opts...).ToFunc()
+}
+
+// ByCourseIntroCompleted orders the results by the course_intro_completed field.
+func ByCourseIntroCompleted(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCourseIntroCompleted, opts...).ToFunc()
 }
 
 // ByAccountField orders the results by account field.

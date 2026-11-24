@@ -34,6 +34,8 @@ type UserProgress struct {
 	InflectionNewToday int `json:"inflection_new_today,omitempty"`
 	// UpdatedAt holds the value of the "updated_at" field.
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
+	// CourseIntroCompleted holds the value of the "course_intro_completed" field.
+	CourseIntroCompleted bool `json:"course_intro_completed,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the UserProgressQuery when eager-loading is set.
 	Edges            UserProgressEdges `json:"edges"`
@@ -68,6 +70,8 @@ func (*UserProgress) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case userprogress.FieldBlob:
 			values[i] = new([]byte)
+		case userprogress.FieldCourseIntroCompleted:
+			values[i] = new(sql.NullBool)
 		case userprogress.FieldID, userprogress.FieldCodecVersion, userprogress.FieldRowVersion, userprogress.FieldWordNewToday, userprogress.FieldCompositionNewToday, userprogress.FieldInflectionNewToday:
 			values[i] = new(sql.NullInt64)
 		case userprogress.FieldDayKey:
@@ -145,6 +149,12 @@ func (_m *UserProgress) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.UpdatedAt = value.Time
 			}
+		case userprogress.FieldCourseIntroCompleted:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field course_intro_completed", values[i])
+			} else if value.Valid {
+				_m.CourseIntroCompleted = value.Bool
+			}
 		case userprogress.ForeignKeys[0]:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for edge-field account_progress", value)
@@ -216,6 +226,9 @@ func (_m *UserProgress) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("updated_at=")
 	builder.WriteString(_m.UpdatedAt.Format(time.ANSIC))
+	builder.WriteString(", ")
+	builder.WriteString("course_intro_completed=")
+	builder.WriteString(fmt.Sprintf("%v", _m.CourseIntroCompleted))
 	builder.WriteByte(')')
 	return builder.String()
 }
