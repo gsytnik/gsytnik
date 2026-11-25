@@ -29,8 +29,6 @@ export type FaceLine = { ru: string; en?: string }
 export type SessionCardPayload = {
   /** Inflected paradigm shown in the Example forms table (verbs + adjectives). */
   example_forms?: string[]
-  /** Legacy verb conjugations; prefer example_forms when both exist. */
-  present_forms?: string[]
   example_lemmas?: string[]
   root_canonical?: string
   /** OpenRussian-style POS: v verb, a adjective, s noun, … */

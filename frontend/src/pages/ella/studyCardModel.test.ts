@@ -171,7 +171,6 @@ test('exampleForms keeps fixed slots and normalizes blanks to -', () => {
         payload: {
           pos: 'a',
           example_forms: ['морской', 'морская', 'морское', 'морские'],
-          present_forms: ['ignored'],
         },
       }),
     ),
@@ -185,7 +184,7 @@ test('exampleForms keeps fixed slots and normalizes blanks to -', () => {
         back: 'to walk',
         payload: {
           pos: 'v',
-          present_forms: ['хожу', 'ходишь', '', 'ходим', 'ходите', 'ходят'],
+          example_forms: ['хожу', 'ходишь', '', 'ходим', 'ходите', 'ходят'],
         },
       }),
     ),
@@ -199,7 +198,7 @@ test('exampleForms keeps fixed slots and normalizes blanks to -', () => {
         back: 'to walk',
         payload: {
           pos: 'v',
-          present_forms: ['хожу', 'ходишь', 'ходит'],
+          example_forms: ['хожу', 'ходишь', 'ходит'],
         },
       }),
     ),
@@ -284,7 +283,7 @@ test('exampleLemmas prefers exampleTts, then payload, then extraTts for non-form
         back: 'to read',
         payload: {
           pos: 'v',
-          present_forms: ['читаю', 'читаешь', 'читает', 'читаем', 'читаете', 'читают'],
+          example_forms: ['читаю', 'читаешь', 'читает', 'читаем', 'читаете', 'читают'],
         },
         extraTts: ['should-not-use'],
       }),
@@ -346,7 +345,7 @@ test('cardSpeakPhrases collects unique speakable phrases for verb and adjective 
       mainTts: 'читать',
       sentence: 'Я читаю книгу.',
       payload: {
-        present_forms: ['читаю', 'читаешь', 'читает', 'читаем', 'читаете', 'читают'],
+        example_forms: ['читаю', 'читаешь', 'читает', 'читаем', 'читаете', 'читают'],
       },
     }),
   )

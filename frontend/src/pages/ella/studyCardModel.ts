@@ -70,12 +70,11 @@ function expectedFormCount(card: SessionCard): 4 | 6 | null {
 }
 
 /**
- * Example-form paradigm for the study table.
- * Prefers payload.example_forms; falls back to legacy present_forms (verbs).
+ * Example-form paradigm for the study table (payload.example_forms).
  * Always 6 slots (verb) or 4 (adjective); missing cells are `-`.
  */
 export function exampleForms(card: SessionCard): string[] {
-  const raw = card.payload?.example_forms ?? card.payload?.present_forms
+  const raw = card.payload?.example_forms
   if (!Array.isArray(raw)) {
     return []
   }
