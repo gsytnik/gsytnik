@@ -542,6 +542,59 @@ nav.ella-app-nav[data-layout='compact'] .nav-ella-brand .ella-brand-block[data-s
   stroke: #274c43;
 }
 
+/* === PWA forced update gate === */
+.ella-update-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem 1.75rem;
+  background: var(--bg);
+}
+
+.ella-update-gate-panel {
+  display: grid;
+  justify-items: center;
+  gap: 0.55rem;
+  width: min(20rem, 100%);
+  padding: 1.15rem 1rem 1.35rem;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 12px 36px color-mix(in srgb, var(--text) 18%, transparent);
+}
+
+.ella-update-gate-panel:focus {
+  outline: none;
+}
+
+@media (max-width: 40rem) {
+  .ella-update-gate {
+    padding-inline: 2rem;
+  }
+}
+
+.ella-update-gate-title {
+  margin: 0.15rem 0 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.ella-update-gate-copy {
+  margin: 0 0 0.35rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.ella-update-gate .ella-cta:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
 .ella-about p {
   color: var(--text);
 }

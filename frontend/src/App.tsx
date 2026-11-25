@@ -9,6 +9,7 @@ import Ella from './pages/Ella.tsx'
 import EllaHome from './pages/ella/EllaHome.tsx'
 import EllaSection from './pages/ella/EllaSection.tsx'
 import EllaSettings from './pages/ella/EllaSettings.tsx'
+import EllaUpdateRequired from './pages/ella/EllaUpdateRequired.tsx'
 import { applyTheme, readTheme, type Theme } from './theme.ts'
 import { useAuth } from './useAuth.ts'
 
@@ -130,6 +131,7 @@ function App() {
           <StaticPage key={page} />
         ) : null}
       </main>
+      <EllaUpdateRequired />
     </>
   )
 }
