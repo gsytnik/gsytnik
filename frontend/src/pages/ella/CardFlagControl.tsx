@@ -16,6 +16,7 @@ type CardFlagControlProps = {
 
 function CardFlagControl({ cardId }: CardFlagControlProps) {
   const formId = useId()
+  const [flagCardId, setFlagCardId] = useState(cardId)
   const [open, setOpen] = useState(false)
   const [category, setCategory] = useState<CardFlagCategory>('text')
   const [note, setNote] = useState('')
@@ -23,14 +24,16 @@ function CardFlagControl({ cardId }: CardFlagControlProps) {
   const [error, setError] = useState('')
   const [saved, setSaved] = useState(false)
 
-  useEffect(() => {
+  // Reset the flag form when the study card changes (render-time adjust).
+  if (flagCardId !== cardId) {
+    setFlagCardId(cardId)
     setOpen(false)
     setCategory('text')
     setNote('')
     setBusy(false)
     setError('')
     setSaved(false)
-  }, [cardId])
+  }
 
   useEffect(() => {
     if (!open) {

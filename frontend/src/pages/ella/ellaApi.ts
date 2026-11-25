@@ -1,4 +1,4 @@
-import { apiFetch } from '../../api.ts'
+import { ApiError, apiFetch } from '../../api.ts'
 import type { EllaSection } from './sectionTree.ts'
 
 export type { EllaSection } from './sectionTree.ts'
@@ -91,7 +91,7 @@ export type EllaSettings = {
 export async function getSettings(): Promise<EllaSettings> {
   const response = await apiFetch('/ella/settings')
   if (!response.ok) {
-    throw new Error('Failed to load settings')
+    throw new ApiError('Failed to load settings', response.status)
   }
   return (await response.json()) as EllaSettings
 }
@@ -103,7 +103,7 @@ export async function putSettings(settings: EllaSettings): Promise<EllaSettings>
     body: JSON.stringify(settings),
   })
   if (!response.ok) {
-    throw new Error('Failed to save settings')
+    throw new ApiError('Failed to save settings', response.status)
   }
   return (await response.json()) as EllaSettings
 }
@@ -118,7 +118,7 @@ let progressFetchGeneration = 0
 async function fetchSections(): Promise<EllaSection[]> {
   const response = await apiFetch('/ella/sections')
   if (!response.ok) {
-    throw new Error('Failed to load sections')
+    throw new ApiError('Failed to load sections', response.status)
   }
   return (await response.json()) as EllaSection[]
 }
@@ -126,7 +126,7 @@ async function fetchSections(): Promise<EllaSection[]> {
 async function fetchProgressSummary(): Promise<ProgressSummary> {
   const response = await apiFetch('/ella/progress-summary')
   if (!response.ok) {
-    throw new Error('Failed to load progress')
+    throw new ApiError('Failed to load progress', response.status)
   }
   return (await response.json()) as ProgressSummary
 }
@@ -204,7 +204,7 @@ export async function startSession(sectionId: number): Promise<SessionCard[]> {
     body: JSON.stringify({ sectionId }),
   })
   if (!response.ok) {
-    throw new Error('Failed to start session')
+    throw new ApiError('Failed to start session', response.status)
   }
   clearProgressSummaryCache()
   return (await response.json()) as SessionCard[]
@@ -224,7 +224,7 @@ export async function gradeCard(cardId: number, rating: StudyRating): Promise<vo
     body: JSON.stringify({ cardId, rating: GRADE_RATING[rating] }),
   })
   if (!response.ok) {
-    throw new Error('Failed to grade card')
+    throw new ApiError('Failed to grade card', response.status)
   }
   clearProgressSummaryCache()
 }
@@ -246,7 +246,7 @@ export async function putCardFlag(opts: {
     }),
   })
   if (!response.ok) {
-    throw new Error('Failed to save card flag')
+    throw new ApiError('Failed to save card flag', response.status)
   }
 }
 
@@ -267,7 +267,7 @@ export async function resolveAudio(texts: string[]): Promise<AudioResolveResult>
     body: JSON.stringify({ texts }),
   })
   if (!response.ok) {
-    throw new Error('Failed to resolve audio')
+    throw new ApiError('Failed to resolve audio', response.status)
   }
   return (await response.json()) as AudioResolveResult
 }
@@ -279,7 +279,7 @@ export async function setCourseIntroCompleted(completed: boolean): Promise<void>
     body: JSON.stringify({ completed }),
   })
   if (!response.ok) {
-    throw new Error('Failed to update course intro')
+    throw new ApiError('Failed to update course intro', response.status)
   }
   if (progressCache) {
     progressCache = { ...progressCache, introCompleted: completed }

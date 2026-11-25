@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import StudyCard from './StudyCard.tsx'
-import { prefetchAudio } from './SpeakableText.tsx'
+import { prefetchAudio } from './speakableAudio.ts'
 import { gradeCard, type SessionCard, type StudyRating } from './ellaApi.ts'
 import { cardSpeakPhrases } from './studyCardModel.ts'
 

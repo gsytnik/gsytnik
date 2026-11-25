@@ -1,4 +1,4 @@
-import { useAuth } from '../../auth.tsx'
+import { useAuth } from '../../useAuth.ts'
 import EllaRefreshProgress from './EllaRefreshProgress.tsx'
 import { EllaSectionCards } from './EllaSectionCards.tsx'
 import { useEllaCurriculum } from './useEllaCurriculum.ts'

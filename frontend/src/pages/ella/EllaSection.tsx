@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { useAuth } from '../../auth.tsx'
+import { useAuth } from '../../useAuth.ts'
 import { goToPath } from '../../navigate.ts'
 import EllaRefreshProgress from './EllaRefreshProgress.tsx'
 import { EllaSectionCards } from './EllaSectionCards.tsx'
@@ -18,6 +18,7 @@ import {
   type SectionProgress,
   type SessionCard,
 } from './ellaApi.ts'
+import { IDLE_ASYNC_ACTION } from './asyncAction.ts'
 import { parseSectionIntro } from './sectionIntro.ts'
 import { useEllaCurriculum } from './useEllaCurriculum.ts'
 
@@ -83,19 +84,15 @@ function EllaSection({ path }: { path: string }) {
       slug: slug || undefined,
     })
   const [sessionSlug, setSessionSlug] = useState(slug)
-  const [starting, setStarting] = useState(false)
-  const [startError, setStartError] = useState('')
-  const [continuing, setContinuing] = useState(false)
-  const [continueError, setContinueError] = useState('')
+  const [start, setStart] = useState(IDLE_ASYNC_ACTION)
+  const [continueIntro, setContinueIntro] = useState(IDLE_ASYNC_ACTION)
   const [sessionCards, setSessionCards] = useState<SessionCard[] | null>(null)
 
   // Reset lobby/session UI when the route slug changes (render-time adjust).
   if (sessionSlug !== slug) {
     setSessionSlug(slug)
-    setStarting(false)
-    setStartError('')
-    setContinuing(false)
-    setContinueError('')
+    setStart(IDLE_ASYNC_ACTION)
+    setContinueIntro(IDLE_ASYNC_ACTION)
     setSessionCards(null)
   }
 
@@ -103,29 +100,25 @@ function EllaSection({ path }: { path: string }) {
     if (!section) {
       return
     }
-    setStartError('')
-    setStarting(true)
+    setStart({ busy: true, error: '' })
     try {
       const cards = await startSession(section.id)
       setSessionCards(cards)
       await refreshProgress()
+      setStart(IDLE_ASYNC_ACTION)
     } catch {
-      setStartError('Could not start a study session.')
-    } finally {
-      setStarting(false)
+      setStart({ busy: false, error: 'Could not start a study session.' })
     }
   }
 
   async function onContinueIntro() {
-    setContinueError('')
-    setContinuing(true)
+    setContinueIntro({ busy: true, error: '' })
     try {
       await setCourseIntroCompleted(true)
       goToPath('/ella/home')
+      setContinueIntro(IDLE_ASYNC_ACTION)
     } catch {
-      setContinueError('Could not save intro progress.')
-    } finally {
-      setContinuing(false)
+      setContinueIntro({ busy: false, error: 'Could not save intro progress.' })
     }
   }
 
@@ -187,11 +180,13 @@ function EllaSection({ path }: { path: string }) {
               type="button"
               className="ella-section-start"
               onClick={() => void onContinueIntro()}
-              disabled={continuing}
+              disabled={continueIntro.busy}
             >
-              {continuing ? 'Saving…' : 'Continue'}
+              {continueIntro.busy ? 'Saving…' : 'Continue'}
             </button>
-            {continueError ? <p className="form-error">{continueError}</p> : null}
+            {continueIntro.error ? (
+              <p className="form-error">{continueIntro.error}</p>
+            ) : null}
           </>
         ) : null}
       </section>
@@ -250,11 +245,11 @@ function EllaSection({ path }: { path: string }) {
             type="button"
             className="ella-section-start"
             onClick={() => void onStartStudying()}
-            disabled={starting}
+            disabled={start.busy}
           >
-            {starting ? 'Starting…' : 'Start Studying'}
+            {start.busy ? 'Starting…' : 'Start Studying'}
           </button>
-          {startError ? <p className="form-error">{startError}</p> : null}
+          {start.error ? <p className="form-error">{start.error}</p> : null}
           {sessionCards && sessionCards.length === 0 ? (
             <p className="ella-section-lobby-session">
               {emptySessionMessage(progress, parent?.name)}

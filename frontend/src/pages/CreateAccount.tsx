@@ -1,6 +1,6 @@
 import { useEffect, useState, type SubmitEvent } from 'react'
 import { apiFetch } from '../api.ts'
-import { useAuth } from '../auth.tsx'
+import { useAuth } from '../useAuth.ts'
 import { goToPath } from '../navigate.ts'
 import PasswordField from './PasswordField.tsx'
 import RecoveryCodeView from './RecoveryCodeView.tsx'
