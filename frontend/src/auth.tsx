@@ -1,13 +1,6 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { apiFetch } from './api.ts'
-
-type AuthValue = {
-  username: string | null
-  setUsername: (username: string | null) => void
-  sessionReady: boolean
-}
-
-const AuthContext = createContext<AuthValue | null>(null)
+import { AuthContext } from './authContext.ts'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [username, setUsername] = useState<string | null>(null)
@@ -47,12 +40,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       {children}
     </AuthContext.Provider>
   )
-}
-
-export function useAuth() {
-  const context = useContext(AuthContext)
-  if (context === null) {
-    throw new Error('useAuth must be used within an AuthProvider')
-  }
-  return context
 }

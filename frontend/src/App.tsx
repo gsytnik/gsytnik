@@ -10,7 +10,7 @@ import EllaHome from './pages/ella/EllaHome.tsx'
 import EllaSection from './pages/ella/EllaSection.tsx'
 import EllaSettings from './pages/ella/EllaSettings.tsx'
 import { applyTheme, readTheme, type Theme } from './theme.ts'
-import { useAuth } from './auth.tsx'
+import { useAuth } from './useAuth.ts'
 
 function normalizePath(pathname: string): string {
   return pathname.replace(/\/+$/, '') || '/'
@@ -61,7 +61,9 @@ function App() {
   const [theme, setTheme] = useState<Theme>(() => readTheme())
   const [menuOpen, setMenuOpen] = useState(false)
   const inEllaApp =
-    page === 'EllaHome' || page === 'EllaSettings' || page === 'EllaSection'
+    page === 'EllaHome' ||
+    page === 'EllaSettings' ||
+    page === 'EllaSection'
   const StaticPage = page === 'EllaSection' ? null : pages[page]
 
   useEffect(() => {
@@ -75,12 +77,6 @@ function App() {
     window.addEventListener('popstate', onPopState)
     return () => window.removeEventListener('popstate', onPopState)
   }, [])
-
-  useEffect(() => {
-    if (inEllaApp) {
-      setMenuOpen(false)
-    }
-  }, [inEllaApp])
 
   function toggleTheme() {
     const next = theme === 'dark' ? 'light' : 'dark'
@@ -107,6 +103,7 @@ function App() {
       {inEllaApp ? (
         <EllaAppNav
           page={page}
+          path={path}
           username={username}
           sessionReady={sessionReady}
           theme={theme}

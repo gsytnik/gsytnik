@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { apiFetch } from '../../api.ts'
-import { useAuth } from '../../auth.tsx'
+import { useAuth } from '../../useAuth.ts'
 import { goToPath } from '../../navigate.ts'
+import { IDLE_ASYNC_ACTION } from './asyncAction.ts'
 import {
   clearEllaDataCache,
   getSettings,
@@ -13,11 +14,9 @@ function EllaSettings() {
   const { username, sessionReady, setUsername } = useAuth()
   const [settings, setSettings] = useState<SettingsValues | null>(null)
   const [loadError, setLoadError] = useState('')
-  const [saveError, setSaveError] = useState('')
+  const [save, setSave] = useState(IDLE_ASYNC_ACTION)
   const [saveNotice, setSaveNotice] = useState('')
-  const [saving, setSaving] = useState(false)
-  const [loggingOut, setLoggingOut] = useState(false)
-  const [logoutError, setLogoutError] = useState('')
+  const [logout, setLogout] = useState(IDLE_ASYNC_ACTION)
 
   useEffect(() => {
     if (!sessionReady || !username) {
@@ -53,37 +52,33 @@ function EllaSettings() {
       return
     }
 
-    setSaveError('')
     setSaveNotice('')
-    setSaving(true)
+    setSave({ busy: true, error: '' })
     try {
       const saved = await putSettings(settings)
       setSettings(saved)
       setSaveNotice('Saved.')
+      setSave(IDLE_ASYNC_ACTION)
     } catch {
-      setSaveError('Could not save settings.')
-    } finally {
-      setSaving(false)
+      setSave({ busy: false, error: 'Could not save settings.' })
     }
   }
 
-  async function logout() {
-    setLogoutError('')
-    setLoggingOut(true)
+  async function onLogout() {
+    setLogout({ busy: true, error: '' })
     try {
       const response = await apiFetch('/logout', { method: 'POST' })
       if (!response.ok) {
-        setLogoutError('Could not log out.')
+        setLogout({ busy: false, error: 'Could not log out.' })
         return
       }
       setUsername(null)
       setSettings(null)
       clearEllaDataCache()
       goToPath('/ella/home')
+      setLogout(IDLE_ASYNC_ACTION)
     } catch {
-      setLogoutError('Could not reach the server.')
-    } finally {
-      setLoggingOut(false)
+      setLogout({ busy: false, error: 'Could not reach the server.' })
     }
   }
 
@@ -124,12 +119,12 @@ function EllaSettings() {
         <button
           type="button"
           className="ella-text-link ella-settings-logout"
-          onClick={() => void logout()}
-          disabled={loggingOut}
+          onClick={() => void onLogout()}
+          disabled={logout.busy}
         >
-          {loggingOut ? 'Logging out…' : 'Log out'}
+          {logout.busy ? 'Logging out…' : 'Log out'}
         </button>
-        {logoutError ? <p className="form-error">{logoutError}</p> : null}
+        {logout.error ? <p className="form-error">{logout.error}</p> : null}
       </header>
 
       {loadError ? <p className="form-error">{loadError}</p> : null}
@@ -208,11 +203,11 @@ function EllaSettings() {
               </select>
             </div>
           </fieldset>
-          <button type="submit" disabled={saving}>
-            {saving ? 'Saving…' : 'Save settings'}
+          <button type="submit" disabled={save.busy}>
+            {save.busy ? 'Saving…' : 'Save settings'}
           </button>
           {saveNotice ? <p className="ella-settings-notice">{saveNotice}</p> : null}
-          {saveError ? <p className="form-error">{saveError}</p> : null}
+          {save.error ? <p className="form-error">{save.error}</p> : null}
         </form>
       ) : !loadError ? (
         <p className="ella-section-loading">Loading settings…</p>

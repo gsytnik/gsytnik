@@ -1,3 +1,4 @@
+/* === Tokens & theme === */
 :root {
   --text: #2c2824;
   --text-muted: #5c564e;
@@ -7,6 +8,15 @@
   --accent: #274c43;
   --warning: #9a3412;
   --danger: #b42318;
+  /* Ella grade colors — locked (outline pills; not site danger) */
+  --grade-again: #7c2e1c;
+  --grade-hard: #9a3412;
+  --grade-good: #3d5c52;
+  --grade-easy: #274c43;
+  --focus-ring: 2px solid var(--accent);
+  --focus-offset: 3px;
+  --focus-offset-tight: 2px;
+  --focus-offset-loose: 4px;
   --switch-track: var(--surface);
   --switch-thumb: #fbf8f2;
   color-scheme: light;
@@ -25,11 +35,17 @@
   --accent: #7fffd4;
   --warning: #fdba74;
   --danger: #f97066;
+  --grade-again: #ff7a68;
+  --grade-hard: #fdba74;
+  --grade-good: #9adfc8;
+  --grade-easy: #7fffd4;
   --switch-track: var(--surface);
   --switch-thumb: #3a3a3a;
   color-scheme: dark;
 }
 
+
+/* === Base layout === */
 body {
   margin: 0;
 }
@@ -41,6 +57,8 @@ body {
   box-sizing: border-box;
 }
 
+
+/* === Site navigation === */
 .nav-shell {
   position: relative;
   z-index: 20;
@@ -130,8 +148,8 @@ nav button[aria-current='page'],
 nav button:focus-visible,
 .nav-menu-toggle:focus-visible,
 .nav-drawer button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
 }
 
 @media (max-width: 40rem) {
@@ -319,6 +337,8 @@ nav button.theme-switch {
   border-width: 2px;
 }
 
+
+/* === Account / login chrome === */
 .auth-signed-in-line {
   margin: 0 0 1.5rem;
   color: var(--text-muted);
@@ -340,6 +360,8 @@ nav button.theme-switch {
   max-width: 36rem;
 }
 
+
+/* === Typography === */
 h1 {
   margin: 0 0 0.75rem;
   font-size: 2.5rem;
@@ -348,6 +370,14 @@ h1 {
   line-height: 1.1;
 }
 
+p {
+  margin: 0;
+  max-width: 38rem;
+  color: var(--text-muted);
+}
+
+
+/* === Ella: landing, nav, brand === */
 .ella-header {
   display: grid;
   justify-items: center;
@@ -402,338 +432,6 @@ nav.ella-app-nav .nav-end {
 
 nav.ella-app-nav[data-layout='compact'] .nav-ella-brand .ella-brand-block[data-size='card'] .ella-mark {
   width: 5rem;
-}
-
-.nav-ella-back {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  color: var(--text-muted);
-  text-decoration: underline;
-  text-underline-offset: 0.2rem;
-  font-size: 0.95rem;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.nav-ella-back:hover {
-  color: var(--text);
-}
-
-.nav-ella-back:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-
-button.nav-ella-brand {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-}
-
-button.nav-ella-brand:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 4px;
-  border-radius: 8px;
-}
-
-.nav-ella-settings {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  padding: 0;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--text-muted);
-  cursor: pointer;
-}
-
-.nav-ella-settings svg {
-  width: 1.25rem;
-  height: 1.25rem;
-}
-
-.nav-ella-settings[aria-current='page'] {
-  color: var(--text);
-}
-
-.nav-ella-settings:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-
-.ella-auth-gate {
-  display: grid;
-  gap: 1rem;
-  max-width: 36rem;
-  margin-inline: auto;
-  text-align: center;
-}
-
-.ella-auth-gate-actions {
-  margin: 0;
-}
-
-.ella-text-link {
-  color: var(--text);
-  text-decoration: underline;
-  text-underline-offset: 0.2rem;
-}
-
-.ella-text-link:hover {
-  color: var(--accent);
-}
-
-.ella-settings-page {
-  display: grid;
-  gap: 0.75rem;
-}
-
-.ella-settings-header {
-  display: grid;
-  gap: 0.3rem;
-}
-
-.ella-settings-header h1 {
-  margin: 0;
-  font-size: 1.5rem;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-}
-
-.ella-settings-user {
-  margin: 0;
-  color: var(--text-muted);
-}
-
-.ella-settings-form {
-  margin-top: 0;
-  max-width: 22rem;
-  gap: 1.15rem;
-}
-
-.ella-settings-group {
-  margin: 0;
-  padding: 0;
-  border: none;
-  display: grid;
-  gap: 0.55rem;
-}
-
-.ella-settings-group legend {
-  padding: 0;
-  margin-bottom: 0.3rem;
-  color: var(--text);
-  font-size: 1.05rem;
-  font-weight: 600;
-}
-
-.ella-settings-group-body {
-  display: grid;
-  gap: 0.65rem;
-  padding-left: 0.85rem;
-  border-left: 2px solid var(--line);
-}
-
-.ella-settings-group-body input[type='number'] {
-  width: 4.5rem;
-  box-sizing: border-box;
-}
-
-.ella-settings-voice {
-  max-width: 12rem;
-  font: inherit;
-  color: var(--text);
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 0.55rem 0.7rem;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.ella-settings-notice {
-  margin: 0;
-  color: var(--text-muted);
-}
-
-.ella-settings-logout {
-  justify-self: start;
-  font: inherit;
-  padding: 0;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-}
-
-.ella-settings-logout:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.ella-settings-logout:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.ella-home-sections,
-.ella-section-page {
-  display: grid;
-  gap: 1rem;
-}
-
-.ella-section-page h1 {
-  margin: 0;
-  font-size: 1.5rem;
-  font-weight: 500;
-}
-
-.ella-section-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 0.75rem;
-}
-
-.ella-section-card {
-  display: grid;
-  gap: 0.35rem;
-  padding: 1rem 1.1rem;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  text-decoration: none;
-  color: inherit;
-  background: color-mix(in srgb, var(--bg) 92%, var(--text) 8%);
-  transition: border-color 120ms ease;
-}
-
-.ella-section-card:hover {
-  border-color: var(--accent);
-}
-
-.ella-section-card:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-
-.ella-section-card-name {
-  font-size: 1.1rem;
-  font-weight: 500;
-}
-
-.ella-section-card-meta {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  color: var(--text-muted);
-  font-size: 0.9rem;
-}
-
-.ella-section-card-hint {
-  color: var(--accent);
-}
-
-.ella-section-loading,
-.ella-section-empty,
-.ella-section-leaf-note {
-  margin: 0;
-  color: var(--text-muted);
-}
-
-.ella-section-lobby {
-  gap: 1rem;
-  max-width: 36rem;
-}
-
-.ella-section-lobby-header {
-  display: grid;
-  gap: 0.35rem;
-}
-
-.ella-section-lobby-progress {
-  margin: 0;
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.ella-section-lobby-intro {
-  display: grid;
-  gap: 0.75rem;
-  margin: 0;
-  max-width: 40rem;
-  line-height: 1.55;
-  color: var(--text);
-}
-
-.ella-section-lobby-intro-heading {
-  margin: 0.5rem 0 0;
-  font-size: 1.05rem;
-  font-weight: 650;
-  letter-spacing: 0.01em;
-  color: var(--text);
-}
-
-.ella-section-lobby-intro-heading:first-child {
-  margin-top: 0;
-}
-
-.ella-section-lobby-intro-p {
-  margin: 0;
-  color: var(--text-muted);
-}
-
-.ella-section-lobby-intro-rating {
-  margin: 0;
-  padding-left: 0.85rem;
-  border-left: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
-  color: var(--text-muted);
-}
-
-.ella-section-lobby-intro-term {
-  display: inline;
-  margin-right: 0.35rem;
-  font-weight: 650;
-  color: var(--text);
-}
-
-.ella-section-lobby-intro-term::after {
-  content: ':';
-}
-
-.ella-section-start {
-  align-self: start;
-  font: inherit;
-  color: var(--text);
-  background: transparent;
-  border: 2px solid var(--accent);
-  border-radius: 999px;
-  padding: 0.4rem 0.9rem;
-  cursor: pointer;
-}
-
-.ella-section-start:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.ella-section-start:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-
-.ella-section-lobby-session {
-  margin: 0;
-  color: var(--text-muted);
 }
 
 .nav-ella-brand .ella-brand-block[data-size='card'] {
@@ -852,12 +550,976 @@ button.nav-ella-brand:focus-visible {
   margin-top: 1rem;
 }
 
-p {
+
+.nav-ella-back {
   margin: 0;
-  max-width: 38rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.nav-ella-back:hover {
+  color: var(--text);
+}
+
+.nav-ella-back:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+button.nav-ella-brand {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+button.nav-ella-brand:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset-loose);
+  border-radius: 8px;
+}
+
+.nav-ella-settings {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.nav-ella-settings svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.nav-ella-settings[aria-current='page'] {
+  color: var(--text);
+}
+
+.nav-ella-settings:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+
+/* === Ella: auth gate & settings === */
+.ella-auth-gate {
+  display: grid;
+  gap: 1rem;
+  max-width: 36rem;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.ella-auth-gate-actions {
+  margin: 0;
+}
+
+.ella-text-link {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+}
+
+.ella-text-link:hover {
+  color: var(--accent);
+}
+
+.ella-settings-page {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.ella-settings-header {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.ella-settings-header h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.ella-settings-user {
+  margin: 0;
   color: var(--text-muted);
 }
 
+.ella-settings-form {
+  margin-top: 0;
+  max-width: 22rem;
+  gap: 1.15rem;
+}
+
+.ella-settings-group {
+  margin: 0;
+  padding: 0;
+  border: none;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.ella-settings-group legend {
+  padding: 0;
+  margin-bottom: 0.3rem;
+  color: var(--text);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.ella-settings-group-body {
+  display: grid;
+  gap: 0.65rem;
+  padding-left: 0.85rem;
+  border-left: 2px solid var(--line);
+}
+
+.ella-settings-group-body input[type='number'] {
+  width: 4.5rem;
+  box-sizing: border-box;
+}
+
+.ella-settings-voice {
+  max-width: 12rem;
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.55rem 0.7rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.ella-settings-notice {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.ella-settings-logout {
+  justify-self: start;
+  font: inherit;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.ella-settings-logout:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.ella-settings-logout:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset-tight);
+}
+
+
+/* === Ella: sections & lobby === */
+.ella-home-sections,
+.ella-section-page {
+  display: grid;
+  gap: 1rem;
+}
+
+.ella-section-page h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+.ella-section-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.ella-section-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  column-gap: 1rem;
+  row-gap: 0.35rem;
+  align-items: baseline;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  text-decoration: none;
+  color: inherit;
+  background: color-mix(in srgb, var(--bg) 92%, var(--text) 8%);
+  transition: border-color 120ms ease;
+}
+
+.ella-section-card:hover {
+  border-color: var(--accent);
+}
+
+.ella-section-card:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.ella-section-card-name {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
+.ella-section-card-hint {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  color: var(--accent);
+  font-size: 0.9rem;
+}
+
+.ella-section-card-progress {
+  grid-column: 1;
+  grid-row: 2;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ella-section-card-due {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: end;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ella-section-card-due[data-has-due='true'] {
+  color: var(--warning);
+}
+
+.ella-section-loading,
+.ella-section-empty {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.ella-section-lobby {
+  gap: 1rem;
+  max-width: 36rem;
+}
+
+.ella-section-lobby-header {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.ella-section-lobby-title-row,
+.ella-progress-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.ella-progress-toolbar {
+  justify-content: flex-end;
+}
+
+.ella-refresh-progress {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.2rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.ella-refresh-progress:hover:not(:disabled),
+.ella-refresh-progress:focus-visible:not(:disabled) {
+  color: var(--accent);
+}
+
+.ella-refresh-progress:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.ella-refresh-progress:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.ella-refresh-progress-icon {
+  display: inline-flex;
+  width: 0.95em;
+  height: 0.95em;
+}
+
+.ella-refresh-progress-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.ella-refresh-progress[aria-busy='true'] .ella-refresh-progress-icon {
+  animation: ella-refresh-spin 0.9s linear infinite;
+}
+
+@keyframes ella-refresh-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ella-section-lobby-progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin: 0;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ella-section-lobby-due[data-has-due='true'] {
+  color: var(--warning);
+}
+
+.ella-section-content-notice {
+  margin: 0 0 1rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--warning) 45%, var(--border));
+  border-radius: 0.35rem;
+  background: color-mix(in srgb, var(--warning) 12%, var(--surface));
+  color: var(--text);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.ella-section-lobby-intro {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  max-width: 40rem;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+.ella-section-lobby-intro-heading {
+  margin: 0.85rem 0 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+
+.ella-section-lobby-intro-heading:first-child {
+  margin-top: 0;
+}
+
+.ella-section-lobby-intro-p {
+  margin: 0;
+  /* Between primary and muted — readable, headings still win on contrast. */
+  color: color-mix(in srgb, var(--text) 50%, var(--text-muted) 50%);
+}
+
+.ella-section-lobby-intro-rating {
+  margin: 0;
+  padding-left: 0.85rem;
+  border-left: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  color: color-mix(in srgb, var(--text) 50%, var(--text-muted) 50%);
+}
+
+.ella-section-lobby-intro-term {
+  display: inline;
+  margin-right: 0.35rem;
+  font-weight: 650;
+  color: var(--text);
+}
+
+.ella-section-lobby-intro-term::after {
+  content: ':';
+}
+
+.ella-section-start {
+  align-self: start;
+  font: inherit;
+  color: var(--text);
+  background: transparent;
+  border: 2px solid var(--accent);
+  border-radius: 999px;
+  padding: 0.4rem 0.9rem;
+  cursor: pointer;
+}
+
+.ella-section-start:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.ella-section-start:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.ella-section-lobby-session {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+
+/* === Ella: study session & cards === */
+.ella-study-session {
+  display: grid;
+  gap: 1rem;
+  max-width: 28rem;
+  margin-inline: auto;
+}
+
+.ella-study-session-header {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.ella-study-session-header h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.ella-study-session-progress,
+.ella-study-session-done {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+.ella-study-card {
+  position: relative;
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.25rem 1.1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.ella-card-flag {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  z-index: 2;
+}
+
+.ella-card-flag-toggle {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.ella-card-flag-toggle svg {
+  display: block;
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.ella-card-flag-toggle:hover,
+.ella-card-flag-toggle:focus-visible,
+.ella-card-flag-toggle[data-saved='true'] {
+  color: var(--accent);
+}
+
+.ella-card-flag-toggle:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset-tight);
+}
+
+.ella-card-flag-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  background: color-mix(in srgb, var(--bg, #000) 55%, transparent);
+}
+
+.ella-card-flag-form {
+  display: grid;
+  gap: 0.45rem;
+  width: min(20rem, 100%);
+  padding: 1rem 1rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 12px 36px color-mix(in srgb, var(--text) 18%, transparent);
+}
+
+.ella-card-flag-heading {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.ella-card-flag-categories {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.ella-card-flag-legend,
+.ella-card-flag-note-label {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.ella-card-flag-category-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.7rem;
+  margin-top: 0.25rem;
+}
+
+.ella-card-flag-category {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.ella-card-flag-note {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+  min-height: 4.5rem;
+}
+
+.ella-card-flag-note:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset-tight);
+}
+
+.ella-card-flag-count {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  text-align: right;
+}
+
+.ella-card-flag-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.55rem;
+}
+
+.ella-card-flag-cancel {
+  font: inherit;
+  color: var(--text);
+  background: transparent;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  padding: 0.4rem 0.9rem;
+  cursor: pointer;
+}
+
+.ella-card-flag-cancel:hover {
+  border-color: var(--text-muted);
+}
+
+.ella-card-flag-cancel:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.ella-card-flag-cancel:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.ella-study-card-front {
+  margin: 0;
+  padding-right: 2.1rem;
+  color: var(--text);
+  font-size: clamp(2rem, 6vw, 2.75rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.ella-study-card-sentence,
+.ella-study-card-example {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 1.05rem;
+  line-height: 1.45;
+}
+
+/* One speaker cue before the lemma list; per-word icons stay off. */
+.ella-study-card-example-lead.ella-speakable {
+  margin-right: 0.35em;
+  vertical-align: -0.05em;
+}
+
+.ella-study-card-example-lead .ella-speakable-label:empty {
+  display: none;
+}
+
+.ella-study-card-example-lead .ella-speakable-icon {
+  width: 0.95em;
+  height: 0.95em;
+}
+
+.ella-study-card-assist,
+.ella-study-card-gloss,
+.ella-study-card-sentence-en,
+.ella-study-card-forms {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.ella-study-card-sentence-block,
+.ella-study-card-ru-extras {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.ella-study-card-sentence-block {
+  gap: 0.3rem;
+}
+
+.ella-study-card-forms-block {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.ella-study-card-forms-heading {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ella-study-card-forms {
+  /* Column-first: verbs 3+3 (я/ты/он·она | мы/вы/они), adj 2+2 (он/она | оно/они) */
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: column;
+  gap: 0.3rem 1rem;
+  margin: 0;
+  padding: 0.15rem 0 0;
+  list-style: none;
+  font-size: 0.92rem;
+}
+
+.ella-study-card-forms--6 {
+  grid-template-rows: repeat(3, auto);
+}
+
+.ella-study-card-forms--4 {
+  grid-template-rows: repeat(2, auto);
+}
+
+.ella-study-card-forms li {
+  min-width: 0;
+}
+
+.ella-study-card-form-row {
+  display: grid;
+  grid-template-columns: 4.25rem minmax(0, 1fr);
+  column-gap: 0.45rem;
+  align-items: baseline;
+  width: 100%;
+}
+
+.ella-study-card-forms--wide-labels .ella-study-card-form-row {
+  grid-template-columns: minmax(5.75rem, auto) minmax(0, 1fr);
+}
+
+.ella-study-card-form-label {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.ella-study-card-form-label-en {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  line-height: 1.25;
+  opacity: 0.92;
+}
+
+.ella-study-card-face-lines {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ella-study-card-face-lines li {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.ella-study-card-face-line-ru {
+  color: var(--text);
+  font-size: 1.02rem;
+  line-height: 1.4;
+}
+
+.ella-study-card-face-line-en {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  line-height: 1.35;
+}
+
+.ella-study-card-form-row .ella-speakable-label {
+  display: contents;
+}
+
+.ella-study-card-form-pronoun {
+  color: var(--text-muted);
+  text-align: left;
+}
+
+.ella-study-card-form-word {
+  color: var(--text);
+}
+
+.ella-study-card-form-row:hover .ella-study-card-form-pronoun,
+.ella-study-card-form-row:hover .ella-study-card-form-word,
+.ella-study-card-form-row:focus-visible .ella-study-card-form-pronoun,
+.ella-study-card-form-row:focus-visible .ella-study-card-form-word {
+  color: var(--accent);
+}
+
+.ella-speakable {
+  appearance: none;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.28em;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.ella-speakable-label {
+  color: inherit;
+}
+
+.ella-speakable-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-self: center;
+  width: 0.92em;
+  height: 0.92em;
+  color: var(--text-muted);
+  opacity: 0;
+  transform: translateY(0.02em);
+  transition: opacity 120ms ease;
+}
+
+.ella-speakable-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ella-speakable:hover .ella-speakable-label,
+.ella-speakable:focus-visible .ella-speakable-label {
+  color: var(--accent);
+}
+
+.ella-speakable[data-icon='false']:hover .ella-speakable-label,
+.ella-speakable[data-icon='false']:focus-visible .ella-speakable-label {
+  color: var(--accent);
+}
+
+.ella-speakable:hover .ella-speakable-icon,
+.ella-speakable:focus-visible .ella-speakable-icon,
+.ella-speakable[data-busy='true'] .ella-speakable-icon,
+.ella-speakable[data-icon-visible='always'] .ella-speakable-icon {
+  opacity: 1;
+  color: var(--accent);
+}
+
+.ella-speakable[data-icon-visible='always'] .ella-speakable-icon {
+  color: var(--text-muted);
+}
+
+.ella-speakable[data-icon-visible='always']:hover .ella-speakable-icon,
+.ella-speakable[data-icon-visible='always']:focus-visible .ella-speakable-icon,
+.ella-speakable[data-icon-visible='always'][data-busy='true'] .ella-speakable-icon {
+  color: var(--accent);
+}
+
+/* Touch / no-hover: keep a faint cue so audio stays discoverable. */
+@media (hover: none) {
+  .ella-speakable-icon {
+    opacity: 0.45;
+  }
+}
+
+.ella-speakable:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.ella-speakable:disabled {
+  cursor: wait;
+}
+
+.ella-speakable[data-missing='true'] .ella-speakable-icon {
+  opacity: 0.55;
+  color: var(--text-muted);
+}
+
+.ella-study-card-back {
+  display: grid;
+  gap: 0.85rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--line);
+}
+
+.ella-study-card-answer {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(1.65rem, 4.5vw, 2.15rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.ella-study-card-reveal,
+.ella-study-card-rating {
+  border: 2px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.ella-study-card-reveal {
+  margin-top: 0.35rem;
+  padding: 0.65rem 1rem;
+  border-radius: 999px;
+}
+
+.ella-study-card-reveal:focus-visible,
+.ella-study-card-rating:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.ella-study-card-ratings {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+}
+
+.ella-study-card-rating {
+  min-width: 0;
+  padding: 0.4rem 0.2rem;
+  border-radius: 999px;
+  font-size: clamp(0.72rem, 2.8vw, 0.88rem);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.ella-study-card-rating-again {
+  color: var(--grade-again);
+  border-color: var(--grade-again);
+}
+
+.ella-study-card-rating-hard {
+  color: var(--grade-hard);
+  border-color: var(--grade-hard);
+}
+
+.ella-study-card-rating-good {
+  color: var(--grade-good);
+  border-color: var(--grade-good);
+}
+
+.ella-study-card-rating-easy {
+  color: var(--grade-easy);
+  border-color: var(--grade-easy);
+}
+
+.ella-study-card-rating:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.ella-study-card-rating[data-selected='true']:disabled {
+  opacity: 1;
+}
+
+
+/* === Site pages: resume === */
 .resume {
   max-width: 42rem;
   margin: 0 auto;
@@ -952,6 +1614,8 @@ p {
 
 
 
+
+/* === Site pages: home === */
 .personal-status,
 .featured {
   padding: 1.5rem;
@@ -1099,6 +1763,8 @@ p {
   }
 }
 
+
+/* === Site pages: contact === */
 .contact-links {
   display: flex;
   flex-direction: column;
@@ -1154,6 +1820,8 @@ p {
   resize: vertical;
 }
 
+
+/* === Shared pill buttons (site + Ella CTA) === */
 .ella-cta,
 .contact-form button,
 .resume-download,
@@ -1230,16 +1898,18 @@ a.ella-cta {
 .contact-form button:focus-visible,
 .auth-form > button:focus-visible,
 .register-submit:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
 }
 
 .auth-switch:focus-visible,
 .password-toggle:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
 }
 
+
+/* === Auth forms & recovery === */
 .password-field {
   position: relative;
 }
@@ -1352,8 +2022,8 @@ a.ella-cta {
 }
 
 .recovery-code-hit:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
 }
 
 .recovery-code {
@@ -1436,6 +2106,8 @@ a.ella-cta {
   color: var(--danger);
 }
 
+
+/* === Motion & print === */
 @media (prefers-reduced-motion: reduce) {
   .ella-cta,
   .contact-form button,

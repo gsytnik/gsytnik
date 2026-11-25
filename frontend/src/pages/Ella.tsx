@@ -1,28 +1,16 @@
-import type { MouseEvent } from 'react'
 import EllaBrand from '../EllaBrand.tsx'
-import { goToPath } from '../navigate.ts'
-
-function onEllaHomeClick(event: MouseEvent<HTMLAnchorElement>) {
-  if (
-    event.defaultPrevented ||
-    event.button !== 0 ||
-    event.metaKey ||
-    event.ctrlKey ||
-    event.shiftKey ||
-    event.altKey
-  ) {
-    return
-  }
-  event.preventDefault()
-  goToPath('/ella/home')
-}
+import { onSpaLinkClick } from '../navigate.ts'
 
 function Ella() {
   return (
     <>
       <header className="ella-header">
         <EllaBrand heading="h1" size="hero" />
-        <a href="/ella/home" className="ella-cta" onClick={onEllaHomeClick}>
+        <a
+          href="/ella/home"
+          className="ella-cta"
+          onClick={(event) => onSpaLinkClick(event, '/ella/home')}
+        >
           Take me there
         </a>
       </header>
