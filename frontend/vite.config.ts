@@ -9,6 +9,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'prompt',
       injectRegister: false,
+      includeAssets: ['apple-touch-icon-180.png', 'pwa-192.png', 'pwa-512.png'],
       manifest: {
         id: '/ella',
         name: 'Ella',
