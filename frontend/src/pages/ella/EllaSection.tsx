@@ -1,17 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useAuth } from '../../auth.tsx'
 import { goToPath } from '../../navigate.ts'
+import EllaRefreshProgress from './EllaRefreshProgress.tsx'
 import { EllaSectionCards } from './EllaSectionCards.tsx'
 import EllaStudySession from './EllaStudySession.tsx'
 import {
   COURSE_INTRO_SLUG,
   SECTION_INTRO_PLACEHOLDER,
-  clearEllaDataCache,
-  findSectionBySlug,
-  getCachedProgressSummary,
-  getCachedSections,
-  getProgressSummary,
-  getSections,
+  findParentSection,
   isCourseIntroLeaf,
   dueLabel,
   progressLabel,
@@ -19,11 +15,33 @@ import {
   sectionSlugFromPath,
   setCourseIntroCompleted,
   startSession,
-  type EllaSection as SectionNode,
   type SectionProgress,
   type SessionCard,
 } from './ellaApi.ts'
 import { parseSectionIntro } from './sectionIntro.ts'
+import { useEllaCurriculum } from './useEllaCurriculum.ts'
+
+function emptySessionMessage(
+  progress: SectionProgress | undefined,
+  parentName: string | undefined,
+): ReactNode {
+  const total = progress?.total ?? 0
+  const progressed = progress?.progressed ?? 0
+  const due = progress?.due ?? 0
+  if (due === 0 && total > 0 && progressed < total && parentName) {
+    return (
+      <>
+        You&apos;ve reached today&apos;s new-card limit for the {parentName}{' '}
+        section. Check back later or raise the limit in{' '}
+        <a href="/ella/settings" className="ella-text-link">
+          Settings
+        </a>
+        .
+      </>
+    )
+  }
+  return 'No cards due right now. Check back later.'
+}
 
 function SectionIntroBody({ text }: { text: string }) {
   const parts = parseSectionIntro(text)
@@ -59,70 +77,27 @@ function SectionIntroBody({ text }: { text: string }) {
 function EllaSection({ path }: { path: string }) {
   const { username, sessionReady } = useAuth()
   const slug = sectionSlugFromPath(path)
-  const [section, setSection] = useState<SectionNode | null | undefined>(() => {
-    const cached = getCachedSections()
-    if (!cached || !slug) {
-      return undefined
-    }
-    return findSectionBySlug(cached, slug)
-  })
-  const [progressBySlug, setProgressBySlug] = useState<Record<string, SectionProgress>>(
-    () => getCachedProgressSummary()?.summary ?? {},
-  )
-  const [error, setError] = useState('')
+  const { section, sections, progressBySlug, error, refreshProgress } =
+    useEllaCurriculum({
+      enabled: Boolean(sessionReady && username && slug),
+      slug: slug || undefined,
+    })
+  const [sessionSlug, setSessionSlug] = useState(slug)
   const [starting, setStarting] = useState(false)
   const [startError, setStartError] = useState('')
   const [continuing, setContinuing] = useState(false)
   const [continueError, setContinueError] = useState('')
   const [sessionCards, setSessionCards] = useState<SessionCard[] | null>(null)
-  const progressEpochRef = useRef(0)
 
-  useEffect(() => {
-    if (!sessionReady || !username || !slug) {
-      return
-    }
-
-    let cancelled = false
-    const loadEpoch = ++progressEpochRef.current
-
-    async function load() {
-      setError('')
-      setSessionCards(null)
-      setStartError('')
-      setContinueError('')
-      try {
-        const cached = getCachedSections()
-        if (cached && !findSectionBySlug(cached, slug)) {
-          clearEllaDataCache()
-        }
-        const tree = await getSections()
-        if (cancelled) {
-          return
-        }
-        setSection(findSectionBySlug(tree, slug))
-      } catch {
-        if (!cancelled) {
-          setError('Could not load this section.')
-          setSection(null)
-        }
-        return
-      }
-
-      try {
-        const progress = await getProgressSummary()
-        if (!cancelled && loadEpoch === progressEpochRef.current) {
-          setProgressBySlug(progress.summary)
-        }
-      } catch {
-        // Section chrome can render without progress.
-      }
-    }
-
-    void load()
-    return () => {
-      cancelled = true
-    }
-  }, [sessionReady, username, slug])
+  // Reset lobby/session UI when the route slug changes (render-time adjust).
+  if (sessionSlug !== slug) {
+    setSessionSlug(slug)
+    setStarting(false)
+    setStartError('')
+    setContinuing(false)
+    setContinueError('')
+    setSessionCards(null)
+  }
 
   async function onStartStudying() {
     if (!section) {
@@ -130,18 +105,10 @@ function EllaSection({ path }: { path: string }) {
     }
     setStartError('')
     setStarting(true)
-    const startEpoch = ++progressEpochRef.current
     try {
       const cards = await startSession(section.id)
       setSessionCards(cards)
-      try {
-        const progress = await getProgressSummary()
-        if (startEpoch === progressEpochRef.current) {
-          setProgressBySlug(progress.summary)
-        }
-      } catch {
-        // Progress refresh is best-effort after start.
-      }
+      await refreshProgress()
     } catch {
       setStartError('Could not start a study session.')
     } finally {
@@ -205,7 +172,12 @@ function EllaSection({ path }: { path: string }) {
     return (
       <section className="ella-section-page ella-section-lobby" aria-label={section.name}>
         <header className="ella-section-lobby-header">
-          <h1>{section.name}</h1>
+          <div className="ella-section-lobby-title-row">
+            <h1>{section.name}</h1>
+            {!isCourseIntro ? (
+              <EllaRefreshProgress onRefresh={refreshProgress} />
+            ) : null}
+          </div>
         </header>
         {section.intro?.trim() ? <SectionIntroBody text={introText} /> : null}
         <EllaSectionCards sections={children} progressBySlug={progressBySlug} />
@@ -227,6 +199,8 @@ function EllaSection({ path }: { path: string }) {
   }
 
   const progress = progressBySlug[section.slug]
+  const parent =
+    sections && slug ? findParentSection(sections, slug) : null
 
   if (!introLeaf && sessionCards && sessionCards.length > 0) {
     return (
@@ -241,7 +215,12 @@ function EllaSection({ path }: { path: string }) {
   return (
     <section className="ella-section-page ella-section-lobby" aria-label={section.name}>
       <header className="ella-section-lobby-header">
-        <h1>{section.name}</h1>
+        <div className="ella-section-lobby-title-row">
+          <h1>{section.name}</h1>
+          {!introLeaf ? (
+            <EllaRefreshProgress onRefresh={refreshProgress} />
+          ) : null}
+        </div>
         {!introLeaf ? (
           <p className="ella-section-lobby-progress">
             <span>{progressLabel(progress)}</span>
@@ -278,7 +257,7 @@ function EllaSection({ path }: { path: string }) {
           {startError ? <p className="form-error">{startError}</p> : null}
           {sessionCards && sessionCards.length === 0 ? (
             <p className="ella-section-lobby-session">
-              No cards due right now. Check back later or raise your daily limits in Settings.
+              {emptySessionMessage(progress, parent?.name)}
             </p>
           ) : null}
         </>

@@ -694,6 +694,70 @@ button.nav-ella-brand:focus-visible {
   gap: 0.35rem;
 }
 
+.ella-section-lobby-title-row,
+.ella-progress-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.ella-progress-toolbar {
+  justify-content: flex-end;
+}
+
+.ella-refresh-progress {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.2rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.ella-refresh-progress:hover:not(:disabled),
+.ella-refresh-progress:focus-visible:not(:disabled) {
+  color: var(--accent);
+}
+
+.ella-refresh-progress:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.ella-refresh-progress:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.ella-refresh-progress-icon {
+  display: inline-flex;
+  width: 0.95em;
+  height: 0.95em;
+}
+
+.ella-refresh-progress-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.ella-refresh-progress[aria-busy='true'] .ella-refresh-progress-icon {
+  animation: ella-refresh-spin 0.9s linear infinite;
+}
+
+@keyframes ella-refresh-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .ella-section-lobby-progress {
   display: flex;
   flex-wrap: wrap;
@@ -1011,10 +1075,19 @@ button.nav-ella-brand:focus-visible {
   line-height: 1.4;
 }
 
+.ella-study-card-sentence-block,
+.ella-study-card-ru-extras {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.ella-study-card-sentence-block {
+  gap: 0.3rem;
+}
+
 .ella-study-card-forms-block {
   display: grid;
   gap: 0.35rem;
-  padding-top: 0.15rem;
 }
 
 .ella-study-card-forms-heading {
@@ -1027,9 +1100,8 @@ button.nav-ella-brand:focus-visible {
 }
 
 .ella-study-card-forms {
-  /* Fill down singular, then plural: я/ты/он·она | мы/вы/они */
+  /* Column-first: verbs 3+3 (я/ты/он·она | мы/вы/они), adj 2+2 (он/она | оно/они) */
   display: grid;
-  grid-template-rows: repeat(3, auto);
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-auto-flow: column;
   gap: 0.3rem 1rem;
@@ -1039,16 +1111,66 @@ button.nav-ella-brand:focus-visible {
   font-size: 0.92rem;
 }
 
+.ella-study-card-forms--6 {
+  grid-template-rows: repeat(3, auto);
+}
+
+.ella-study-card-forms--4 {
+  grid-template-rows: repeat(2, auto);
+}
+
 .ella-study-card-forms li {
   min-width: 0;
 }
 
-.ella-study-card-form-row.ella-speakable {
+.ella-study-card-form-row {
   display: grid;
   grid-template-columns: 4.25rem minmax(0, 1fr);
   column-gap: 0.45rem;
   align-items: baseline;
   width: 100%;
+}
+
+.ella-study-card-forms--wide-labels .ella-study-card-form-row {
+  grid-template-columns: minmax(5.75rem, auto) minmax(0, 1fr);
+}
+
+.ella-study-card-form-label {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.ella-study-card-form-label-en {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  line-height: 1.25;
+  opacity: 0.92;
+}
+
+.ella-study-card-face-lines {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ella-study-card-face-lines li {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.ella-study-card-face-line-ru {
+  color: var(--text);
+  font-size: 1.02rem;
+  line-height: 1.4;
+}
+
+.ella-study-card-face-line-en {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  line-height: 1.35;
 }
 
 .ella-study-card-form-row .ella-speakable-label {
@@ -1162,8 +1284,8 @@ button.nav-ella-brand:focus-visible {
 
 .ella-study-card-back {
   display: grid;
-  gap: 0.35rem;
-  padding-top: 0.35rem;
+  gap: 0.85rem;
+  padding-top: 0.45rem;
   border-top: 1px solid var(--line);
 }
 

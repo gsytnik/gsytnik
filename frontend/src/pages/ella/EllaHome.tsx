@@ -1,66 +1,14 @@
-import { useEffect, useState } from 'react'
 import { useAuth } from '../../auth.tsx'
+import EllaRefreshProgress from './EllaRefreshProgress.tsx'
 import { EllaSectionCards } from './EllaSectionCards.tsx'
-import {
-  getCachedProgressSummary,
-  getCachedSections,
-  getProgressSummary,
-  getSections,
-  type EllaSection,
-  type SectionProgress,
-} from './ellaApi.ts'
+import { useEllaCurriculum } from './useEllaCurriculum.ts'
 
 function EllaHome() {
   const { username, sessionReady } = useAuth()
-  const [sections, setSections] = useState<EllaSection[] | null>(
-    () => getCachedSections(),
-  )
-  const [progressBySlug, setProgressBySlug] = useState<Record<string, SectionProgress>>(
-    () => getCachedProgressSummary()?.summary ?? {},
-  )
-  const [introCompleted, setIntroCompleted] = useState(
-    () => getCachedProgressSummary()?.introCompleted ?? false,
-  )
-  const [error, setError] = useState('')
-
-  useEffect(() => {
-    if (!sessionReady || !username) {
-      return
-    }
-
-    let cancelled = false
-
-    async function load() {
-      setError('')
-      try {
-        const tree = await getSections()
-        if (!cancelled) {
-          setSections(tree)
-        }
-      } catch {
-        if (!cancelled) {
-          setError('Could not load sections.')
-          setSections([])
-        }
-        return
-      }
-
-      try {
-        const progress = await getProgressSummary()
-        if (!cancelled) {
-          setProgressBySlug(progress.summary)
-          setIntroCompleted(progress.introCompleted)
-        }
-      } catch {
-        // Sections can render without progress counts.
-      }
-    }
-
-    void load()
-    return () => {
-      cancelled = true
-    }
-  }, [sessionReady, username])
+  const { sections, progressBySlug, introCompleted, error, refreshProgress } =
+    useEllaCurriculum({
+      enabled: Boolean(sessionReady && username),
+    })
 
   if (!sessionReady) {
     return null
@@ -99,6 +47,9 @@ function EllaHome() {
 
   return (
     <section className="ella-home-sections" aria-label="Russian sections">
+      <div className="ella-progress-toolbar">
+        <EllaRefreshProgress onRefresh={refreshProgress} />
+      </div>
       <EllaSectionCards
         sections={sections}
         progressBySlug={progressBySlug}

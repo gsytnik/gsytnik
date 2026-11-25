@@ -20,11 +20,35 @@ export type ProgressSummary = {
   introCompleted: boolean
 }
 
+/** Preset row labels for the Example forms grid (RU column; EN when defined). */
+export type FormLabelsPreset = 'persons' | 'gender' | 'cases'
+
+export type FaceLine = { ru: string; en?: string }
+
 /** Known catalogue payload fields used by the study UI. */
 export type SessionCardPayload = {
+  /** Inflected paradigm shown in the Example forms table (verbs + adjectives). */
+  example_forms?: string[]
+  /** Legacy verb conjugations; prefer example_forms when both exist. */
   present_forms?: string[]
   example_lemmas?: string[]
   root_canonical?: string
+  /** OpenRussian-style POS: v verb, a adjective, s noun, … */
+  pos?: string
+  /**
+   * Row labels for example_forms: presets persons | gender | cases,
+   * or an explicit RU string array (length must match forms).
+   */
+  form_labels?: FormLabelsPreset | string[]
+  /** Optional muted EN under each RU row label (explicit arrays or override). */
+  form_labels_en?: string[]
+  /** Bilingual lines on rule cards (e.g. aspect: process vs result). */
+  face_lines?: FaceLine[]
+  /**
+   * When true on a rule card, muted assistEn is answer-side EN and must wait
+   * until reveal (case-use / prep meanings). Question-side assists omit this.
+   */
+  assist_reveal_only?: boolean
 }
 
 export type SessionCard = {
