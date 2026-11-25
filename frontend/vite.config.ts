@@ -13,7 +13,7 @@ export default defineConfig({
         id: '/ella',
         name: 'Ella',
         short_name: 'Ella',
-        start_url: '/ella/',
+        start_url: '/ella/home',
         scope: '/ella/',
         display: 'standalone',
         background_color: '#1f1f1f',
