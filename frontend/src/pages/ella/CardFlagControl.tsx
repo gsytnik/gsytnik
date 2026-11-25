@@ -1,4 +1,11 @@
-import { useEffect, useId, useState, type FormEvent, type MouseEvent } from 'react'
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FormEvent,
+  type MouseEvent,
+} from 'react'
 import { FlagIcon } from '../../icons.tsx'
 import { putCardFlag, type CardFlagCategory } from './ellaApi.ts'
 
@@ -23,6 +30,8 @@ function CardFlagControl({ cardId }: CardFlagControlProps) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [saved, setSaved] = useState(false)
+  /** True only when pointer went down on the dimmed area (not a form resize drag). */
+  const backdropPressRef = useRef(false)
 
   // Reset the flag form when the study card changes (render-time adjust).
   if (flagCardId !== cardId) {
@@ -33,6 +42,7 @@ function CardFlagControl({ cardId }: CardFlagControlProps) {
     setBusy(false)
     setError('')
     setSaved(false)
+    backdropPressRef.current = false
   }
 
   useEffect(() => {
@@ -54,10 +64,17 @@ function CardFlagControl({ cardId }: CardFlagControlProps) {
     }
   }
 
+  function onBackdropMouseDown(e: MouseEvent<HTMLDivElement>) {
+    backdropPressRef.current = e.target === e.currentTarget
+  }
+
   function onBackdropClick(e: MouseEvent<HTMLDivElement>) {
-    if (e.target === e.currentTarget) {
+    // Require press + release on the dimmed area so textarea resize mouseups
+    // that land on the backdrop do not dismiss the dialog.
+    if (e.target === e.currentTarget && backdropPressRef.current) {
       close()
     }
+    backdropPressRef.current = false
   }
 
   async function onSubmit(e: FormEvent) {
@@ -103,6 +120,7 @@ function CardFlagControl({ cardId }: CardFlagControlProps) {
         <div
           className="ella-card-flag-backdrop"
           role="presentation"
+          onMouseDown={onBackdropMouseDown}
           onClick={onBackdropClick}
         >
           <form
