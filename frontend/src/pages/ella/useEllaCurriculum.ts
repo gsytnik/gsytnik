@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { isApiError } from '../../apiError.ts'
 import {
   clearEllaDataCache,
   clearProgressSummaryCache,
@@ -10,6 +11,17 @@ import {
   type SectionProgress,
 } from './ellaApi.ts'
 import { findSectionBySlug } from './sectionTree.ts'
+
+function sectionsLoadErrorMessage(error: unknown, slug?: string): string {
+  const base = slug ? 'Could not load this section.' : 'Could not load sections.'
+  if (isApiError(error)) {
+    return `${base} (${error.status})`
+  }
+  if (error instanceof Error && error.message) {
+    return `${base} (${error.message})`
+  }
+  return base
+}
 
 type UseEllaCurriculumOptions = {
   /** Skip fetching until auth is ready and the user is signed in. */
@@ -56,11 +68,9 @@ export function useEllaCurriculum({ enabled, slug }: UseEllaCurriculumOptions) {
           return
         }
         setSections(tree)
-      } catch {
+      } catch (error) {
         if (!cancelled) {
-          setError(
-            slug ? 'Could not load this section.' : 'Could not load sections.',
-          )
+          setError(sectionsLoadErrorMessage(error, slug))
           setSections(slug ? null : [])
         }
         return

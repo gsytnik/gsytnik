@@ -127,7 +127,16 @@ async function fetchSections(): Promise<EllaSection[]> {
   if (!response.ok) {
     throw new ApiError('Failed to load sections', response.status)
   }
-  return (await response.json()) as EllaSection[]
+  let body: unknown
+  try {
+    body = await response.json()
+  } catch {
+    throw new ApiError('Sections response was not JSON', response.status)
+  }
+  if (!Array.isArray(body)) {
+    throw new ApiError('Sections response was not a list', response.status)
+  }
+  return body as EllaSection[]
 }
 
 async function fetchProgressSummary(): Promise<ProgressSummary> {
