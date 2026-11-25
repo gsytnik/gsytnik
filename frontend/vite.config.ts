@@ -15,7 +15,7 @@ export default defineConfig({
         name: 'Ella',
         short_name: 'Ella',
         start_url: '/ella/home',
-        scope: '/ella/',
+        scope: '/',
         display: 'standalone',
         background_color: '#1f1f1f',
         theme_color: '#1f1f1f',
