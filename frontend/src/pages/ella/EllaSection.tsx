@@ -21,6 +21,7 @@ import {
   type SessionCard,
 } from './ellaApi.ts'
 import { IDLE_ASYNC_ACTION } from './asyncAction.ts'
+import { ensurePwaFresh } from './pwaUpdate.ts'
 import { parseSectionIntro } from './sectionIntro.ts'
 import { useEllaCurriculum } from './useEllaCurriculum.ts'
 
@@ -104,6 +105,11 @@ function EllaSection({ path }: { path: string }) {
     }
     setStart({ busy: true, error: '' })
     try {
+      const fresh = await ensurePwaFresh()
+      if (!fresh) {
+        setStart(IDLE_ASYNC_ACTION)
+        return
+      }
       const cards = await startSession(section.id)
       setSessionCards(cards)
       await refreshProgress()
