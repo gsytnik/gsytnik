@@ -6,9 +6,11 @@ import { EllaSectionCards } from './EllaSectionCards.tsx'
 import EllaStudySession from './EllaStudySession.tsx'
 import {
   COURSE_INTRO_SLUG,
+  INFLECTION_CONTENT_NOTICE,
   SECTION_INTRO_PLACEHOLDER,
   findParentSection,
   isCourseIntroLeaf,
+  isInflectionSection,
   dueLabel,
   progressLabel,
   sectionPath,
@@ -160,6 +162,7 @@ function EllaSection({ path }: { path: string }) {
   const introText = section.intro?.trim() || SECTION_INTRO_PLACEHOLDER
   const isCourseIntro = section.slug === COURSE_INTRO_SLUG
   const introLeaf = isCourseIntroLeaf(section.slug)
+  const showInflectionNotice = isInflectionSection(section.slug)
 
   if (children.length > 0) {
     return (
@@ -172,6 +175,11 @@ function EllaSection({ path }: { path: string }) {
             ) : null}
           </div>
         </header>
+        {showInflectionNotice ? (
+          <p className="ella-section-content-notice" role="note">
+            {INFLECTION_CONTENT_NOTICE}
+          </p>
+        ) : null}
         {section.intro?.trim() ? <SectionIntroBody text={introText} /> : null}
         <EllaSectionCards sections={children} progressBySlug={progressBySlug} />
         {isCourseIntro ? (
@@ -228,6 +236,12 @@ function EllaSection({ path }: { path: string }) {
           </p>
         ) : null}
       </header>
+
+      {showInflectionNotice ? (
+        <p className="ella-section-content-notice" role="note">
+          {INFLECTION_CONTENT_NOTICE}
+        </p>
+      ) : null}
 
       <SectionIntroBody text={introText} />
 

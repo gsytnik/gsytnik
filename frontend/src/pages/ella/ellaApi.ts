@@ -77,6 +77,14 @@ export function isCourseIntroLeaf(slug: string): boolean {
   return slug.startsWith('course-intro-')
 }
 
+/** Inflection parent or any leaf under it — content is still draft quality. */
+export function isInflectionSection(slug: string): boolean {
+  return slug === 'inflection' || slug.startsWith('inflection-')
+}
+
+export const INFLECTION_CONTENT_NOTICE =
+  "This section's content needs work. You're welcome to study it as is, but the material will likely change, and progress on these items may be removed."
+
 export const SECTION_INTRO_PLACEHOLDER =
   'Section intro goes here. A short paragraph will explain what this section covers and how to study it.'
 

@@ -1,9 +1,16 @@
 import { expect, test } from 'vitest'
+import { isInflectionSection } from './ellaApi.ts'
 import {
   findParentSection,
   findSectionBySlug,
   type EllaSection,
 } from './sectionTree.ts'
+
+test('isInflectionSection covers parent and leaves', () => {
+  expect(isInflectionSection('inflection')).toBe(true)
+  expect(isInflectionSection('inflection-cases-regular')).toBe(true)
+  expect(isInflectionSection('words')).toBe(false)
+})
 
 const tree: EllaSection[] = [
   {
