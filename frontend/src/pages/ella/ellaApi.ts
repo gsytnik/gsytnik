@@ -1,4 +1,5 @@
-import { ApiError, apiFetch } from '../../api.ts'
+import { apiFetch } from '../../api.ts'
+import { ApiError } from '../../apiError.ts'
 import type { EllaSection } from './sectionTree.ts'
 
 export type { EllaSection } from './sectionTree.ts'

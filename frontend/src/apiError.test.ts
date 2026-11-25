@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { ApiError, isApiError } from './api.ts'
+import { ApiError, isApiError } from './apiError.ts'
 
 test('ApiError carries message and status', () => {
   const err = new ApiError('Failed to grade card', 503)
