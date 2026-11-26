@@ -63,14 +63,22 @@ function SpeakableText({
     return <span className={className}>{children}</span>
   }
 
+  const statusLabel = busy
+    ? 'Fetching audio…'
+    : missing
+      ? 'Audio not available'
+      : `Play audio: ${phrases.join(', ')}`
+
   return (
     <button
       type="button"
       className={['ella-speakable', className].filter(Boolean).join(' ')}
       onClick={() => void onClick()}
-      aria-label={`Play audio: ${phrases.join(', ')}`}
-      title={missing ? 'Audio not available' : 'Play audio'}
-      data-missing={missing ? 'true' : undefined}
+      disabled={busy}
+      aria-busy={busy || undefined}
+      aria-label={statusLabel}
+      title={statusLabel}
+      data-missing={missing && !busy ? 'true' : undefined}
       data-busy={busy ? 'true' : undefined}
       data-icon={showIcon ? 'true' : 'false'}
       data-icon-visible={iconAlwaysVisible ? 'always' : undefined}

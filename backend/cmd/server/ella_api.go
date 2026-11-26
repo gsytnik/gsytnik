@@ -529,7 +529,7 @@ func (a *EllaAPI) resolveAudioAssets(ctx context.Context, voice string, texts []
 
 		url, ok := presigned[row.ObjectKey]
 		if !ok {
-			url, err = a.Audio.PresignGet(ctx, row.ObjectKey, serverExpectedTTL)
+			url, err = a.Audio.PresignGet(ctx, row.ObjectKey, ella.DefaultPresignTTL)
 			if err != nil {
 				return nil, err
 			}

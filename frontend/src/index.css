@@ -1458,6 +1458,20 @@ button.nav-ella-brand:focus-visible {
   color: var(--accent);
 }
 
+.ella-speakable[data-busy='true'] .ella-speakable-icon {
+  animation: ella-speakable-pulse 900ms ease-in-out infinite;
+}
+
+@keyframes ella-speakable-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
 .ella-speakable[data-icon-visible='always'] .ella-speakable-icon {
   color: var(--text-muted);
 }
@@ -2182,6 +2196,11 @@ a.ella-cta {
     animation: none;
     border-top-color: var(--line);
     opacity: 0.7;
+  }
+
+  .ella-speakable[data-busy='true'] .ella-speakable-icon {
+    animation: none;
+    opacity: 1;
   }
 }
 
