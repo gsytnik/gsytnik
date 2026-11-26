@@ -1,11 +1,34 @@
 import { resolveAudio } from './ellaApi.ts'
 
-const urlCache = new Map<string, string>()
+/** Client cache must expire before server presign TTL (1h). */
+const CLIENT_URL_TTL_MS = 50 * 60 * 1000
+
+type CacheEntry = { url: string; expiresAt: number }
+
+const urlCache = new Map<string, CacheEntry>()
 /** In-flight resolves so spam-clicks share one /ella/resolve-audio call per phrase. */
 const urlInFlight = new Map<string, Promise<string | null>>()
 let currentAudio: HTMLAudioElement | null = null
 let playGeneration = 0
 let settleCurrentPlay: ((status: 'ok' | 'aborted') => void) | null = null
+/** Session playback rate (HTMLAudioElement.playbackRate). Default 1. */
+let speakPlaybackRate = 1
+
+const SPEAK_RATE_MIN = 0.5
+const SPEAK_RATE_MAX = 2
+
+/** Set rate for upcoming clips; also updates the clip currently playing. */
+export function setSpeakPlaybackRate(rate: number): void {
+  const next = Math.min(SPEAK_RATE_MAX, Math.max(SPEAK_RATE_MIN, rate))
+  speakPlaybackRate = next
+  if (currentAudio) {
+    currentAudio.playbackRate = next
+  }
+}
+
+export function getSpeakPlaybackRate(): number {
+  return speakPlaybackRate
+}
 
 function abortCurrentPlayback() {
   if (currentAudio) {
@@ -22,14 +45,41 @@ function abortCurrentPlayback() {
 
 const RESOLVE_AUDIO_BATCH = 100
 
-async function resolveUrl(text: string): Promise<string | null> {
+function cacheGet(key: string): string | null {
+  const entry = urlCache.get(key)
+  if (!entry) {
+    return null
+  }
+  if (Date.now() >= entry.expiresAt) {
+    urlCache.delete(key)
+    return null
+  }
+  return entry.url
+}
+
+function cacheSet(key: string, url: string) {
+  urlCache.set(key, { url, expiresAt: Date.now() + CLIENT_URL_TTL_MS })
+}
+
+function cacheDelete(key: string) {
+  urlCache.delete(key)
+}
+
+async function resolveUrl(
+  text: string,
+  options?: { bypassCache?: boolean },
+): Promise<string | null> {
   const key = text.trim()
   if (!key) {
     return null
   }
-  const cached = urlCache.get(key)
-  if (cached) {
-    return cached
+  if (options?.bypassCache) {
+    cacheDelete(key)
+  } else {
+    const cached = cacheGet(key)
+    if (cached) {
+      return cached
+    }
   }
   const pending = urlInFlight.get(key)
   if (pending) {
@@ -43,7 +93,7 @@ async function resolveUrl(text: string): Promise<string | null> {
       if (!url) {
         return null
       }
-      urlCache.set(key, url)
+      cacheSet(key, url)
       return url
     } finally {
       urlInFlight.delete(key)
@@ -70,7 +120,7 @@ export async function prefetchAudio(texts: string[]): Promise<void> {
     .map((k) => urlInFlight.get(k))
     .filter((p): p is Promise<string | null> => Boolean(p))
 
-  const toFetch = keys.filter((k) => !urlCache.has(k) && !urlInFlight.has(k))
+  const toFetch = keys.filter((k) => !cacheGet(k) && !urlInFlight.has(k))
   if (toFetch.length === 0) {
     if (waitExisting.length > 0) {
       await Promise.all(waitExisting)
@@ -89,7 +139,7 @@ export async function prefetchAudio(texts: string[]): Promise<void> {
         for (const key of chunk) {
           const url = result.assets[key]?.url ?? null
           if (url) {
-            urlCache.set(key, url)
+            cacheSet(key, url)
           }
           byKey.set(key, url)
         }
@@ -123,6 +173,7 @@ function playUrl(url: string, generation: number): Promise<'ok' | 'aborted'> {
     abortCurrentPlayback()
 
     const audio = new Audio(url)
+    audio.playbackRate = speakPlaybackRate
     currentAudio = audio
     settleCurrentPlay = resolve
 
@@ -163,8 +214,45 @@ function playUrl(url: string, generation: number): Promise<'ok' | 'aborted'> {
   })
 }
 
+export type SpeakPlayPhase = 'resolving' | 'playing'
+
+async function playPhrase(
+  phrase: string,
+  generation: number,
+  onPhase?: (phase: SpeakPlayPhase) => void,
+): Promise<'ok' | 'aborted' | 'missing'> {
+  onPhase?.('resolving')
+  let url = await resolveUrl(phrase)
+  if (!url) {
+    return 'missing'
+  }
+  try {
+    onPhase?.('playing')
+    return await playUrl(url, generation)
+  } catch {
+    // Likely expired presign (or transient network). Drop cache and re-resolve once.
+    if (generation !== playGeneration) {
+      return 'aborted'
+    }
+    onPhase?.('resolving')
+    url = await resolveUrl(phrase, { bypassCache: true })
+    if (!url) {
+      return 'missing'
+    }
+    try {
+      onPhase?.('playing')
+      return await playUrl(url, generation)
+    } catch {
+      return 'missing'
+    }
+  }
+}
+
 /** Play one or more phrases in order. A new play call cancels the previous queue. */
-export async function playSpeakTexts(texts: string[]): Promise<'ok' | 'missing'> {
+export async function playSpeakTexts(
+  texts: string[],
+  onPhase?: (phase: SpeakPlayPhase) => void,
+): Promise<'ok' | 'missing'> {
   const phrases = texts.map((t) => t.trim()).filter(Boolean)
   if (phrases.length === 0) {
     return 'missing'
@@ -180,14 +268,12 @@ export async function playSpeakTexts(texts: string[]): Promise<'ok' | 'missing'>
     if (generation !== playGeneration) {
       return 'ok'
     }
-    const url = await resolveUrl(phrase)
-    if (!url) {
-      anyMissing = true
-      continue
-    }
-    const status = await playUrl(url, generation)
+    const status = await playPhrase(phrase, generation, onPhase)
     if (status === 'aborted') {
       return 'ok'
+    }
+    if (status === 'missing') {
+      anyMissing = true
     }
   }
 

@@ -1061,6 +1061,19 @@ button.nav-ella-brand:focus-visible {
   gap: 0.3rem;
 }
 
+.ella-study-session-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.ella-study-session-titles {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
 .ella-study-session-header h1 {
   margin: 0;
   font-size: 1.5rem;
@@ -1073,6 +1086,62 @@ button.nav-ella-brand:focus-visible {
   margin: 0;
   color: var(--text-muted);
   font-size: 0.92rem;
+}
+
+.ella-study-speed {
+  display: inline-flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.28rem;
+}
+
+.ella-study-speed-label {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.ella-study-speed-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: stretch;
+  min-width: 6.5rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.ella-study-speed-option {
+  appearance: none;
+  margin: 0;
+  padding: 0.28rem 0.35rem;
+  border: 0;
+  border-right: 1px solid var(--line);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.82rem;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+
+.ella-study-speed-option:last-child {
+  border-right: 0;
+}
+
+.ella-study-speed-option[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+
+.ella-study-speed-option:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -2px;
 }
 
 .ella-study-card {
@@ -1453,9 +1522,24 @@ button.nav-ella-brand:focus-visible {
 .ella-speakable:hover .ella-speakable-icon,
 .ella-speakable:focus-visible .ella-speakable-icon,
 .ella-speakable[data-busy='true'] .ella-speakable-icon,
+.ella-speakable[data-playing='true'] .ella-speakable-icon,
 .ella-speakable[data-icon-visible='always'] .ella-speakable-icon {
   opacity: 1;
   color: var(--accent);
+}
+
+.ella-speakable[data-busy='true'] .ella-speakable-icon {
+  animation: ella-speakable-pulse 900ms ease-in-out infinite;
+}
+
+@keyframes ella-speakable-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 
 .ella-speakable[data-icon-visible='always'] .ella-speakable-icon {
@@ -1464,7 +1548,8 @@ button.nav-ella-brand:focus-visible {
 
 .ella-speakable[data-icon-visible='always']:hover .ella-speakable-icon,
 .ella-speakable[data-icon-visible='always']:focus-visible .ella-speakable-icon,
-.ella-speakable[data-icon-visible='always'][data-busy='true'] .ella-speakable-icon {
+.ella-speakable[data-icon-visible='always'][data-busy='true'] .ella-speakable-icon,
+.ella-speakable[data-icon-visible='always'][data-playing='true'] .ella-speakable-icon {
   color: var(--accent);
 }
 
@@ -2182,6 +2267,11 @@ a.ella-cta {
     animation: none;
     border-top-color: var(--line);
     opacity: 0.7;
+  }
+
+  .ella-speakable[data-busy='true'] .ella-speakable-icon {
+    animation: none;
+    opacity: 1;
   }
 }
 

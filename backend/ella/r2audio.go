@@ -22,7 +22,7 @@ const (
 	envR2SecretKey = "ELLA_R2_AUDIO_SECRET_ACCESS_KEY"
 	envR2Bucket    = "ELLA_R2_AUDIO_BUCKET_NAME"
 
-	defaultPresignTTL = 15 * time.Minute
+	DefaultPresignTTL = 60 * time.Minute
 )
 
 // R2Audio signs short-lived GET URLs for private audio objects in Cloudflare R2.
@@ -74,7 +74,7 @@ func (a *R2Audio) PresignGet(ctx context.Context, objectKey string, ttl time.Dur
 		return "", fmt.Errorf("ella: empty object key")
 	}
 	if ttl <= 0 {
-		ttl = defaultPresignTTL
+		ttl = DefaultPresignTTL
 	}
 
 	out, err := a.presign.PresignGetObject(ctx, &s3.GetObjectInput{

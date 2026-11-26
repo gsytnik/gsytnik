@@ -1,10 +1,16 @@
 import { useEffect, useState } from 'react'
 import StudyCard from './StudyCard.tsx'
-import { prefetchAudio } from './speakableAudio.ts'
+import {
+  prefetchAudio,
+  setSpeakPlaybackRate,
+} from './speakableAudio.ts'
 import { gradeCard, type SessionCard, type StudyRating } from './ellaApi.ts'
 import { cardSpeakPhrases } from './studyCardModel.ts'
 
 const PREFETCH_AHEAD = 3
+
+const SPEED_NORMAL = 1
+const SPEED_SLOW = 0.75
 
 type EllaStudySessionProps = {
   sectionName: string
@@ -20,6 +26,7 @@ function EllaStudySession({ sectionName, cards, onExit }: EllaStudySessionProps)
   const [ratingBusy, setRatingBusy] = useState(false)
   const [gradeError, setGradeError] = useState('')
   const [finished, setFinished] = useState(false)
+  const [playbackRate, setPlaybackRate] = useState(SPEED_NORMAL)
 
   // Rolling window: current card + next two. Cache makes overlaps cheap.
   useEffect(() => {
@@ -33,18 +40,61 @@ function EllaStudySession({ sectionName, cards, onExit }: EllaStudySessionProps)
     })
   }, [cards, index, finished, total])
 
+  // Session-only rate: apply while mounted, restore 1× on leave.
+  useEffect(() => {
+    setSpeakPlaybackRate(playbackRate)
+    return () => {
+      setSpeakPlaybackRate(SPEED_NORMAL)
+    }
+  }, [playbackRate])
+
   if (total === 0) {
     return null
   }
+
+  const speedToggle = (
+    <div className="ella-study-speed">
+      <span className="ella-study-speed-label" id="ella-study-speed-label">
+        Audio Speed
+      </span>
+      <div
+        className="ella-study-speed-toggle"
+        role="group"
+        aria-labelledby="ella-study-speed-label"
+      >
+        <button
+          type="button"
+          className="ella-study-speed-option"
+          aria-pressed={playbackRate === SPEED_SLOW}
+          onClick={() => setPlaybackRate(SPEED_SLOW)}
+        >
+          ×0.75
+        </button>
+        <button
+          type="button"
+          className="ella-study-speed-option"
+          aria-pressed={playbackRate === SPEED_NORMAL}
+          onClick={() => setPlaybackRate(SPEED_NORMAL)}
+        >
+          ×1
+        </button>
+      </div>
+    </div>
+  )
 
   if (finished) {
     return (
       <section className="ella-study-session" aria-label={`${sectionName} study session`}>
         <header className="ella-study-session-header">
-          <h1>{sectionName}</h1>
-          <p className="ella-study-session-progress">
-            {total}/{total}
-          </p>
+          <div className="ella-study-session-heading">
+            <div className="ella-study-session-titles">
+              <h1>{sectionName}</h1>
+              <p className="ella-study-session-progress">
+                {total}/{total}
+              </p>
+            </div>
+            {speedToggle}
+          </div>
         </header>
         <p className="ella-study-session-done">Session complete.</p>
         <button type="button" className="ella-section-start" onClick={onExit}>
@@ -94,10 +144,15 @@ function EllaStudySession({ sectionName, cards, onExit }: EllaStudySessionProps)
   return (
     <section className="ella-study-session" aria-label={`${sectionName} study session`}>
       <header className="ella-study-session-header">
-        <h1>{sectionName}</h1>
-        <p className="ella-study-session-progress">
-          {done}/{total}
-        </p>
+        <div className="ella-study-session-heading">
+          <div className="ella-study-session-titles">
+            <h1>{sectionName}</h1>
+            <p className="ella-study-session-progress">
+              {done}/{total}
+            </p>
+          </div>
+          {speedToggle}
+        </div>
       </header>
 
       <StudyCard
