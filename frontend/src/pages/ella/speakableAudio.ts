@@ -11,6 +11,24 @@ const urlInFlight = new Map<string, Promise<string | null>>()
 let currentAudio: HTMLAudioElement | null = null
 let playGeneration = 0
 let settleCurrentPlay: ((status: 'ok' | 'aborted') => void) | null = null
+/** Session playback rate (HTMLAudioElement.playbackRate). Default 1. */
+let speakPlaybackRate = 1
+
+const SPEAK_RATE_MIN = 0.5
+const SPEAK_RATE_MAX = 2
+
+/** Set rate for upcoming clips; also updates the clip currently playing. */
+export function setSpeakPlaybackRate(rate: number): void {
+  const next = Math.min(SPEAK_RATE_MAX, Math.max(SPEAK_RATE_MIN, rate))
+  speakPlaybackRate = next
+  if (currentAudio) {
+    currentAudio.playbackRate = next
+  }
+}
+
+export function getSpeakPlaybackRate(): number {
+  return speakPlaybackRate
+}
 
 function abortCurrentPlayback() {
   if (currentAudio) {
@@ -155,6 +173,7 @@ function playUrl(url: string, generation: number): Promise<'ok' | 'aborted'> {
     abortCurrentPlayback()
 
     const audio = new Audio(url)
+    audio.playbackRate = speakPlaybackRate
     currentAudio = audio
     settleCurrentPlay = resolve
 
