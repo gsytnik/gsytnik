@@ -87,12 +87,14 @@ function EllaStudySession({ sectionName, cards, onExit }: EllaStudySessionProps)
       <section className="ella-study-session" aria-label={`${sectionName} study session`}>
         <header className="ella-study-session-header">
           <div className="ella-study-session-heading">
-            <h1>{sectionName}</h1>
+            <div className="ella-study-session-titles">
+              <h1>{sectionName}</h1>
+              <p className="ella-study-session-progress">
+                {total}/{total}
+              </p>
+            </div>
             {speedToggle}
           </div>
-          <p className="ella-study-session-progress">
-            {total}/{total}
-          </p>
         </header>
         <p className="ella-study-session-done">Session complete.</p>
         <button type="button" className="ella-section-start" onClick={onExit}>
@@ -143,12 +145,14 @@ function EllaStudySession({ sectionName, cards, onExit }: EllaStudySessionProps)
     <section className="ella-study-session" aria-label={`${sectionName} study session`}>
       <header className="ella-study-session-header">
         <div className="ella-study-session-heading">
-          <h1>{sectionName}</h1>
+          <div className="ella-study-session-titles">
+            <h1>{sectionName}</h1>
+            <p className="ella-study-session-progress">
+              {done}/{total}
+            </p>
+          </div>
           {speedToggle}
         </div>
-        <p className="ella-study-session-progress">
-          {done}/{total}
-        </p>
       </header>
 
       <StudyCard
