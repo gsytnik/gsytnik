@@ -2,8 +2,8 @@ import { resolveAudio } from './ellaApi.ts'
 
 /** Client cache must expire before server presign TTL (1h). */
 const CLIENT_URL_TTL_MS = 50 * 60 * 1000
-/** Cap preloaded media elements (rolling study window is small). */
-const MEDIA_POOL_MAX = 16
+/** Cap preloaded media elements (prefetch window can include forms-heavy cards). */
+const MEDIA_POOL_MAX = 32
 /** Max wait for an in-flight preload before starting play anyway. */
 const MEDIA_READY_WAIT_MS = 2000
 
