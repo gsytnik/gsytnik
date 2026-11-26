@@ -1085,7 +1085,22 @@ button.nav-ella-brand:focus-visible {
 .ella-study-speed {
   display: inline-flex;
   flex: 0 0 auto;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.ella-study-speed-label {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.ella-study-speed-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   align-items: stretch;
+  min-width: 6.5rem;
   border: 1px solid var(--line);
   border-radius: 8px;
   overflow: hidden;
@@ -1095,7 +1110,7 @@ button.nav-ella-brand:focus-visible {
 .ella-study-speed-option {
   appearance: none;
   margin: 0;
-  padding: 0.28rem 0.55rem;
+  padding: 0.28rem 0.35rem;
   border: 0;
   border-right: 1px solid var(--line);
   background: transparent;
@@ -1103,6 +1118,7 @@ button.nav-ella-brand:focus-visible {
   font: inherit;
   font-size: 0.82rem;
   line-height: 1.2;
+  text-align: center;
   cursor: pointer;
 }
 

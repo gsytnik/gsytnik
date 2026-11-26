@@ -53,27 +53,32 @@ function EllaStudySession({ sectionName, cards, onExit }: EllaStudySessionProps)
   }
 
   const speedToggle = (
-    <div
-      className="ella-study-speed"
-      role="group"
-      aria-label="Audio speed"
-    >
-      <button
-        type="button"
-        className="ella-study-speed-option"
-        aria-pressed={playbackRate === SPEED_NORMAL}
-        onClick={() => setPlaybackRate(SPEED_NORMAL)}
+    <div className="ella-study-speed">
+      <span className="ella-study-speed-label" id="ella-study-speed-label">
+        Audio Speed
+      </span>
+      <div
+        className="ella-study-speed-toggle"
+        role="group"
+        aria-labelledby="ella-study-speed-label"
       >
-        1×
-      </button>
-      <button
-        type="button"
-        className="ella-study-speed-option"
-        aria-pressed={playbackRate === SPEED_SLOW}
-        onClick={() => setPlaybackRate(SPEED_SLOW)}
-      >
-        0.75×
-      </button>
+        <button
+          type="button"
+          className="ella-study-speed-option"
+          aria-pressed={playbackRate === SPEED_SLOW}
+          onClick={() => setPlaybackRate(SPEED_SLOW)}
+        >
+          ×0.75
+        </button>
+        <button
+          type="button"
+          className="ella-study-speed-option"
+          aria-pressed={playbackRate === SPEED_NORMAL}
+          onClick={() => setPlaybackRate(SPEED_NORMAL)}
+        >
+          ×1
+        </button>
+      </div>
     </div>
   )
 
