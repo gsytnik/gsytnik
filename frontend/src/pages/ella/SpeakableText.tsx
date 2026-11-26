@@ -24,7 +24,8 @@ function SpeakableText({
   showIcon = true,
   iconAlwaysVisible = false,
 }: SpeakableTextProps) {
-  const [busy, setBusy] = useState(false)
+  const [fetching, setFetching] = useState(false)
+  const [playing, setPlaying] = useState(false)
   const [missing, setMissing] = useState(false)
   const clickIdRef = useRef(0)
   const phrases =
@@ -40,9 +41,17 @@ function SpeakableText({
       return
     }
     const clickId = ++clickIdRef.current
-    setBusy(true)
+    setFetching(true)
+    setPlaying(false)
+    setMissing(false)
     try {
-      const status = await playSpeakTexts(phrases)
+      const status = await playSpeakTexts(phrases, (phase) => {
+        if (clickId !== clickIdRef.current) {
+          return
+        }
+        setFetching(phase === 'resolving')
+        setPlaying(phase === 'playing')
+      })
       if (clickId !== clickIdRef.current) {
         return
       }
@@ -54,7 +63,8 @@ function SpeakableText({
       setMissing(true)
     } finally {
       if (clickId === clickIdRef.current) {
-        setBusy(false)
+        setFetching(false)
+        setPlaying(false)
       }
     }
   }
@@ -63,23 +73,25 @@ function SpeakableText({
     return <span className={className}>{children}</span>
   }
 
-  const statusLabel = busy
+  const statusLabel = fetching
     ? 'Fetching audio…'
-    : missing
-      ? 'Audio not available'
-      : `Play audio: ${phrases.join(', ')}`
+    : playing
+      ? `Restart audio: ${phrases.join(', ')}`
+      : missing
+        ? 'Audio not available'
+        : `Play audio: ${phrases.join(', ')}`
 
   return (
     <button
       type="button"
       className={['ella-speakable', className].filter(Boolean).join(' ')}
       onClick={() => void onClick()}
-      disabled={busy}
-      aria-busy={busy || undefined}
+      aria-busy={fetching || undefined}
       aria-label={statusLabel}
       title={statusLabel}
-      data-missing={missing && !busy ? 'true' : undefined}
-      data-busy={busy ? 'true' : undefined}
+      data-missing={missing && !fetching && !playing ? 'true' : undefined}
+      data-busy={fetching ? 'true' : undefined}
+      data-playing={playing ? 'true' : undefined}
       data-icon={showIcon ? 'true' : 'false'}
       data-icon-visible={iconAlwaysVisible ? 'always' : undefined}
     >

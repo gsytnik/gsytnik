@@ -1453,6 +1453,7 @@ button.nav-ella-brand:focus-visible {
 .ella-speakable:hover .ella-speakable-icon,
 .ella-speakable:focus-visible .ella-speakable-icon,
 .ella-speakable[data-busy='true'] .ella-speakable-icon,
+.ella-speakable[data-playing='true'] .ella-speakable-icon,
 .ella-speakable[data-icon-visible='always'] .ella-speakable-icon {
   opacity: 1;
   color: var(--accent);
@@ -1478,7 +1479,8 @@ button.nav-ella-brand:focus-visible {
 
 .ella-speakable[data-icon-visible='always']:hover .ella-speakable-icon,
 .ella-speakable[data-icon-visible='always']:focus-visible .ella-speakable-icon,
-.ella-speakable[data-icon-visible='always'][data-busy='true'] .ella-speakable-icon {
+.ella-speakable[data-icon-visible='always'][data-busy='true'] .ella-speakable-icon,
+.ella-speakable[data-icon-visible='always'][data-playing='true'] .ella-speakable-icon {
   color: var(--accent);
 }
 

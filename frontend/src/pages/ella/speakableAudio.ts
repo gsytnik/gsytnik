@@ -195,26 +195,33 @@ function playUrl(url: string, generation: number): Promise<'ok' | 'aborted'> {
   })
 }
 
+export type SpeakPlayPhase = 'resolving' | 'playing'
+
 async function playPhrase(
   phrase: string,
   generation: number,
+  onPhase?: (phase: SpeakPlayPhase) => void,
 ): Promise<'ok' | 'aborted' | 'missing'> {
+  onPhase?.('resolving')
   let url = await resolveUrl(phrase)
   if (!url) {
     return 'missing'
   }
   try {
+    onPhase?.('playing')
     return await playUrl(url, generation)
   } catch {
     // Likely expired presign (or transient network). Drop cache and re-resolve once.
     if (generation !== playGeneration) {
       return 'aborted'
     }
+    onPhase?.('resolving')
     url = await resolveUrl(phrase, { bypassCache: true })
     if (!url) {
       return 'missing'
     }
     try {
+      onPhase?.('playing')
       return await playUrl(url, generation)
     } catch {
       return 'missing'
@@ -223,7 +230,10 @@ async function playPhrase(
 }
 
 /** Play one or more phrases in order. A new play call cancels the previous queue. */
-export async function playSpeakTexts(texts: string[]): Promise<'ok' | 'missing'> {
+export async function playSpeakTexts(
+  texts: string[],
+  onPhase?: (phase: SpeakPlayPhase) => void,
+): Promise<'ok' | 'missing'> {
   const phrases = texts.map((t) => t.trim()).filter(Boolean)
   if (phrases.length === 0) {
     return 'missing'
@@ -239,7 +249,7 @@ export async function playSpeakTexts(texts: string[]): Promise<'ok' | 'missing'>
     if (generation !== playGeneration) {
       return 'ok'
     }
-    const status = await playPhrase(phrase, generation)
+    const status = await playPhrase(phrase, generation, onPhase)
     if (status === 'aborted') {
       return 'ok'
     }
