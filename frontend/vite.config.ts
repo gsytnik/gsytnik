@@ -25,7 +25,20 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Cloudflare Pages 308s /index.html to /. Precaching that URL stores a
+        // redirected response; Safari then rejects SPA navigations with
+        // "Response served by service worker has redirections".
+        navigateFallback: '/',
         navigateFallbackDenylist: [/^\/api/, /^\/login/, /^\/signup/],
+        manifestTransforms: [
+          (entries) => ({
+            manifest: entries.map((entry) =>
+              entry.url === 'index.html' || entry.url === '/index.html'
+                ? { ...entry, url: '/' }
+                : entry,
+            ),
+          }),
+        ],
       },
     }),
   ],
